@@ -521,6 +521,7 @@ function terminarRepeticion() {
   const caja = [];
   if (p2 != null) { const dif = RP.tot[p1] - RP.tot[p2]; caja.push(`<div><b>${dif <= 60 ? "¡Final de fotografía!" : "Ventaja final"}</b>${esc(RP.jug[p2].n)} se quedó a ${dif} pts de ${esc(RP.jug[p1].n)}.</div>`); }
   const m = RP.mejorSubida; if (m && m.s >= 2) caja.push(`<div><b>Mayor remontada</b>${esc(RP.jug[m.k].n)} subió del ${m.de}.º al ${m.a}.º.</div>`);
+  if (!caja.length) { $("rpTexto").textContent = RP.tot.some(x => x > 0) ? "¡Vamos al podio!" : "Nadie sumó puntos esta vez. ¡Vamos al podio!"; Sonido.musica(""); RP = null; return; }
   $("rpTexto").hidden = true; $("rpResumen").innerHTML = `<div class="resumen" style="margin:0 0 12px">${caja.join("")}</div>`;
   Sonido.musica(""); RP = null;
 }
@@ -577,7 +578,7 @@ async function dibujarCollage() {
     }
   });
   x.fillStyle = "#A9B4D0"; x.font = "800 34px Nunito, sans-serif";
-  x.fillText(new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + ` · ${lista.length} corredores`, W / 2, H - 60);
+  x.fillText(new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + ` · ${lista.length} ${lista.length === 1 ? "corredor" : "corredores"}`, W / 2, H - 60);
 }
 function bajarCollage() { const c = $("lienzo"); if (!c) return; c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "collage-posada-2026.png"; document.body.appendChild(a); a.click(); a.remove(); }, "image/png"); }
 function vistaGracias() {
