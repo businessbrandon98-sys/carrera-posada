@@ -32,7 +32,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
 .qr svg{width:100%;height:100%;display:block}
 .paso{font-weight:900;color:var(--soft);font-size:15px;margin:0}
 .link{font-size:clamp(16px,1.4vw,21px);font-weight:900;overflow-wrap:anywhere;margin:2px 0 12px;color:var(--cielo)}
-.codigoGrande{font-family:Fredoka,sans-serif;font-size:clamp(54px,6.5vw,96px);font-weight:700;letter-spacing:.06em;line-height:1;color:var(--oro)}
+.codigoGrande{font-family:Fredoka,sans-serif;font-size:clamp(50px,5.4vw,84px);font-weight:700;letter-spacing:.06em;line-height:1;color:var(--oro)}
 .cfgres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding-top:16px;border-top:2px dashed var(--line)}
 .cfgres span{background:var(--card2);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}
 .llegaron h2{font-size:clamp(24px,2.4vw,34px);display:flex;align-items:baseline;gap:12px}
@@ -688,7 +688,7 @@ function dibujarLuces(x, pts, t, encendidas) {
   x.restore();
 }
 function dibujarEsfera(x, s, im, k, escala = 1) {
-  const r = s.r * escala;
+  const r = Math.max(1, s.r * escala);
   x.save();
   x.fillStyle = "rgba(0,0,0,.35)"; x.beginPath(); x.arc(s.x + 6, s.y + 8, r, 0, 7); x.fill();
   // gancho y tapita dorada
@@ -758,17 +758,21 @@ async function iniciarCollage() {
   C.timers.push(setTimeout(() => terminarCollage(C), fin + 9000));
   const cuadro = t => {
     if (CL !== C) return;
+    C.raf = requestAnimationFrame(cuadro);   // el siguiente cuadro se pide primero: un error nunca detiene la animación
+    t = performance.now();
+    try { dibujarCuadro(C, t); } catch (e) { console.error(e); }
+  };
+  const dibujarCuadro = (C, t) => {
     const x = C.x;
     x.drawImage(C.fondo, 0, 0);
     dibujarCohetes(x, C.cohetes, t);
     x.drawImage(C.arbol, 0, 0);
     dibujarLuces(x, C.luces, t, C.encendido);
-    if (C.pop) { const e = Math.min(1, (t - C.pop.t) / 280); dibujarEsfera(x, C.L.fotos[C.pop.k], C.imgs[C.pop.k], C.pop.k, e < 1 ? .3 + .85 * Math.sin(e * Math.PI / 2) : 1); }
+    if (C.pop) { const e = Math.max(0, Math.min(1, (t - C.pop.t) / 280)); dibujarEsfera(x, C.L.fotos[C.pop.k], C.imgs[C.pop.k], C.pop.k, e < 1 ? .3 + .85 * Math.sin(e * Math.PI / 2) : 1); }
     dibujarEstrella(x, C.encendido);
     dibujarSuelo(x, C.lista.length);
     x.fillStyle = "#FFFFFF"; C.nieve.forEach(f => { f.y += f.v; f.x += Math.sin((t / 900) + f.r) * .4; if (f.y > CH) { f.y = -10; f.x = Math.random() * CW; } x.globalAlpha = .75; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); });
     x.globalAlpha = 1;
-    C.raf = requestAnimationFrame(cuadro);
   };
   C.raf = requestAnimationFrame(cuadro);
 }
