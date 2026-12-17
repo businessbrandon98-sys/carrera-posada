@@ -1,0 +1,16 @@
+{
+  "name": "carrera-de-la-posada",
+  "version": "1.0.0",
+  "description": "Trivia navideña multijugador en vivo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}

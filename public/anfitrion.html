@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anfitrión · La Carrera de la Posada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css">
+<style>
+body{display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px clamp(16px,2.5vw,36px);border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(18px,1.8vw,26px)}.top h1 b{color:var(--oro);font-weight:600}
+.rol{background:var(--oro);color:#1b1407}
+.codigo{font-family:Unbounded,sans-serif;font-weight:700;letter-spacing:.08em}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,2.5vw,36px);padding:clamp(16px,2.5vw,32px) clamp(16px,2.5vw,36px);align-items:start}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2vw,28px)}
+.sala{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:700px){.sala{grid-template-columns:minmax(0,1fr)}}
+.qr{background:#fff;border-radius:18px;padding:12px;aspect-ratio:1}.qr svg{width:100%;height:100%;display:block}
+.grande{font-family:Unbounded,sans-serif;font-size:clamp(44px,6vw,92px);font-weight:700;letter-spacing:.06em;color:var(--oro);line-height:1}
+.link{font-size:clamp(16px,1.5vw,22px);font-weight:800;overflow-wrap:anywhere}
+.nicks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;max-height:34vh;overflow:auto}
+.nicks span{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700;animation:entra .3s both}
+.cfgres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--oro);font-weight:800}
+.qt{font-family:Unbounded,sans-serif;font-weight:600;font-size:clamp(22px,2.4vw,40px);line-height:1.15;margin:14px 0 20px}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.ops{grid-template-columns:minmax(0,1fr)}}
+.op{position:relative;display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:800;font-size:clamp(16px,1.4vw,21px);overflow:hidden;min-height:64px}
+.op .barra{position:absolute;inset:0 auto 0 0;background:var(--k);opacity:.22;width:0;transition:width .8s ease}
+.op>*{position:relative}.op .n{margin-left:auto;font-family:Unbounded,sans-serif}
+.op.bien{border-color:var(--verde);box-shadow:0 0 0 3px rgba(63,191,138,.35)}.op.mal{opacity:.45}
+.op.im{flex-direction:column;align-items:stretch;padding:10px}
+.op.im svg,.op.im img{width:100%;height:clamp(90px,17vh,200px);object-fit:contain;border-radius:10px;display:block;background:#f6eadb}
+.op.im .pie{display:flex;align-items:center;gap:10px}
+.reloj{display:flex;align-items:center;gap:14px;margin:18px 0 4px}
+.reloj b{font-family:Unbounded,sans-serif;font-size:42px;width:2ch;text-align:right}
+.reloj .pista{flex:1;height:12px;border-radius:99px;background:rgba(246,239,226,.12);overflow:hidden}
+.reloj i{display:block;height:100%;background:var(--oro);transition:width .9s linear}
+.expl{margin-top:18px;background:var(--card);border-left:5px solid var(--verde);border-radius:12px;padding:14px 16px;font-size:clamp(16px,1.35vw,20px)}
+.expl b{color:var(--verde)}
+.aviso{margin-top:12px;font-weight:800;color:var(--oro)}
+.zoom{position:relative;height:clamp(200px,40vh,520px);aspect-ratio:4/3;max-width:100%;margin:0 auto 14px;border-radius:18px;overflow:hidden;background:#000;border:6px solid var(--ink)}
+.zoom+.ops .op{min-height:52px;padding:8px 12px}
+.zoom .z{position:absolute;inset:0;transition:transform 1.4s cubic-bezier(.65,0,.35,1)}
+.zoom svg,.zoom img{width:100%;height:100%;object-fit:contain;display:block}
+.cifra{font-family:Unbounded,sans-serif;font-size:clamp(56px,8vw,120px);font-weight:700;color:var(--oro);line-height:1}
+.top5{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.top5 li{display:flex;justify-content:space-between;gap:10px;background:var(--card);border-radius:10px;padding:8px 14px;font-weight:800}
+.senal{border-radius:20px;display:grid;place-items:center;min-height:30vh;font-family:Unbounded,sans-serif;font-size:clamp(40px,6vw,90px);font-weight:700;transition:background .15s}
+.senal.esp{background:#6b1424;color:#ffd5dc}.senal.ya{background:var(--verde);color:#062016}
+.orden{display:grid;gap:10px}
+.orden div{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:800;font-size:clamp(16px,1.4vw,21px)}
+.orden div.ok{border-color:var(--verde)}
+.arbol{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:600px){.arbol{grid-template-columns:minmax(0,1fr)}}
+.arbol svg{width:100%;height:auto}
+.prog{height:16px;border-radius:99px;background:rgba(246,239,226,.12);overflow:hidden;margin:12px 0}
+.prog i{display:block;height:100%;background:var(--oro);transition:width .4s}
+.carrera h2{font-size:clamp(18px,1.7vw,24px);margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pista{position:relative}
+.carril{position:absolute;left:0;right:0;display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 64px;gap:10px;align-items:center;height:42px;transition:top .7s cubic-bezier(.3,.9,.3,1),opacity .4s}
+.carril .nom{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carril .pts{font-family:Unbounded,sans-serif;font-size:15px;text-align:right}
+.via{position:relative;height:30px;border-radius:99px;background:repeating-linear-gradient(90deg,rgba(246,239,226,.07) 0 18px,transparent 18px 36px);border:1px solid var(--line)}
+.via::after{content:"";position:absolute;right:0;top:-4px;bottom:-4px;width:10px;background:repeating-linear-gradient(0deg,var(--ink) 0 5px,#111 5px 10px);border-radius:2px}
+.corr{position:absolute;top:50%;width:30px;height:30px;margin-left:-15px;transform:translateY(-50%);border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:#1b1407;background:var(--oro);transition:left 1s cubic-bezier(.3,.9,.3,1);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.carril.p2 .corr{background:#e3e7ea}.carril.p3 .corr{background:#d99a5b}
+.carril.n .corr{background:var(--rojo);color:#fff}
+.peloton{position:relative;height:60px;margin-top:14px;border-radius:14px;background:rgba(246,239,226,.05);border:1px dashed var(--line)}
+.peloton i{position:absolute;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);opacity:.75;transition:left 1s ease}
+.peloton span{position:absolute;left:10px;top:4px;font-size:12px;color:var(--soft)}
+.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;margin:10px 0 18px}
+.podio div{background:var(--card);border-radius:16px 16px 0 0;text-align:center;padding:14px 8px;overflow-wrap:anywhere}
+.podio .p1{background:var(--oro);color:#1b1407;min-height:230px}.podio .p2{min-height:180px}.podio .p3{min-height:140px}
+.podio strong{display:block;font-family:Unbounded,sans-serif;font-size:clamp(22px,2.4vw,36px);margin-top:6px}
+.tabla{max-height:42vh;overflow:auto}
+.tabla div{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.ctrl{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px clamp(16px,2.5vw,36px);background:rgba(10,32,26,.94);border-top:1px solid var(--line);backdrop-filter:blur(6px);z-index:3}
+.ctrl .sep{flex:1}
+/* Configurar */
+[hidden]{display:none!important}
+.ov{position:fixed;inset:0;background:rgba(5,16,12,.82);z-index:10;display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow:auto}
+.md{background:var(--bg2);border:1px solid var(--line);border-radius:22px;width:min(1060px,100%);padding:clamp(16px,2.5vw,30px);margin:auto 0}
+.md h2{font-size:clamp(22px,2.4vw,32px)}
+.md h3{font-size:17px;margin:22px 0 10px;font-family:Manrope,sans-serif;font-weight:800;color:var(--oro)}
+.gen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.md label{display:grid;gap:4px;font-weight:800;font-size:14px;color:var(--soft)}
+.md input,.md select,.md textarea{font:inherit;font-size:16px;color:#11251e;background:#fbf7ef;border:0;border-radius:10px;padding:10px 12px;width:100%}
+.md textarea{min-height:64px;resize:vertical}
+.md .radios{display:flex;flex-wrap:wrap;gap:8px}
+.md .radios label{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:10px;padding:10px 14px;color:var(--ink);cursor:pointer}
+.md .radios input{width:auto}
+.ronda{background:var(--card);border-radius:14px;margin-bottom:8px;border:2px solid transparent}
+.ronda.abierta{border-color:var(--oro)}
+.ronda .cab{display:grid;grid-template-columns:36px minmax(0,140px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px}
+@media(max-width:700px){.ronda .cab{grid-template-columns:30px minmax(0,1fr)}.ronda .cab .txt{grid-column:1/-1}.ronda .cab .acc{grid-column:1/-1}}
+.ronda .num{font-family:Unbounded,sans-serif;font-weight:700;color:var(--oro)}
+.ronda .tipo{font-weight:800;font-size:14px}
+.ronda .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft)}
+.acc{display:flex;gap:6px;flex-wrap:wrap}
+.acc button{min-height:40px;padding:0 12px;font-size:14px;background:transparent;border:1.5px solid var(--line)}
+.form{padding:4px 14px 16px;display:grid;gap:12px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.opc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.opc .ok{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.slot{background:rgba(0,0,0,.18);border-radius:12px;padding:8px;display:grid;gap:6px}
+.slot .prev{aspect-ratio:1;border-radius:8px;overflow:hidden;background:#000;display:grid;place-items:center;color:var(--soft);font-size:13px}
+.slot .prev svg,.slot .prev img{width:100%;height:100%;object-fit:cover}
+.slot select{font-size:14px;padding:8px}
+.sube{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:10px;border:1.5px dashed var(--line);font-weight:800;font-size:14px;cursor:pointer;position:relative}
+.sube input{position:absolute;opacity:0;width:1px;height:1px}
+.recorte{position:relative;aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden;cursor:crosshair;max-width:420px}
+.recorte svg,.recorte img{width:100%;height:100%;object-fit:contain}
+.recorte b{position:absolute;aspect-ratio:4/3;border:3px solid var(--oro);border-radius:6px;transform:translate(-50%,-50%);box-shadow:0 0 0 999px rgba(0,0,0,.4);pointer-events:none}
+.errs{background:rgba(209,33,59,.18);border:1px solid var(--rojo);border-radius:12px;padding:10px 14px;margin-top:12px}
+.errs li{margin:2px 0}
+.pieMd{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.pieMd .sep{flex:1}
+.agregar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.agregar select{width:auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--verde);color:#062016;font-weight:800;border-radius:12px;padding:10px 18px;z-index:20}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>La Carrera <b>de la Posada</b></h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="chip rol">Pantalla del anfitrión · proyecta esta</span>
+    <span class="chip">Código <span class="codigo" id="cod">····</span></span>
+    <span class="chip" id="gente">0 conectados</span>
+    <span class="chip" id="red">Conectando…</span>
+  </div>
+</header>
+<main id="main"><div class="panel"><p class="muted">Creando la partida…</p></div></main>
+<nav class="ctrl" id="ctrl" aria-label="Controles del anfitrión"></nav>
+<div class="ov" id="ov" hidden><div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mdT"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="/vendor/qrcode.js"></script>
+<script src="/comun.js"></script>
+<script src="/rondas.js"></script>
+<script src="/imagenes.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const T = Rondas.TIPOS;
+let S = null, sesion = leer("carrera-anfitrion"), confirmar = null;
+let CFG = cargarCfg(), B = null, abierta = -1, errores = [];
+const linkJugar = c => `${location.origin}/jugar?c=${c}`;
+function cargarCfg() { const c = leer("carrera-config"); if (c) { const v = Rondas.validar(c); if (v.cfg.rondas.length) return c; } return Rondas.porDefecto(); }
+function toast(t) { const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2600); }
+
+const cx = Conexion(
+  () => sesion ? cx.enviar({ t: "anfitrion", codigo: sesion.codigo, token: sesion.token }) : crear(),
+  m => {
+    if (m.t === "creada") { sesion = { codigo: m.codigo, token: m.token }; guardar("carrera-anfitrion", sesion); if (m.errores) toast("Tu configuración tenía errores; se usó la original."); }
+    if (m.t === "error" && m.motivo === "sin_partida") { sesion = null; guardar("carrera-anfitrion", null); crear(); }
+    if (m.t === "config_ok") { cerrarCfg(); toast("Configuración guardada"); }
+    if (m.t === "config_error") { errores = m.errores; pintarCfg(); }
+    if (m.t === "estado") { S = m; pintar(); }
+  },
+  e => { $("red").textContent = e === "ok" ? "En línea" : e === "caida" ? "Reconectando…" : "Conectando…"; $("red").style.background = e === "ok" ? "rgba(63,191,138,.25)" : "rgba(209,33,59,.35)"; }
+);
+function crear() { const v = Rondas.validar(CFG); cx.enviar({ t: "crear", cfg: v.ok ? CFG : Rondas.porDefecto() }); }
+const accion = a => cx.enviar({ t: "accion", a });
+
+/* ================= Pantalla principal ================= */
+function carreraMarco(titulo) {
+  return `<section class="panel carrera" id="carrera"><h2><span id="carT">${titulo || "La carrera"}</span><span class="muted" style="font-size:14px;font-family:Manrope,sans-serif" id="carM"></span></h2>
+    <div class="pista" id="pista"></div><div class="peloton" id="pel" hidden><span id="pelT"></span></div></section>`;
+}
+const claveJ = n => "j" + [...n].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7).toString(36);
+function actualizarCarrera(titulo) {
+  if (!$("pista")) return;
+  if (titulo) $("carT").textContent = titulo;
+  const max = S.maxPuntos || 1, pct = p => Math.max(0, Math.min(1, p / max));
+  $("carM").textContent = `${S.movimiento === "vivo" ? "En vivo" : "Avanza al revelar"} · meta ${max} pts`;
+  const pista = $("pista"), top = S.jugadores.slice(0, 10), vivos = new Set();
+  pista.style.height = Math.max(1, top.length) * 42 + "px";
+  if (!top.length) pista.innerHTML = '<p class="muted" id="vacio">Aquí aparecerán los corredores.</p>'; else $("vacio")?.remove();
+  top.forEach((j, k) => {
+    const id = claveJ(j.n); vivos.add(id);
+    let el = document.getElementById(id);
+    if (!el) { el = document.createElement("div"); el.id = id; el.className = "carril"; el.style.top = k * 42 + "px"; el.style.opacity = 0;
+      el.innerHTML = `<span class="nom"></span><div class="via"><span class="corr" style="left:15px"></span></div><span class="pts"></span>`; pista.appendChild(el);
+      requestAnimationFrame(() => { el.style.opacity = 1; }); }
+    el.style.top = k * 42 + "px";
+    el.className = `carril p${k + 1}${j.ult > 0 ? " n" : ""}`;
+    el.querySelector(".nom").textContent = `${k + 1}. ${j.n}`;
+    el.querySelector(".pts").textContent = j.p;
+    const c = el.querySelector(".corr"); c.textContent = k + 1; c.style.left = `calc(15px + (100% - 30px) * ${pct(j.p).toFixed(4)})`;
+  });
+  [...pista.querySelectorAll(".carril")].forEach(el => { if (!vivos.has(el.id)) el.remove(); });
+  const resto = S.jugadores.slice(10), pel = $("pel");
+  pel.hidden = !resto.length;
+  if (resto.length) {
+    $("pelT").textContent = `Resto del grupo (${resto.length})`;
+    const ya = new Set();
+    resto.forEach(j => { const id = "p" + claveJ(j.n); ya.add(id); let d = document.getElementById(id);
+      if (!d) { d = document.createElement("i"); d.id = id; d.style.top = 22 + parseInt(claveJ(j.n).slice(1), 36) % 30 + "px"; pel.appendChild(d); }
+      d.style.left = `calc(5px + (100% - 10px) * ${pct(j.p).toFixed(4)})`; d.title = j.n; });
+    [...pel.querySelectorAll("i")].forEach(d => { if (!ya.has(d.id)) d.remove(); });
+  }
+}
+const opsHtml = (r, rev, res) => {
+  const tot = res && res.conteo ? res.conteo.reduce((a, b) => a + b, 0) || 1 : 1, poll = r.tipo === "poll";
+  return `<div class="ops">${r.o.map((t, k) => {
+    const cls = `op op-${k} ${r.tipo === "img" ? "im" : ""} ${rev && !poll ? (k === r.c ? "bien" : "mal") : ""}`;
+    const n = res && res.conteo ? `<span class="n">${res.conteo[k]}</span>` : "";
+    const barra = `<i class="barra" style="width:${res && res.conteo ? res.conteo[k] / tot * 100 : 0}%"></i>`;
+    return r.tipo === "img" ? `<div class="${cls}">${barra}${Imagenes.html(t)}<div class="pie"><span class="letra">${LETRAS[k]}</span>${n}</div></div>`
+      : `<div class="${cls}">${barra}<span class="letra">${LETRAS[k]}</span><span>${esc(t)}</span>${n}</div>`;
+  }).join("")}</div>`;
+};
+const lista5 = (xs, f) => xs && xs.length ? `<ol class="top5">${xs.map((x, k) => `<li><span>${k + 1}. ${esc(x.n)}</span><span>${esc(f(x.v))}</span></li>`).join("")}</ol>` : "";
+function arbol(fr) {
+  const luces = [[100,40],[86,62],[116,66],[72,88],[100,92],[128,90],[62,114],[88,118],[114,120],[140,116],[54,140],[80,146],[108,148],[134,144],[150,140]];
+  const n = Math.round(fr * luces.length);
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 18L150 90H128L164 140H136L176 176H24L64 140H36L72 90H50Z" fill="#1d6b4c"/><rect x="88" y="176" width="24" height="18" fill="#7a4a24"/>
+   <path d="M100 6l5 10 11 1-8 7 3 11-11-6-11 6 3-11-8-7 11-1z" fill="${fr >= 1 ? "#ffd34d" : "#5e6e66"}"/>${luces.map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="6" fill="${k < n ? ["#ffd34d", "#ff5470", "#5fd0ff"][k % 3] : "#2c4a3e"}"/>`).join("")}</svg>`;
+}
+function vistaRonda() {
+  const r = S.ronda, rev = S.fase === "revelada", res = S.res || {};
+  let cuerpo = "";
+  if (["q", "poll"].includes(r.tipo)) cuerpo = opsHtml(r, rev, res);
+  if (r.tipo === "img") cuerpo = opsHtml(r, rev, res);
+  if (r.tipo === "zoom") cuerpo = `<div class="zoom"><div class="z" ${rev ? 'data-alejar="1"' : ""} style="transform-origin:${r.fx}% ${r.fy}%;transform:translate(${50 - r.fx}%,${50 - r.fy}%) rotate(${r.r}deg) scale(${r.z})">${Imagenes.html(r.img)}</div></div>${opsHtml(r, rev, res)}`;
+  if (r.tipo === "tap") cuerpo = `<div id="hVivo"><div class="cifra">${res.totalTaps || 0}</div><p class="muted" style="margin:6px 0 0;font-weight:800">toques de todo el grupo</p>${lista5(res.top, v => v + " toques")}</div>`;
+  if (r.tipo === "reflejos") cuerpo = rev ? `<p class="muted" style="font-weight:800">Los más rápidos</p>${lista5(res.top, v => v + " ms")}<p class="aviso">${res.tempranos || 0} ${res.tempranos === 1 ? "persona tocó" : "personas tocaron"} antes de tiempo.</p>`
+      : `<div class="senal ${r.ya ? "ya" : "esp"}">${r.ya ? "¡YA!" : "Espera…"}</div>`;
+  if (r.tipo === "ordena") cuerpo = rev ? `<div class="orden">${r.correcto.map((t, k) => `<div class="ok"><span class="letra" style="--k:var(--verde)">${k + 1}</span><span>${esc(t)}</span></div>`).join("")}</div><p class="aviso">${res.perfectos || 0} acertaron el orden completo.</p>`
+      : `<div class="orden">${r.o.map((t, k) => `<div class="op-${k}"><span class="letra">${LETRAS[k]}</span><span>${esc(t)}</span></div>`).join("")}</div>`;
+  if (r.tipo === "cerca") cuerpo = rev ? `<p class="muted" style="margin:0;font-weight:800">Respuesta</p><div class="cifra">${esc(r.valor)}${r.unidad ? ` <span style="font-size:.4em">${esc(r.unidad)}</span>` : ""}</div><p class="muted" style="margin:14px 0 0;font-weight:800">Los más cerca</p>${lista5(res.top, v => v)}`
+      : `<p class="muted" style="font-weight:800">Escriban su número en el celular. Gana más quien se acerque más.</p>`;
+  if (r.tipo === "grupo") { const fr = Math.min(1, (r.total || 0) / (r.meta || 1)); cuerpo = `<div class="arbol" id="hVivo">${arbol(fr)}<div><div class="cifra" style="font-size:clamp(40px,5vw,72px)">${Math.round(fr * 100)}%</div><div class="prog"><i style="width:${fr * 100}%"></i></div><p class="muted" style="margin:0;font-weight:800">${r.total || 0} de ${r.meta} toques · ${res.participantes || 0} personas tocando</p>${rev || S.fase === "cerrada" ? `<p class="aviso" style="font-size:22px">${r.exito ? "¡Lo lograron! Todos los que tocaron ganan puntos." : "Casi… esta vez no llegaron a la meta."}</p>` : ""}</div></div>`; }
+  const numero = `Ronda ${S.i + 1} de ${S.total} · ${T[r.tipo].nombre}${r.tipo === "poll" ? " · sin puntos" : ""}`;
+  const cuenta = ["tap", "grupo"].includes(r.tipo) ? "" : `<span id="hResp">${S.respondieron} de ${S.conectados} respondieron</span>`;
+  return `<section class="panel"><div class="meta"><span>${numero}</span><span>${cuenta}</span></div>
+    <div class="qt">${esc(r.t)}</div>${cuerpo}
+    ${S.fase === "pregunta" ? `<div class="reloj"><b id="hSeg">${S.restante}</b><div class="pista"><i id="hBar" style="width:${S.restante / S.duracion * 100}%"></i></div></div>${S.pausada ? '<p class="aviso">Juego en pausa</p>' : ""}` : ""}
+    ${S.fase === "cerrada" ? '<p class="aviso">Se acabó el tiempo. Revela cuando quieras.</p>' : ""}
+    ${rev && r.e ? `<div class="expl entra">${r.c != null && r.tipo !== "img" ? `<b>Respuesta: ${LETRAS[r.c]}. ${esc(r.o[r.c])}.</b> ` : r.tipo === "img" ? `<b>Respuesta: ${LETRAS[r.c]}.</b> ` : ""}${esc(r.e)}</div>` : ""}
+    ${rev && r.tipo === "poll" ? `<div class="expl entra"><b>Así votó el grupo.</b> Esta ronda no da ni quita puntos.</div>` : ""}
+  </section>`;
+}
+let modo = "", claveIzq = "";
+function pintar() {
+  $("cod").textContent = S.codigo; $("gente").textContent = `${S.conectados} conectados`;
+  const m = $("main"), nuevoModo = S.fase === "sala" ? "sala" : S.fase === "final" ? "final" : "juego";
+  if (nuevoModo !== modo) { modo = nuevoModo; claveIzq = "";
+    m.innerHTML = modo === "sala" ? `<section class="panel" style="grid-column:1/-1" id="izq"></section>` : `<div id="izq"></div>${carreraMarco(modo === "final" ? "La carrera terminada" : "")}`; }
+  const izq = $("izq");
+  if (modo === "sala") {
+    const rc = S.resumenConfig;
+    izq.innerHTML = `<div class="sala">
+      <div class="qr" id="qr" role="img" aria-label="Código QR para entrar al juego"></div>
+      <div><p class="muted" style="margin:0 0 4px;font-weight:800">Desde tu celular entra a</p><p class="link" style="margin:0 0 14px">${esc(linkJugar(S.codigo))}</p>
+        <p class="muted" style="margin:0;font-weight:800">o escanea el QR y usa el código</p><div class="grande">${S.codigo}</div>
+        <h3 style="margin-top:20px;font-size:22px">${S.jugadores.length} ${S.jugadores.length === 1 ? "persona" : "personas"} en la sala</h3>
+        <div class="nicks">${S.jugadores.map(j => `<span style="${j.on ? "" : "opacity:.45"}">${esc(j.n)}</span>`).join("") || '<span class="muted" style="background:none">Esperando participantes…</span>'}</div>
+        <div class="cfgres"><span class="chip">${rc.rondas} rondas</span><span class="chip">${rc.tiempo} s por ronda</span><span class="chip">Carrera ${rc.movimiento === "vivo" ? "en vivo" : "al revelar"}</span><button class="fantasma" id="abrirCfg" style="min-height:40px">Configurar</button></div>
+      </div></div>`;
+    try { const qr = qrcode(0, "M"); qr.addData(linkJugar(S.codigo)); qr.make(); $("qr").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (e) { $("qr").textContent = "Usa el link"; }
+  } else if (modo === "final") {
+    const r = S.jugadores, p = k => r[k] ? `<span>${esc(r[k].n)}</span><strong>${r[k].p}</strong>` : "";
+    izq.innerHTML = `<section class="panel entra"><h2 style="font-size:clamp(26px,3vw,44px);margin-bottom:6px">¡Meta! Así terminó la carrera</h2>
+      <div class="podio"><div class="p2">2.º<br>${p(1)}</div><div class="p1">1.º<br>${p(0)}</div><div class="p3">3.º<br>${p(2)}</div></div>
+      <div class="tabla">${r.map(j => `<div><b>${j.pos}.</b><span>${esc(j.n)} <span class="muted">· ${j.a} aciertos</span></span><b>${j.p}</b></div>`).join("")}</div></section>`;
+    actualizarCarrera("La carrera terminada");
+  } else {
+    // Solo se redibuja el panel de la ronda cuando cambia algo de fondo; lo demás se actualiza en su lugar
+    const clave = [S.fase, S.i, S.pausada, S.ronda.ya, S.fase === "revelada" ? JSON.stringify(S.res) : ""].join("|");
+    if (clave !== claveIzq) {
+      claveIzq = clave; izq.innerHTML = vistaRonda();
+      const z = izq.querySelector("[data-alejar]"); if (z) requestAnimationFrame(() => requestAnimationFrame(() => { z.style.transform = "none"; }));
+    } else {
+      const seg = $("hSeg"), bar = $("hBar"), resp = $("hResp");
+      if (seg) seg.textContent = S.restante; if (bar) bar.style.width = S.restante / S.duracion * 100 + "%";
+      if (resp) resp.textContent = `${S.respondieron} de ${S.conectados} respondieron`;
+      const vivo = $("hVivo");
+      if (vivo && ["tap", "grupo"].includes(S.ronda.tipo)) { const t = document.createElement("div"); t.innerHTML = vistaRonda(); const n = t.querySelector("#hVivo"); if (n) vivo.innerHTML = n.innerHTML; }
+          }
+    actualizarCarrera("La carrera");
+  }
+  controles();
+}
+function controles() {
+  const f = S.fase, b = [];
+  if (f === "sala") b.push(`<button class="oro" data-a="iniciar" ${S.jugadores.length ? "" : "disabled"}>Iniciar partida</button>`, `<button class="fantasma" id="abrirCfg2">Configurar</button>`);
+  if (f === "pregunta") b.push(S.pausada ? `<button class="oro" data-a="reanudar">Reanudar</button>` : `<button data-a="pausar">Pausar</button>`, `<button class="oro" data-a="revelar">Revelar respuesta</button>`);
+  if (f === "cerrada") b.push(`<button class="oro" data-a="revelar">Revelar respuesta</button>`);
+  if (f === "revelada") b.push(`<button class="oro" data-a="siguiente">${S.i + 1 >= S.total ? "Ver resultados finales" : "Siguiente ronda"}</button>`);
+  b.push('<span class="sep"></span>');
+  if (f !== "sala" && f !== "final") b.push(`<button class="fantasma" data-a="terminar" data-c="1">${confirmar === "terminar" ? "¿Seguro? Toca otra vez" : "Terminar"}</button>`);
+  if (f !== "sala") b.push(`<button class="fantasma" data-a="reiniciar" data-c="1">${confirmar === "reiniciar" ? "¿Seguro? Toca otra vez" : "Reiniciar"}</button>`);
+  b.push(`<button class="fantasma" id="nueva">${confirmar === "nueva" ? "¿Seguro? Toca otra vez" : "Partida nueva"}</button>`);
+  $("ctrl").innerHTML = b.join("");
+}
+
+/* ================= Configurar ================= */
+const clone = x => JSON.parse(JSON.stringify(x));
+const plantilla = tipo => ({
+  q: { tipo, t: "", o: ["", "", "", ""], c: 0, e: "" }, poll: { tipo, t: "", o: ["", "", "", ""] },
+  img: { tipo, t: "", o: ["svg:tamal", "svg:rosca", "svg:ponche", "svg:galleta"], c: 0, e: "" },
+  zoom: { tipo, t: "¿Qué es esto?", img: "svg:campana", fx: 50, fy: 50, z: 6, r: 130, o: ["", "", "", ""], c: 0, e: "" },
+  tap: { tipo, t: "¡Toca tu pantalla lo más rápido que puedas!", tiempo: 12, tope: 60, meta: 80 },
+  reflejos: { tipo, t: "Cuando tu pantalla diga ¡YA!, tócala. Si tocas antes, pierdes unos puntos.", tiempo: 12, castigo: 20 },
+  ordena: { tipo, t: "Ordena de la primera a la última:", o: ["", "", "", ""], e: "" },
+  cerca: { tipo, t: "", valor: "", rango: "", unidad: "", e: "" },
+  grupo: { tipo, t: "¡Entre todos enciendan el árbol! Toquen sin parar.", tiempo: 15, meta: 25, pts: 50 }
+}[tipo]);
+function abrirCfg() { if (!S || S.fase !== "sala") return; B = clone(CFG); abierta = -1; errores = []; $("ov").hidden = false; pintarCfg(); }
+function cerrarCfg() { $("ov").hidden = true; B = null; }
+const opcTiempo = (v, gen) => `<option value="">General (${gen} s)</option>${[5, 8, 10, 12, 15, 20, 25, 30, 45, 60, 90].map(s => `<option value="${s}" ${+v === s ? "selected" : ""}>${s} s</option>`).join("")}`;
+const resumenTxt = r => r.t || (r.tipo === "img" ? "(sin pregunta)" : "(sin texto)");
+function campo(i, k, etiqueta, tipo, extra) { const r = B.rondas[i]; return `<label>${etiqueta}<input data-f="${k}" data-i="${i}" type="${tipo || "text"}" value="${esc(r[k] ?? "")}" ${extra || ""}></label>`; }
+function slotImg(i, k, ref, conCorrecta) {
+  const r = B.rondas[i];
+  return `<div class="slot"><div class="prev">${ref ? Imagenes.html(ref) : "Sin imagen"}</div>
+    <select data-img="${i}" data-k="${k}" aria-label="Ilustración"><option value="">Elegir ilustración…</option>${Imagenes.lista.map(x => `<option value="${x.id}" ${ref === x.id ? "selected" : ""}>${esc(x.nombre)}</option>`).join("")}</select>
+    <label class="sube">Subir foto<input type="file" accept="image/*" data-sube="${i}" data-k="${k}"></label>
+    ${conCorrecta ? `<label class="radios" style="display:flex"><span class="ok" style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="radio" name="c${i}" data-c="${i}" value="${k}" ${r.c === k ? "checked" : ""}> Correcta (${LETRAS[k]})</span></label>` : ""}</div>`;
+}
+function formRonda(i) {
+  const r = B.rondas[i], g = B.general, f = [];
+  f.push(`<div class="dos"><label>Tipo<select data-tipo="${i}">${Rondas.ORDEN_TIPOS.map(t => `<option value="${t}" ${t === r.tipo ? "selected" : ""}>${T[t].nombre}</option>`).join("")}</select></label>
+    <label>Tiempo<select data-f="tiempo" data-i="${i}">${opcTiempo(r.tiempo, g.tiempo)}</select></label></div>
+    <p class="muted" style="margin:0;font-size:14px">${T[r.tipo].desc}</p>
+    <label>${["tap", "reflejos", "grupo"].includes(r.tipo) ? "Instrucción" : "Pregunta"}<textarea data-f="t" data-i="${i}" maxlength="220">${esc(r.t)}</textarea></label>`);
+  if (["q", "poll", "zoom"].includes(r.tipo)) f.push(`<div class="dos">${r.o.map((t, k) => `<div class="opc"><span class="letra op-${k}" style="--k:var(--${"abcd"[k]})">${LETRAS[k]}</span><input data-o="${i}" data-k="${k}" value="${esc(t)}" placeholder="Opción ${LETRAS[k]}${k > 1 ? " (opcional)" : ""}" maxlength="90" aria-label="Opción ${LETRAS[k]}">
+     ${r.tipo !== "poll" ? `<span></span><label class="ok" style="display:flex;flex-direction:row;color:var(--ink)"><input type="radio" style="width:auto" name="c${i}" data-c="${i}" value="${k}" ${r.c === k ? "checked" : ""}> Es la correcta</label>` : ""}</div>`).join("")}</div>`);
+  if (r.tipo === "zoom") f.push(`<h3 style="margin:6px 0 0">Imagen y recorte</h3><div class="dos"><div class="slots" style="grid-template-columns:minmax(0,1fr)">${slotImg(i, "img", r.img, false)}</div>
+     <div><p class="muted" style="margin:0 0 6px;font-size:14px">Toca la imagen donde quieres el acercamiento.</p><div class="recorte" data-rec="${i}">${r.img ? Imagenes.html(r.img) : ""}<b style="left:${r.fx}%;top:${r.fy}%;width:${100 / r.z}%"></b></div>
+     <div class="dos" style="margin-top:8px"><label>Dificultad<select data-f="z" data-i="${i}" data-num="1">${[[3, "Fácil"], [4.5, "Difícil"], [6, "Muy difícil"], [9, "Extremo"]].map(([z, t]) => `<option value="${z}" ${+r.z === z ? "selected" : ""}>${t}</option>`).join("")}</select></label><button type="button" class="fantasma" data-rot="${i}" style="align-self:end">Otro ángulo</button></div></div></div>`);
+  if (r.tipo === "img") f.push(`<div class="slots">${r.o.map((ref, k) => slotImg(i, k, ref, true)).join("")}</div>`);
+  if (r.tipo === "ordena") f.push(`<p class="muted" style="margin:0;font-size:14px">Escríbelos en el orden correcto; en los celulares aparecerán revueltos.</p><div class="dos">${r.o.map((t, k) => `<label>${k + 1}.º<input data-o="${i}" data-k="${k}" value="${esc(t)}" maxlength="60"></label>`).join("")}</div>`);
+  if (r.tipo === "cerca") f.push(`<div class="dos">${campo(i, "valor", "Respuesta correcta (número)", "number", 'step="any" inputmode="decimal"')}${campo(i, "rango", "Distancia a la que ya no se ganan puntos", "number", 'step="any" min="0" inputmode="decimal"')}${campo(i, "unidad", "Unidad (opcional)", "text", 'maxlength="20" placeholder="años, km, %"')}</div>`);
+  if (r.tipo === "tap") f.push(`<div class="dos">${campo(i, "tope", "Puntos máximos", "number", 'min="10" max="500"')}${campo(i, "meta", "Toques para llevarse el máximo", "number", 'min="10" max="1000"')}</div>`);
+  if (r.tipo === "reflejos") f.push(`<div class="dos">${campo(i, "castigo", "Puntos que pierde quien toca antes", "number", 'min="0" max="200"')}</div>`);
+  if (r.tipo === "grupo") f.push(`<div class="dos">${campo(i, "meta", "Toques por persona para la meta", "number", 'min="5" max="500"')}${campo(i, "pts", "Puntos para cada participante si lo logran", "number", 'min="0" max="500"')}</div>`);
+  if (["q", "img", "zoom", "ordena", "cerca"].includes(r.tipo)) f.push(`<label>Explicación al revelar<textarea data-f="e" data-i="${i}" maxlength="400" placeholder="Una o dos frases que provoquen un “¡ah, con razón!”">${esc(r.e || "")}</textarea></label>`);
+  return `<div class="form">${f.join("")}</div>`;
+}
+function pintarCfg() {
+  if (!B) return;
+  const g = B.general;
+  $("md").innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2 id="mdT">Configurar la partida</h2><span class="muted">${B.rondas.length} rondas · meta de la carrera: ${Rondas.maxPuntos(Rondas.validar(B).cfg)} pts</span></div>
+   <h3>General</h3><div class="gen">
+     <label>Tiempo por ronda<select data-g="tiempo" data-num="1">${[10, 15, 20, 30, 45].map(s => `<option value="${s}" ${g.tiempo === s ? "selected" : ""}>${s} segundos</option>`).join("")}</select></label>
+     <label>Puntos por acertar<input type="number" data-g="base" data-num="1" min="10" max="1000" value="${g.base}"></label>
+     <label>Bono máximo por rapidez<input type="number" data-g="bono" data-num="1" min="0" max="500" value="${g.bono}"></label>
+   </div>
+   <div class="radios" style="margin-top:12px" role="radiogroup" aria-label="Movimiento de la carrera">
+     <label><input type="radio" name="mov" data-g="movimiento" value="vivo" ${g.movimiento === "vivo" ? "checked" : ""}> Carrera en vivo: avanzan en cuanto ganan puntos</label>
+     <label><input type="radio" name="mov" data-g="movimiento" value="revelar" ${g.movimiento === "revelar" ? "checked" : ""}> Avanzan todos al revelar</label>
+   </div>
+   <h3>Rondas</h3>
+   ${B.rondas.map((r, i) => `<div class="ronda ${abierta === i ? "abierta" : ""}"><div class="cab"><span class="num">${i + 1}</span><span class="tipo">${T[r.tipo].nombre}${r.tiempo ? ` · ${r.tiempo} s` : ""}</span><span class="txt">${esc(resumenTxt(r))}</span>
+     <span class="acc"><button data-ed="${i}">${abierta === i ? "Cerrar" : "Editar"}</button><button data-up="${i}" ${i ? "" : "disabled"} aria-label="Subir">↑</button><button data-down="${i}" ${i < B.rondas.length - 1 ? "" : "disabled"} aria-label="Bajar">↓</button><button data-dup="${i}">Duplicar</button><button data-del="${i}">${confirmar === "del" + i ? "¿Borrar?" : "Borrar"}</button></span></div>
+     ${abierta === i ? formRonda(i) : ""}</div>`).join("")}
+   <div class="agregar"><select id="nuevoTipo" aria-label="Tipo de ronda nueva">${Rondas.ORDEN_TIPOS.map(t => `<option value="${t}">${T[t].nombre}</option>`).join("")}</select><button class="fantasma" id="agregar">Agregar ronda</button></div>
+   ${errores.length ? `<div class="errs" role="alert"><b>Revisa esto antes de guardar:</b><ul>${errores.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>` : ""}
+   <div class="pieMd"><button class="oro" id="guardarCfg">Guardar y usar</button><button class="fantasma" id="cancelarCfg">Cancelar</button><span class="sep"></span>
+     <button class="fantasma" id="exportar">Exportar</button><label class="sube" style="padding:0 14px">Importar<input type="file" accept="application/json,.json" id="importar"></label>
+     <button class="fantasma" id="restaurar">${confirmar === "restaurar" ? "¿Seguro? Toca otra vez" : "Restaurar originales"}</button></div>`;
+}
+// Limpia opciones vacías al final antes de validar (las opciones C y D son opcionales)
+function preparar(cfg) {
+  const c = clone(cfg);
+  c.rondas.forEach(r => { if (["q", "poll", "zoom"].includes(r.tipo)) { while (r.o.length > 2 && !String(r.o[r.o.length - 1]).trim()) r.o.pop(); } if (r.tiempo === "" || r.tiempo == null) delete r.tiempo; if (r.tipo === "cerca") { r.valor = r.valor === "" ? NaN : Number(r.valor); r.rango = Number(r.rango); } });
+  return c;
+}
+function guardarCfg() {
+  const v = Rondas.validar(preparar(B));
+  if (!v.ok) { errores = v.errores; const m = /Ronda (\d+)/.exec(v.errores[0]); if (m) abierta = m[1] - 1; return pintarCfg(); }
+  CFG = preparar(B); guardar("carrera-config", CFG);
+  cx.enviar({ t: "config", cfg: CFG }) || (errores = ["Sin conexión con el servidor. Intenta de nuevo."], pintarCfg());
+}
+function reducir(file) {
+  return new Promise((ok, mal) => {
+    const fr = new FileReader();
+    fr.onerror = () => mal(new Error("No se pudo leer la imagen."));
+    fr.onload = () => { const im = new Image(); im.onerror = () => mal(new Error("Ese archivo no es una imagen válida."));
+      im.onload = () => { const max = 900, k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        let q = .82, d = c.toDataURL("image/jpeg", q); while (d.length > 650000 && q > .4) { q -= .1; d = c.toDataURL("image/jpeg", q); } ok(d); };
+      im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ================= Eventos ================= */
+function pedirConfirmacion(clave, despues) { if (confirmar === clave) { confirmar = null; despues(); return; } confirmar = clave; despues.pre && despues.pre(); setTimeout(() => { if (confirmar === clave) { confirmar = null; S && controles(); B && pintarCfg(); } }, 4000); }
+document.addEventListener("click", e => {
+  const x = e.target.closest("button"), rec = e.target.closest("[data-rec]");
+  if (rec && B) { const i = +rec.dataset.rec, bb = rec.getBoundingClientRect(); B.rondas[i].fx = Math.round((e.clientX - bb.left) / bb.width * 100); B.rondas[i].fy = Math.round((e.clientY - bb.top) / bb.height * 100); const m = rec.querySelector("b"); m.style.left = B.rondas[i].fx + "%"; m.style.top = B.rondas[i].fy + "%"; return; }
+  if (!x) return;
+  const d = x.dataset;
+  if (x.id === "abrirCfg" || x.id === "abrirCfg2") return abrirCfg();
+  if (B) {
+    if (d.ed != null) { abierta = abierta === +d.ed ? -1 : +d.ed; return pintarCfg(); }
+    if (d.up != null) { const i = +d.up; [B.rondas[i - 1], B.rondas[i]] = [B.rondas[i], B.rondas[i - 1]]; if (abierta === i) abierta--; return pintarCfg(); }
+    if (d.down != null) { const i = +d.down; [B.rondas[i + 1], B.rondas[i]] = [B.rondas[i], B.rondas[i + 1]]; if (abierta === i) abierta++; return pintarCfg(); }
+    if (d.dup != null) { const i = +d.dup; B.rondas.splice(i + 1, 0, clone(B.rondas[i])); abierta = i + 1; return pintarCfg(); }
+    if (d.del != null) { const i = +d.del; if (confirmar !== "del" + i) { confirmar = "del" + i; pintarCfg(); setTimeout(() => { if (confirmar === "del" + i) { confirmar = null; B && pintarCfg(); } }, 4000); return; } confirmar = null; B.rondas.splice(i, 1); abierta = -1; return pintarCfg(); }
+    if (d.rot != null) { B.rondas[+d.rot].r = Math.round(70 + Math.random() * 130) * (Math.random() < .5 ? -1 : 1); x.textContent = "Ángulo nuevo listo"; return; }
+    if (x.id === "agregar") { B.rondas.push(plantilla($("nuevoTipo").value)); abierta = B.rondas.length - 1; pintarCfg(); $("md").querySelector(".ronda.abierta")?.scrollIntoView({ block: "center" }); return; }
+    if (x.id === "guardarCfg") return guardarCfg();
+    if (x.id === "cancelarCfg") return cerrarCfg();
+    if (x.id === "exportar") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(preparar(B), null, 2)], { type: "application/json" })); a.download = "carrera-posada-configuracion.json"; document.body.appendChild(a); a.click(); a.remove(); return; }
+    if (x.id === "restaurar") { if (confirmar !== "restaurar") { confirmar = "restaurar"; pintarCfg(); setTimeout(() => { if (confirmar === "restaurar") { confirmar = null; B && pintarCfg(); } }, 4000); return; } confirmar = null; B = Rondas.porDefecto(); abierta = -1; errores = []; return pintarCfg(); }
+  }
+  if (x.id === "nueva") { if (confirmar === "nueva") { guardar("carrera-anfitrion", null); location.reload(); } else { confirmar = "nueva"; controles(); setTimeout(() => { if (confirmar === "nueva") { confirmar = null; S && controles(); } }, 4000); } return; }
+  const a = d.a; if (!a) return;
+  if (d.c && confirmar !== a) { confirmar = a; controles(); setTimeout(() => { if (confirmar === a) { confirmar = null; controles(); } }, 4000); return; }
+  confirmar = null; accion(a);
+});
+document.addEventListener("input", e => {
+  if (!B) return; const t = e.target, d = t.dataset;
+  if (d.f != null) { const r = B.rondas[+d.i]; r[d.f] = d.num ? Number(t.value) : t.value; if (d.f === "t") { const c = t.closest(".ronda").querySelector(".txt"); c.textContent = resumenTxt(r); } }
+  if (d.o != null) B.rondas[+d.o].o[+d.k] = t.value;
+  if (d.g != null && t.type !== "radio") B.general[d.g] = d.num ? Number(t.value) : t.value;
+});
+document.addEventListener("change", async e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === "importar") { const f = t.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); const v = Rondas.validar(preparar(j)); if (!v.cfg.rondas.length) throw 0; B = j; abierta = -1; errores = v.ok ? [] : v.errores; pintarCfg(); toast("Configuración importada. Revísala y presiona Guardar."); } catch (x) { errores = ["Ese archivo no es una configuración válida de La Carrera de la Posada."]; pintarCfg(); } return; }
+  if (!B) return;
+  if (d.g === "movimiento") B.general.movimiento = t.value;
+  if (d.g === "tiempo") B.general.tiempo = Number(t.value);
+  if (d.f === "tiempo") { const r = B.rondas[+d.i]; if (t.value) r.tiempo = Number(t.value); else delete r.tiempo; return pintarCfg(); }
+  if (d.f === "z") { B.rondas[+d.i].z = Number(t.value); return pintarCfg(); }
+  if (d.c != null) B.rondas[+d.c].c = Number(t.value);
+  if (d.tipo != null) { const i = +d.tipo, viejo = B.rondas[i], nuevo = plantilla(t.value); if (viejo.t && !["tap", "reflejos", "grupo"].includes(t.value)) nuevo.t = viejo.t; B.rondas[i] = nuevo; return pintarCfg(); }
+  if (d.img != null && t.value) { const r = B.rondas[+d.img]; if (d.k === "img") r.img = t.value; else r.o[+d.k] = t.value; return pintarCfg(); }
+  if (d.sube != null && t.files[0]) {
+    try { const data = await reducir(t.files[0]); const r = B.rondas[+d.sube]; if (d.k === "img") r.img = data; else r.o[+d.k] = data; errores = []; }
+    catch (x) { errores = [x.message]; }
+    return pintarCfg();
+  }
+});
+document.addEventListener("keydown", e => {
+  if (!S || B || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); const p = $("ctrl").querySelector("button.oro:not([disabled])"); p && p.click(); }
+});
+}
+</script>
+</body>
+</html>

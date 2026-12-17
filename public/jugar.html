@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jugar · La Carrera de la Posada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css">
+<style>
+[hidden]{display:none!important}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:manipulation}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.top h1{font-size:16px}.top h1 b{color:var(--oro);font-weight:600}
+main{max-width:560px;margin:0 auto;padding:18px 16px 120px}
+.titulo{font-size:clamp(26px,7vw,34px);margin:8px 0 10px}
+label{display:block;font-weight:800;margin:16px 0 6px}
+.ancho{width:100%;margin-top:18px;min-height:56px;font-size:19px}
+.err{color:#ff8a9a;font-weight:800;min-height:1.5em;margin-top:10px}
+.meta{display:flex;justify-content:space-between;color:var(--oro);font-weight:800;gap:10px}
+.qt{font-weight:800;font-size:clamp(20px,5.4vw,26px);line-height:1.25;margin:10px 0 16px}
+.ops{display:grid;gap:10px}
+.ops.imgs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.op{display:flex;align-items:center;gap:12px;text-align:left;min-height:66px;padding:10px 14px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:18px;width:100%;color:var(--ink)}
+.op:disabled{opacity:1;cursor:default}
+.op.im{flex-direction:column;align-items:stretch;padding:8px;gap:6px}
+.op.im svg,.op.im img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.op.sel{border-color:var(--k);box-shadow:0 0 0 3px var(--k)}
+.op.bien{border-color:var(--verde);box-shadow:0 0 0 3px var(--verde)}
+.op.mal{opacity:.45}
+.op .num{margin-left:auto;font-family:Unbounded,sans-serif;font-size:20px;color:var(--oro)}
+.reloj{height:8px;border-radius:99px;background:rgba(246,239,226,.12);overflow:hidden;margin:6px 0 2px}
+.reloj i{display:block;height:100%;background:var(--oro);transition:width .9s linear}
+.caja{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.res h2{font-size:28px;margin-bottom:6px}
+.bien-t{color:var(--verde)}.mal-t{color:#ff8a9a}
+.boton-tap{display:grid;place-items:center;width:min(78vw,320px);aspect-ratio:1;margin:10px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff5a72,var(--rojo) 60%,#8f1226);color:#fff;font-family:Unbounded,sans-serif;font-size:34px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 -8px 0 rgba(0,0,0,.2);user-select:none;-webkit-user-select:none;touch-action:none}
+.boton-tap:active{transform:scale(.97)}
+.boton-tap small{display:block;font-family:Manrope,sans-serif;font-size:16px;opacity:.9;text-align:center}
+.grupo .boton-tap{background:radial-gradient(circle at 35% 30%,#53e3a6,var(--verde) 60%,#16704d);color:#062016}
+.prog{height:14px;border-radius:99px;background:rgba(246,239,226,.12);overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;background:var(--oro);transition:width .4s}
+.senal{display:grid;place-items:center;min-height:52vh;border-radius:24px;font-family:Unbounded,sans-serif;font-size:clamp(40px,13vw,64px);font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none;width:100%}
+.senal.esp{background:#6b1424;color:#ffd5dc}.senal.ya{background:var(--verde);color:#062016}.senal.fin{background:var(--card);color:var(--ink);font-size:26px;text-align:center;padding:20px}
+.orden .op .num:empty{display:none}
+.acciones{display:flex;gap:10px;margin-top:12px}
+.acciones button{flex:1;min-height:54px}
+.pie{position:fixed;left:0;right:0;bottom:0;background:rgba(10,32,26,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:3}
+.pie .f{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.mini{position:relative;max-width:560px;margin:8px auto 0;height:14px;border-radius:99px;background:rgba(246,239,226,.1)}
+.mini i{position:absolute;top:50%;width:18px;height:18px;margin-left:-9px;transform:translateY(-50%);border-radius:50%;background:var(--oro);transition:left 1s cubic-bezier(.3,.9,.3,1)}
+.mini::after{content:"";position:absolute;right:0;top:-3px;bottom:-3px;width:6px;background:repeating-linear-gradient(0deg,#fff 0 4px,#111 4px 8px)}
+.pausa{position:fixed;inset:0;background:rgba(8,24,19,.9);display:grid;place-items:center;text-align:center;z-index:5;font-size:24px;font-weight:800}
+.pantalla{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:800;color:var(--oro)}
+</style>
+</head>
+<body>
+<header class="top"><h1>La Carrera <b>de la Posada</b></h1><span class="chip" id="red">Conectando…</span></header>
+<main id="main"></main>
+<div class="pie" id="pie" hidden></div>
+<div class="pausa" id="pausa" hidden><div><h2 style="font-size:30px">Pausa</h2><p class="muted">El anfitrión pausó el juego.</p></div></div>
+
+<script src="/comun.js"></script>
+<script src="/rondas.js"></script>
+<script src="/imagenes.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+let yo = leer("carrera-jugador"), S = null, error = "", enviando = false;
+let local = { i: -1, taps: 0, pend: 0, orden: [], yaVisto: 0, valor: "" };
+const codigoURL = (new URLSearchParams(location.search).get("c") || "").toUpperCase().slice(0, 6);
+if (yo && codigoURL && yo.codigo !== codigoURL) yo = null;
+
+const cx = Conexion(
+  () => { if (yo) cx.enviar({ t: "unirse", codigo: yo.codigo, id: yo.id, clave: yo.clave }); },
+  m => {
+    if (m.t === "unido") { yo = { codigo: m.codigo, id: m.id, clave: m.clave, nick: m.nick }; guardar("carrera-jugador", yo); error = ""; }
+    if (m.t === "error") { error = m.msg; if (m.motivo === "codigo") { yo = null; guardar("carrera-jugador", null); } S = null; pintar(); }
+    if (m.t === "aviso") { error = m.msg; enviando = false; pintar(); }
+    if (m.t === "estado") recibir(m);
+  },
+  e => { $("red").textContent = e === "ok" ? "En línea" : "Reconectando…"; $("red").style.background = e === "ok" ? "rgba(63,191,138,.25)" : "rgba(209,33,59,.35)"; }
+);
+function recibir(m) {
+  const antes = S; S = m; enviando = false;
+  if (S.i !== local.i) { local = { i: S.i, taps: 0, pend: 0, orden: [], yaVisto: 0, valor: "" }; error = ""; }
+  if (S.yo.d && S.yo.d.taps > local.taps) local.taps = S.yo.d.taps;
+  // Reflejos: el tiempo se mide desde que ESTE celular muestra ¡YA!
+  if (S.ronda && S.ronda.tipo === "reflejos" && S.ronda.ya && !local.yaVisto) local.yaVisto = performance.now();
+  // Solo se vuelve a dibujar si cambió algo que se ve; si no, se actualizan el reloj, el marcador y las barras en su lugar
+  const misma = antes && antes.fase === S.fase && antes.i === S.i && antes.pausada === S.pausada && !!antes.yo.listo === !!S.yo.listo
+    && (!S.ronda || S.ronda.tipo !== "reflejos" || !!antes.ronda.ya === !!S.ronda.ya) && antes.yo.n === S.yo.n;
+  if (misma) return actualizar();
+  pintar();
+}
+
+function entrada() {
+  $("pie").hidden = true;
+  $("main").innerHTML = `<h2 class="titulo">Entra a la carrera</h2><p class="muted">Solo necesitas un apodo. No pedimos ningún otro dato.</p>
+    <form id="f" autocomplete="off"><label for="c">Código de la partida</label><input id="c" maxlength="6" value="${esc(codigoURL)}" placeholder="Ej. K7PQ" autocapitalize="characters" required>
+    <label for="n">Tu apodo</label><input id="n" maxlength="18" placeholder="Como quieras aparecer" required>
+    <button class="oro ancho">Entrar</button><p class="err" role="alert">${esc(error)}</p></form>`;
+  $("f").addEventListener("submit", e => { e.preventDefault(); error = "";
+    cx.enviar({ t: "unirse", codigo: $("c").value.trim().toUpperCase(), nick: $("n").value.trim() }) || (error = "Sin conexión, intenta de nuevo."); });
+}
+function pie() {
+  const y = S.yo;
+  $("pie").hidden = false;
+  $("pie").innerHTML = `<div class="f"><span>${esc(y.n)}</span><span>${y.p} pts · lugar ${y.pos} de ${y.de}</span></div><div class="mini" aria-hidden="true"><i style="left:calc(9px + (100% - 18px) * ${Math.max(0, Math.min(1, y.p / S.maxPuntos))})"></i></div>`;
+}
+const encabezado = r => `<div class="meta"><span>Ronda ${S.i + 1} de ${S.total} · ${Rondas.TIPOS[r.tipo].nombre}</span><span id="seg">${S.fase === "pregunta" ? S.restante + " s" : ""}</span></div>
+  ${S.fase === "pregunta" ? `<div class="reloj"><i id="rel" style="width:${S.restante / S.duracion * 100}%"></i></div>` : ""}`;
+
+function resultado(r) {
+  const d = S.yo.d, pts = d ? d.pts : 0;
+  const titulo = (ok, txt) => `<h2 class="${ok ? "bien-t" : "mal-t"}">${txt}</h2>`;
+  let h = "";
+  if (["q", "img", "zoom"].includes(r.tipo)) h = !d || d.o == null ? titulo(false, "Sin respuesta") : d.acierto ? titulo(true, `¡Correcto! +${pts}`) : titulo(false, "Esta no fue");
+  if (r.tipo === "tap") h = titulo(pts > 0, `${d ? d.taps : 0} toques · +${pts}`);
+  if (r.tipo === "reflejos") h = !d || (!d.early && d.ms == null) ? titulo(false, "No tocaste") : d.early ? titulo(false, `Tocaste antes · ${pts}`) : titulo(true, `${d.ms} ms · +${pts}`);
+  if (r.tipo === "ordena") h = !d || d.k == null ? titulo(false, "Sin respuesta") : titulo(d.k === 4, d.k === 4 ? `¡Orden perfecto! +${pts}` : `${d.k} de 4 en su lugar · +${pts}`);
+  if (r.tipo === "cerca") h = !d || d.valor == null ? titulo(false, "Sin respuesta") : titulo(pts > 0, `Dijiste ${esc(d.valor)} · +${pts}`);
+  if (r.tipo === "grupo") h = titulo(r.exito, r.exito ? (pts > 0 ? `¡Lo lograron! +${pts}` : "¡Lo lograron!") : "Esta vez no llegaron");
+  let extra = "";
+  if (["q", "zoom"].includes(r.tipo)) extra = `<b>${LETRAS[r.c]}. ${esc(r.o[r.c])}.</b> `;
+  if (r.tipo === "img") extra = `<b>Era la ${LETRAS[r.c]}.</b> `;
+  if (r.tipo === "ordena") extra = `<b>${r.correcto.map((t, k) => `${k + 1}. ${esc(t)}`).join(" · ")}.</b> `;
+  if (r.tipo === "cerca") extra = `<b>Respuesta: ${esc(r.valor)}${r.unidad ? " " + esc(r.unidad) : ""}.</b> `;
+  return `<div class="caja entra res">${h}${extra || r.e ? `<p style="margin:0">${extra}${esc(r.e || "")}</p>` : ""}</div>`;
+}
+
+function pintar() {
+  if (!yo || !S) return entrada();
+  const r = S.ronda, y = S.yo, m = $("main"), abierta = S.fase === "pregunta" && !S.pausada;
+  $("pausa").hidden = !(S.pausada && S.fase === "pregunta");
+  pie();
+  if (S.fase === "sala") { m.innerHTML = `<div class="caja entra"><h2 class="titulo">¡Ya estás dentro, ${esc(y.n)}!</h2><p class="muted">Mira la pantalla del anfitrión. La carrera empieza en un momento.</p></div>`; return; }
+  if (S.fase === "final") { m.innerHTML = `<div class="caja entra res"><h2>¡Llegaste a la meta!</h2><p style="font-size:20px">Terminaste en el lugar <b>${y.pos}</b> de ${y.de} con <b>${y.p}</b> puntos y ${y.a} aciertos.</p><p class="muted">Gracias por jugar. Mira el podio en la pantalla principal.</p></div>`; return; }
+  const rev = S.fase === "revelada", d = y.d || {}, listo = y.listo;
+  let h = encabezado(r) + `<div class="qt">${esc(r.t)}</div>`;
+
+  if (["q", "poll", "zoom", "img"].includes(r.tipo)) {
+    if (r.tipo === "zoom") h += `<div class="pantalla">Mira la imagen en la pantalla grande.</div>`;
+    h += `<div class="ops ${r.tipo === "img" ? "imgs" : ""}">${r.o.map((t, k) => {
+      let c = `op op-${k} ${r.tipo === "img" ? "im" : ""}`; if (d.o === k) c += " sel";
+      if (rev && r.tipo !== "poll") c += k === r.c ? " bien" : (d.o === k ? " mal" : "");
+      const dis = abierta && !listo && !enviando ? "" : "disabled";
+      return r.tipo === "img" ? `<button class="${c}" data-o="${k}" ${dis} aria-label="Opción ${LETRAS[k]}">${Imagenes.html(t)}<span class="letra" style="margin:0 auto">${LETRAS[k]}</span></button>`
+        : `<button class="${c}" data-o="${k}" ${dis}><span class="letra">${LETRAS[k]}</span><span>${esc(t)}</span></button>`;
+    }).join("")}</div>`;
+    if (listo && !rev) h += `<div class="caja entra"><b>${r.tipo === "poll" ? "Voto registrado" : "Respuesta enviada"}: ${LETRAS[d.o]}.</b> <span class="muted">Espera a que el anfitrión revele.</span></div>`;
+  }
+  if (r.tipo === "tap" || r.tipo === "grupo") {
+    h = encabezado(r) + `<div class="${r.tipo}"><p class="qt" style="font-size:19px">${esc(r.t)}</p>
+      ${abierta ? `<button class="boton-tap" id="tap" aria-label="Tocar">¡TOCA!<small id="mis">${local.taps} toques</small></button>` : `<div class="caja" style="text-align:center"><b id="mis2">${local.taps} toques</b></div>`}
+      ${r.tipo === "grupo" ? `<div class="prog"><i id="gp" style="width:${Math.min(100, (r.total || 0) / (r.meta || 1) * 100)}%"></i></div><p class="muted" style="margin:0;font-weight:800;text-align:center" id="gt">El grupo lleva ${r.total || 0} de ${r.meta}</p>` : ""}</div>`;
+  }
+  if (r.tipo === "reflejos") {
+    if (rev || S.fase === "cerrada" || listo) h += `<div class="senal fin">${listo ? (d.early ? "Tocaste antes de tiempo" : `Tu tiempo: ${d.ms} ms`) : "Se acabó la ronda"}</div>`;
+    else h += `<button class="senal ${r.ya ? "ya" : "esp"}" id="refl" ${abierta ? "" : "disabled"}>${r.ya ? "¡YA!" : "Espera…"}</button>`;
+  }
+  if (r.tipo === "ordena") {
+    const ord = listo ? (d.orden || []) : local.orden;
+    h += `<p class="muted" style="margin:-6px 0 10px">Toca los elementos del primero al último.</p><div class="ops orden">${r.o.map((t, k) => { const pos = ord.indexOf(k); return `<button class="op op-${k} ${pos >= 0 ? "sel" : ""}" data-ord="${k}" ${abierta && !listo && pos < 0 ? "" : "disabled"}><span class="letra">${LETRAS[k]}</span><span>${esc(t)}</span><span class="num">${pos >= 0 ? pos + 1 + "º" : ""}</span></button>`; }).join("")}</div>
+      ${abierta && !listo ? `<div class="acciones"><button class="fantasma" id="ordBorrar" ${local.orden.length ? "" : "disabled"}>Borrar</button><button class="oro" id="ordEnviar" ${local.orden.length === 4 ? "" : "disabled"}>Enviar</button></div>` : ""}
+      ${listo && !rev ? `<div class="caja"><b>Orden enviado.</b> <span class="muted">Espera a que el anfitrión revele.</span></div>` : ""}`;
+  }
+  if (r.tipo === "cerca") {
+    if (listo) { if (!rev) h += `<div class="caja"><b>Enviaste: ${esc(d.valor)}${r.unidad ? " " + esc(r.unidad) : ""}.</b> <span class="muted">Espera a que el anfitrión revele.</span></div>`; }
+    else if (abierta) h += `<form id="fc"><label for="valor">Tu respuesta${r.unidad ? ` (${esc(r.unidad)})` : ""}</label><input id="valor" type="text" inputmode="decimal" autocomplete="off" value="${esc(local.valor)}" placeholder="Escribe un número"><button class="oro ancho">Enviar</button></form>`;
+    else if (!rev) h += `<div class="caja"><b>Se acabó el tiempo.</b> <span class="muted">No pasa nada, sigues en la carrera.</span></div>`;
+  }
+  if (!listo && S.fase === "cerrada" && !["tap", "grupo", "reflejos", "cerca"].includes(r.tipo)) h += `<div class="caja entra"><b>Se acabó el tiempo.</b> <span class="muted">No pasa nada, sigues en la carrera.</span></div>`;
+  if (rev && r.tipo !== "poll") h += resultado(r);
+  if (rev && r.tipo === "poll") h += `<div class="caja entra"><b>Así votó el grupo.</b> <span class="muted">Mira la pantalla principal. Esta ronda no da puntos.</span></div>`;
+  h += `<p class="err" role="alert">${esc(error)}</p>`;
+  m.innerHTML = h;
+}
+function actualizar() {
+  pie();
+  if (!S.ronda) return;
+  const t = $("seg"); if (t) t.textContent = S.restante + " s";
+  const rl = $("rel"); if (rl) rl.style.width = S.restante / S.duracion * 100 + "%";
+  const r = S.ronda;
+  if (r.tipo === "grupo") { const gp = $("gp"), gt = $("gt"); if (gp) gp.style.width = Math.min(100, r.total / r.meta * 100) + "%"; if (gt) gt.textContent = `El grupo lleva ${r.total} de ${r.meta}`; }
+}
+// Toques: se cuentan al instante y se mandan en paquetes cada 250 ms
+setInterval(() => { if (local.pend > 0 && S && S.fase === "pregunta" && cx.enviar({ t: "taps", i: S.i, n: local.pend })) local.pend = 0; }, 250);
+document.addEventListener("pointerdown", e => {
+  const tap = e.target.closest("#tap");
+  if (tap && S && S.fase === "pregunta" && !S.pausada) { e.preventDefault(); local.taps++; local.pend++; const m = $("mis"); if (m) m.textContent = local.taps + " toques"; return; }
+  const rf = e.target.closest("#refl");
+  if (rf && S && S.fase === "pregunta" && !S.pausada && !S.yo.listo && !enviando) {
+    e.preventDefault(); enviando = true;
+    const ya = S.ronda.ya && local.yaVisto;
+    cx.enviar(ya ? { t: "responder", i: S.i, ms: Math.round(performance.now() - local.yaVisto) } : { t: "responder", i: S.i, early: true });
+    rf.className = "senal fin"; rf.textContent = ya ? "¡Listo!" : "¡Muy pronto!";
+  }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled || !S) return;
+  if (b.dataset.o != null) { enviando = true; error = ""; document.querySelectorAll("button[data-o]").forEach(x => x.disabled = true); b.classList.add("sel");
+    if (!cx.enviar({ t: "responder", i: S.i, o: +b.dataset.o })) { enviando = false; error = "Sin conexión, intenta otra vez."; pintar(); } return; }
+  if (b.dataset.ord != null) { local.orden.push(+b.dataset.ord); return pintar(); }
+  if (b.id === "ordBorrar") { local.orden = []; return pintar(); }
+  if (b.id === "ordEnviar" && local.orden.length === 4) { enviando = true; cx.enviar({ t: "responder", i: S.i, orden: local.orden }) || (error = "Sin conexión, intenta otra vez."); b.disabled = true; }
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "fc") return; e.preventDefault();
+  const v = Number(String($("valor").value).replace(",", ".").replace(/[^\d.\-]/g, ""));
+  if (!$("valor").value.trim() || !Number.isFinite(v)) { error = "Escribe un número."; local.valor = $("valor").value; return pintar(); }
+  error = ""; cx.enviar({ t: "responder", i: S.i, valor: v }) || (error = "Sin conexión, intenta otra vez.");
+});
+document.addEventListener("input", e => { if (e.target.id === "valor") local.valor = e.target.value; });
+pintar();
+}
+</script>
+</body>
+</html>
