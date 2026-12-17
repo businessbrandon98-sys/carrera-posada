@@ -16,7 +16,7 @@
   };
   const ORDEN_TIPOS = ["q", "img", "zoom", "tap", "reflejos", "ordena", "cerca", "grupo", "poll"];
 
-  const GENERAL = { tiempo: 20, base: 100, bono: 20, movimiento: "vivo" };
+  const GENERAL = { tiempo: 20, base: 100, bono: 20, movimiento: "vivo", lectura: 3, racha: true };
 
   const RONDAS = [
     { tipo: "q", t: "¿Cuántos magos visitaron a Jesús según el Evangelio de Mateo?",
@@ -69,6 +69,7 @@
     }
   }
   const maxPuntos = cfg => cfg.rondas.reduce((a, r) => a + maxRonda(r, cfg.general), 0);
+  const BONO_RACHA = 10;   // puntos extra desde la tercera respuesta correcta seguida
 
   // Validación: devuelve { ok, cfg, errores[] }. Limpia y acota todos los valores.
   const txt = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
@@ -81,7 +82,9 @@
       tiempo: Math.round(num(gi.tiempo, 5, 120, GENERAL.tiempo)),
       base: Math.round(num(gi.base, 10, 1000, GENERAL.base)),
       bono: Math.round(num(gi.bono, 0, 500, GENERAL.bono)),
-      movimiento: gi.movimiento === "revelar" ? "revelar" : "vivo"
+      movimiento: gi.movimiento === "revelar" ? "revelar" : "vivo",
+      lectura: [0, 3, 5].includes(Number(gi.lectura)) ? Number(gi.lectura) : GENERAL.lectura,
+      racha: gi.racha !== false
     };
     const lista = Array.isArray(e.rondas) ? e.rondas.slice(0, 40) : [];
     if (!lista.length) errores.push("Agrega al menos una ronda.");
@@ -124,6 +127,6 @@
   }
   const tiempoDe = (r, g) => r.tiempo || g.tiempo;
 
-  const api = { TIPOS, ORDEN_TIPOS, porDefecto, validar, maxPuntos, maxRonda, tiempoDe, esImg };
+  const api = { BONO_RACHA, TIPOS, ORDEN_TIPOS, porDefecto, validar, maxPuntos, maxRonda, tiempoDe, esImg };
   if (typeof module === "object" && module.exports) module.exports = api; else raiz.Rondas = api;
 })(this);

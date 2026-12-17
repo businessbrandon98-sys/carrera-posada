@@ -3,27 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5c45">
 <title>La Carrera de la Posada</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css">
 <style>
-main{max-width:980px;margin:0 auto;padding:clamp(24px,6vw,72px) 20px}
-h1{font-size:clamp(36px,6vw,72px)}h1 b{color:var(--oro);font-weight:600;display:block}
-p.lead{font-size:clamp(18px,2vw,22px);max-width:56ch;color:var(--soft)}
-.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
-@media(max-width:640px){.dos{grid-template-columns:minmax(0,1fr)}}
-a.card{display:block;text-decoration:none;color:inherit;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:24px}
-a.card:hover,a.card:focus-visible{border-color:var(--oro);outline:none}
-a.card h2{font-size:24px;margin-bottom:6px}
-a.card.prin{background:var(--oro);color:#1b1407;border-color:var(--oro)}
+main{max-width:1040px;margin:0 auto;padding:clamp(28px,7vw,80px) 20px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(40px,6.4vw,78px);line-height:1}h1 b{color:var(--rojo);font-weight:600;display:block}
+p.lead{font-size:clamp(18px,2vw,22px);max-width:46ch;color:var(--soft);font-weight:700}
+.ir{display:grid;gap:12px;margin-top:26px;max-width:460px}
+a.op{display:block;text-decoration:none;border-radius:20px;padding:18px 22px;background:var(--k);color:var(--kt);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);transition:transform .15s}
+a.op:hover,a.op:focus-visible{transform:translateY(-2px)}
+a.op strong{font-family:Fredoka,sans-serif;font-size:24px;display:block}
+a.op span{font-weight:800}
+.arte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.arte .av{width:100%;height:auto;aspect-ratio:1;animation:pop .6s cubic-bezier(.3,1.4,.5,1) both}
 </style>
 </head>
 <body><main>
+<div>
 <h1>La Carrera <b>de la Posada</b></h1>
-<p class="lead">Trivia navideña en vivo: cada quien contesta desde su celular y su corredor avanza en la pantalla grande.</p>
-<div class="dos">
-  <a class="card" href="/jugar"><h2>Soy participante</h2><p style="margin:0">Entra con el código que aparece en la pantalla y elige un apodo.</p></a>
-  <a class="card prin" href="/anfitrion"><h2>Soy el anfitrión</h2><p style="margin:0">Crea la partida y proyecta esta pantalla con el QR, la carrera y los controles.</p></a>
+<p class="lead">Trivia navideña en vivo. Cada quien juega desde su celular y su personaje corre en la pantalla grande.</p>
+<div class="ir">
+  <a class="op op-3" href="/jugar"><strong>Quiero jugar</strong><span>Entra con el código de la pantalla.</span></a>
+  <a class="op op-0" href="/anfitrion"><strong>Soy el anfitrión</strong><span>Crea la partida y proyecta la carrera.</span></a>
 </div>
-</main></body></html>
+</div>
+<div class="arte" id="arte" aria-hidden="true"></div>
+</main>
+<script src="/comun.js"></script><script src="/imagenes.js"></script>
+<script>document.getElementById("arte").innerHTML=["svg:pinata","svg:rosca","svg:campana","svg:tamal","svg:esfera","svg:ponche"].map((r,k)=>'<span class="av" style="animation-delay:'+k*.08+'s">'+Imagenes.svg(r)+'</span>').join("");</script>
+</body></html>

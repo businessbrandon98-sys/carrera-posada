@@ -67,3 +67,12 @@ window.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;
 window.guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 window.leer = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 window.LETRAS = "ABCD";
+// Figuras de las opciones: triángulo, rombo, círculo, cuadrado
+window.FIGURAS = ["Triángulo", "Rombo", "Círculo", "Cuadrado"];
+window.figura = (k, color) => {
+  const c = color || "currentColor";
+  const d = ['<path d="M12 3 22 20H2z"/>', '<path d="M12 2l10 10-10 10L2 12z"/>', '<circle cx="12" cy="12" r="10"/>', '<rect x="3" y="3" width="18" height="18" rx="2"/>'][k] || "";
+  return `<svg class="fig" viewBox="0 0 24 24" fill="${c}" aria-hidden="true">${d}</svg>`;
+};
+window.REACCIONES = ["👏", "😂", "🎄", "🔥", "😮", "❤️"];
+window.avatarHtml = (ref, px) => `<span class="av" style="width:${px}px;height:${px}px">${window.Imagenes ? Imagenes.svg(ref || "svg:esfera") : ""}</span>`;

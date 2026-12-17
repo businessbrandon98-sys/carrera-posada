@@ -1,20 +1,38 @@
-:root{color-scheme:dark;--bg:#0e2a22;--bg2:#12352b;--card:#173f33;--line:rgba(246,239,226,.14);--ink:#f6efe2;--soft:rgba(246,239,226,.7);--rojo:#d1213b;--oro:#e8b54d;--verde:#3fbf8a;--a:#d1213b;--b:#e8b54d;--c:#3fa7d6;--d:#9b6bd6}
+/* La Carrera de la Posada: tema claro y festivo, pensado para verse bien compartido por Zoom */
+:root{
+  color-scheme:light;
+  --bg:#fff6ec;--card:#fff;--ink:#1f1a2e;--soft:#675f75;--line:#ecdfd1;
+  --pino:#0f5c45;--pino2:#0b4635;--rojo:#c8102e;--oro:#f2b300;--crema:#fff6ec;
+  --a:#d7263d;--b:#1b6fd1;--c:#f2b300;--d:#17844b;
+  --ok:#17844b;--mal:#c8102e;
+  --sombra:0 6px 0 rgba(31,26,46,.08),0 12px 28px rgba(31,26,46,.08);
+  --r:20px;
+}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.5 Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
-h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:600;line-height:1.08;margin:0;letter-spacing:-.01em}
-button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 20px;color:var(--ink);background:var(--card)}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
-input{font:inherit;font-size:18px;color:#11251e;background:#fbf7ef;border:0;border-radius:12px;padding:14px 16px;width:100%}
-.oro{background:var(--oro);color:#1b1407}
-.rojo{background:var(--rojo);color:#fff}
-.fantasma{background:transparent;border:2px solid var(--line)}
-.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;background:rgba(246,239,226,.1)}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;min-height:100vh;overflow-x:clip;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23efe0cf' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 12v16M12 20h16M14.5 14.5l11 11M25.5 14.5l-11 11'/%3E%3Cpath d='M86 70v12M80 76h12M81.8 71.8l8.4 8.4M90.2 71.8l-8.4 8.4'/%3E%3C/g%3E%3Ccircle cx='60' cy='38' r='2.5' fill='%23efe0cf'/%3E%3Ccircle cx='30' cy='92' r='2' fill='%23efe0cf'/%3E%3C/svg%3E")}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;margin:0}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 20px;color:var(--ink);background:var(--card);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);transition:transform .08s}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+input{font:inherit;font-size:18px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:14px;padding:13px 16px;width:100%}
+input:focus{border-color:var(--b)}
+.pri{background:var(--rojo);color:#fff}
+.verde{background:var(--pino);color:#fff}
+.oro{background:var(--oro);color:#2b1d00}
+.fantasma{background:#fff;border:2px solid var(--line);box-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 13px;font-weight:800;font-size:14px;background:rgba(255,255,255,.16);color:#fff}
 .muted{color:var(--soft)}
-.op-0{--k:var(--a)}.op-1{--k:var(--b)}.op-2{--k:var(--c)}.op-3{--k:var(--d)}
-.letra{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--k);color:#101;font-weight:900;flex:none}
-.op-1 .letra{color:#1b1407}
-@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Opciones: color + figura + letra (no depender solo del color) */
+.op-0{--k:var(--a);--kt:#fff}.op-1{--k:var(--b);--kt:#fff}.op-2{--k:var(--c);--kt:#2b1d00}.op-3{--k:var(--d);--kt:#fff}
+.fig{width:1.5em;height:1.5em;flex:none;display:block}
+.av{display:block;border-radius:50%;background:#fff;overflow:hidden;flex:none;border:3px solid #fff;box-shadow:0 2px 6px rgba(31,26,46,.2)}
+.av svg{width:100%;height:100%;display:block}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 .entra{animation:entra .35s ease both}
+.pop{animation:pop .45s cubic-bezier(.3,1.4,.5,1) both}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
