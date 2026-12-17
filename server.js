@@ -20,6 +20,7 @@ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const RUTAS = { "/": "index.html", "/anfitrion": "anfitrion.html", "/jugar": "jugar.html" };
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
+  if (u.pathname.startsWith("/api/")) return api(req, res, u);
   if (u.pathname === "/salud") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("ok"); }
   const mi = u.pathname.match(/^\/img\/([A-Z0-9]{4})\/([a-f0-9]{16})$/);
   if (mi) {
@@ -280,11 +281,7 @@ function responder(p, j, m) {
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 12 * 1024 * 1024 });
 server.on("upgrade", req => console.log("[ws] intento de conexión", req.url, req.headers["user-agent"] ? "" : "(sin agente)"));
 let conexiones = 0;
-wss.on("connection", ws => {
-  conexiones++; if (conexiones <= 5 || conexiones % 50 === 0) console.log("[ws] conexión abierta #" + conexiones);
-  ws.vivo = true;
-  ws.on("pong", () => { ws.vivo = true; });
-  ws.on("message", raw => {
+function manejar(ws, raw) {
     // Los mensajes grandes solo se aceptan del anfitrión (configuración con imágenes)
     if (raw.length > 4096 && ws.rol !== "anfitrion" && !/"t":"crear"/.test(raw.subarray(0, 40).toString())) return;
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
@@ -337,14 +334,61 @@ wss.on("connection", ws => {
       if (m.t === "responder") enviar(ws, estadoJugador(p, j, ranking(p), rondaPublica(p, false)));
       return difundir(p);
     }
-  });
-  ws.on("close", () => {
+}
+function cierre(ws) {
     const p = ws.partida; if (!p) return;
     if (ws.rol === "anfitrion") p.anfitriones.delete(ws);
     if (ws.rol === "jugador" && ws.jugador && ws.jugador.ws === ws) ws.jugador.ws = null;
     difundir(p);
-  });
+}
+wss.on("connection", ws => {
+  conexiones++; if (conexiones <= 5 || conexiones % 50 === 0) console.log("[ws] conexión abierta #" + conexiones);
+  ws.vivo = true;
+  ws.on("pong", () => { ws.vivo = true; });
+  ws.on("message", raw => manejar(ws, raw));
+  ws.on("close", () => cierre(ws));
 });
+
+/* ---------- Respaldo por HTTP (para redes que bloquean WebSocket) ---------- */
+// Un "socket" que se comporta como WebSocket pero entrega los mensajes por consultas largas (long polling)
+const sockets = new Map();
+class SocketHttp {
+  constructor() { this.sid = hex(16); this.readyState = 1; this.cola = []; this.espera = null; this.visto = Date.now(); this.http = true; sockets.set(this.sid, this); }
+  send(txt) {
+    if (this.readyState !== 1) return;
+    // De los estados solo importa el más reciente: se reemplaza el anterior en la cola
+    if (txt.startsWith('{"t":"estado"')) { const k = this.cola.findIndex(x => x.startsWith('{"t":"estado"')); if (k >= 0) this.cola.splice(k, 1); }
+    this.cola.push(txt); if (this.cola.length > 200) this.cola.splice(0, this.cola.length - 200);
+    this.vaciar();
+  }
+  vaciar() { if (this.espera && this.cola.length) { const res = this.espera; this.espera = null; clearTimeout(res.t); responder200(res, "[" + this.cola.join(",") + "]"); this.cola = []; } }
+  close() { if (this.readyState !== 1) return; this.readyState = 3; sockets.delete(this.sid); if (this.espera) { clearTimeout(this.espera.t); responder200(this.espera, "[]"); this.espera = null; } cierre(this); }
+  terminate() { this.close(); }
+  ping() {}
+}
+function responder200(res, cuerpo) { try { res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); res.end(cuerpo); } catch (e) {} }
+function api(req, res, u) {
+  const ruta = u.pathname.slice(5), sid = u.searchParams.get("sid") || "";
+  if (ruta === "abrir" && req.method === "POST") { const s = new SocketHttp(); return responder200(res, JSON.stringify({ sid: s.sid })); }
+  const s = sockets.get(sid);
+  if (!s) { res.writeHead(410, { "content-type": "text/plain" }); return res.end("sesion"); }
+  s.visto = Date.now();
+  if (ruta === "recibir" && req.method === "GET") {
+    if (s.espera) { clearTimeout(s.espera.t); responder200(s.espera, "[]"); }
+    s.espera = res; res.t = setTimeout(() => { if (s.espera === res) { s.espera = null; responder200(res, "[]"); } }, 20000);
+    req.on("close", () => { if (s.espera === res) { clearTimeout(res.t); s.espera = null; } });
+    return s.vaciar();
+  }
+  if (ruta === "enviar" && req.method === "POST") {
+    const partes = []; let n = 0;
+    req.on("data", d => { n += d.length; if (n > 12 * 1024 * 1024) { req.destroy(); return; } partes.push(d); });
+    req.on("end", () => { res.writeHead(204, { "cache-control": "no-store" }); res.end(); try { manejar(s, Buffer.concat(partes)); } catch (e) { console.error(e); } });
+    return;
+  }
+  if (ruta === "cerrar" && req.method === "POST") { s.close(); res.writeHead(204); return res.end(); }
+  res.writeHead(404); res.end();
+}
+setInterval(() => { for (const s of sockets.values()) if (!s.espera && Date.now() - s.visto > 45000) s.close(); }, 10000);
 
 setInterval(() => {
   for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; try { ws.ping(); } catch (e) {} }

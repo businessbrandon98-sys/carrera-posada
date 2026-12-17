@@ -1,21 +1,66 @@
-// Conexión WebSocket con reconexión automática
+// Conexión con el servidor: intenta WebSocket y, si la red lo bloquea, cambia sola a consultas HTTP.
 window.Conexion = function (alAbrir, alMensaje, alEstado) {
-  let ws, intentos = 0, cerrado = false;
-  function abrir() {
+  let modo = "ws", ws = null, abierto = false, intentos = 0, fallosWs = 0, cerrado = false;
+  let sid = null, cadena = Promise.resolve();
+  const estado = e => alEstado && alEstado(e);
+  const entregar = txt => { let m; try { m = JSON.parse(txt); } catch (x) { return; } alMensaje(m); };
+
+  /* --- WebSocket --- */
+  function abrirWs() {
     const proto = location.protocol === "https:" ? "wss" : "ws";
-    ws = new WebSocket(`${proto}://${location.host}/ws`);
-    alEstado && alEstado("conectando");
-    ws.onopen = () => { intentos = 0; alEstado && alEstado("ok"); alAbrir(); };
-    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } alMensaje(m); };
-    ws.onclose = () => { if (cerrado) return; alEstado && alEstado("caida"); setTimeout(abrir, Math.min(5000, 600 * ++intentos)); };
+    let listo = false;
+    try { ws = new WebSocket(`${proto}://${location.host}/ws`); } catch (e) { return pasarAHttp(); }
+    estado("conectando");
+    const limite = setTimeout(() => { if (!listo) { try { ws.close(); } catch (e) {} } }, 5000);
+    ws.onopen = () => { listo = true; clearTimeout(limite); intentos = 0; fallosWs = 0; abierto = true; estado("ok"); alAbrir(); };
+    ws.onmessage = e => entregar(e.data);
+    ws.onclose = () => {
+      clearTimeout(limite); abierto = false; if (cerrado) return;
+      if (!listo && ++fallosWs >= 2) return pasarAHttp();   // nunca se pudo abrir: la red bloquea WebSocket
+      estado("caida"); setTimeout(abrirWs, Math.min(5000, 600 * ++intentos));
+    };
     ws.onerror = () => { try { ws.close(); } catch (x) {} };
   }
-  abrir();
+
+  /* --- Respaldo HTTP (long polling) --- */
+  function pasarAHttp() { modo = "http"; ws = null; abrirHttp(); }
+  async function abrirHttp() {
+    estado("conectando");
+    try {
+      const r = await fetch("/api/abrir", { method: "POST" });
+      if (!r.ok) throw 0;
+      sid = (await r.json()).sid; abierto = true; intentos = 0; estado("ok"); alAbrir(); escuchar(sid);
+    } catch (e) { abierto = false; estado("caida"); setTimeout(abrirHttp, Math.min(5000, 800 * ++intentos)); }
+  }
+  async function escuchar(mio) {
+    while (!cerrado && sid === mio) {
+      try {
+        const r = await fetch(`/api/recibir?sid=${mio}`, { cache: "no-store" });
+        if (r.status === 410) { if (sid === mio) { sid = null; abierto = false; abrirHttp(); } return; }
+        if (!r.ok) throw 0;
+        const lista = await r.json(); estado("ok");
+        lista.forEach(m => alMensaje(m));
+      } catch (e) { estado("caida"); await new Promise(z => setTimeout(z, 1500)); }
+    }
+  }
+  function enviarHttp(txt) {
+    const mio = sid;
+    cadena = cadena.then(() => fetch(`/api/enviar?sid=${mio}`, { method: "POST", body: txt, headers: { "content-type": "text/plain" } })
+      .then(r => { if (r.status === 410 && sid === mio) { sid = null; abierto = false; abrirHttp(); } })).catch(() => {});
+  }
+
+  abrirWs();
   // Latido cada 4 minutos para que el hosting gratuito no apague el servidor mientras se juega
-  setInterval(() => { if (ws && ws.readyState === 1) ws.send('{"t":"latido"}'); }, 240000);
+  setInterval(() => { enviar('{"t":"latido"}'); }, 240000);
+  function enviar(txt) {
+    if (modo === "ws") { if (ws && ws.readyState === 1) { ws.send(txt); return true; } return false; }
+    if (sid && abierto) { enviarHttp(txt); return true; }
+    return false;
+  }
   return {
-    enviar(m) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; } return false; },
-    cerrar() { cerrado = true; try { ws.close(); } catch (x) {} }
+    enviar: m => enviar(JSON.stringify(m)),
+    modo: () => modo,
+    cerrar() { cerrado = true; try { ws && ws.close(); } catch (x) {} if (sid) fetch(`/api/cerrar?sid=${sid}`, { method: "POST" }).catch(() => {}); }
   };
 };
 window.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
