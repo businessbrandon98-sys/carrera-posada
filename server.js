@@ -33,6 +33,13 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { "content-type": f.tipo, "cache-control": "private, max-age=86400", "x-content-type-options": "nosniff" });
     return res.end(f.buf);
   }
+  const mc = u.pathname.match(/^\/collage\/([A-Z0-9]{4})\/([a-f0-9]{12})$/);
+  if (mc) {
+    const p = partidas.get(mc[1]), f = p && p.collage;
+    if (!f || f.h !== mc[2]) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "content-type": f.tipo, "cache-control": "private, max-age=86400", "content-disposition": 'inline; filename="collage-posada-2026.jpg"', "x-content-type-options": "nosniff" });
+    return res.end(f.buf);
+  }
   const mi = u.pathname.match(/^\/img\/([A-Z0-9]{4})\/([a-f0-9]{16})$/);
   if (mi) {
     const p = partidas.get(mi[1]), im = p && p.imgs.get(mi[2]);
@@ -86,7 +93,7 @@ function aplicarConfig(p, entrada) {
 }
 function crearPartida(cfg) {
   const p = { codigo: nuevoCodigo(), token: hex(16), fase: "sala", i: -1, jugadores: new Map(), rs: null,
-    pausada: false, restante: 0, fin: 0, anfitriones: new Set(), tocado: Date.now(), timer: null, timerYa: null, envio: null, imgs: new Map(), cfg: null, maxPuntos: 0, selfies: new Map(), hist: [], posPrev: new Map(), etapa: 0 };
+    pausada: false, restante: 0, fin: 0, anfitriones: new Set(), tocado: Date.now(), timer: null, timerYa: null, envio: null, imgs: new Map(), cfg: null, maxPuntos: 0, selfies: new Map(), hist: [], posPrev: new Map(), etapa: 0, collage: null, collagePos: {} };
   const err = aplicarConfig(p, cfg);
   if (err) { aplicarConfig(p, null); p.avisoConfig = err; }
   partidas.set(p.codigo, p);
@@ -131,6 +138,7 @@ function rondaPublica(p, paraAnfitrion) {
   const rev = p.fase === "revelada";
   const o = { tipo: r.tipo, t: r.t };
   if (r.doble) o.doble = true;
+  if (r.tipo === "musica" && paraAnfitrion) o.cancion = r.cancion;
   if (p.fase === "previa") {
     if (r.tipo === "zoom" && paraAnfitrion) Object.assign(o, { img: r.img, fx: r.fx, fy: r.fy, z: r.z, r: r.r });
     if (r.tipo === "cerca") o.unidad = r.unidad;
@@ -184,7 +192,9 @@ function base(p) {
   return { t: "estado", codigo: p.codigo, fase: p.fase, pausada: p.pausada, i: p.i, total: p.cfg.rondas.length,
     restante: segundosRestantes(p), duracion: R(p) ? Rondas.tiempoDe(R(p), G(p)) : 0, maxPuntos: p.maxPuntos || 1, movimiento: G(p).movimiento,
     previa: p.fase === "previa" ? Math.max(1, Math.ceil((p.previaFin - Date.now()) / 1000)) : 0,
-    etapa: p.fase === "final" ? p.etapa : 0, mensaje: p.fase === "final" && p.etapa >= 3 ? G(p).mensaje : undefined };
+    etapa: p.fase === "final" ? p.etapa : 0, mensaje: p.fase === "final" && p.etapa >= 4 ? G(p).mensaje : undefined,
+    collage: p.fase === "final" && p.collage ? `/collage/${p.codigo}/${p.collage.h}` : undefined,
+    bonos: [G(p).premio1, G(p).premio2, G(p).premio3] };
 }
 function estadoAnfitrion(p) {
   const r = ranking(p);
@@ -196,7 +206,8 @@ function estadoAnfitrion(p) {
     jugadores: r.map(({ j, v }, k) => { const d = datos(p, j), antes = p.posPrev.get(j.id);
       return { id: j.id, n: j.nick, av: j.av, foto: fotoDe(p, j), fotoHost: fotoDe(p, j, true), p: v, a: j.aciertos, racha: j.racha || 0, on: !!(j.ws && j.ws.readyState === 1), pos: k + 1,
         ult: d && p.fase === "revelada" ? d.pts : 0, sube: p.fase === "revelada" && antes ? antes - (k + 1) : 0 }; }),
-    replay: p.fase === "final" ? datosRepeticion(p) : undefined
+    replay: p.fase === "final" ? datosRepeticion(p) : undefined,
+    premios: p.fase === "final" ? premiosDe(p) : undefined
   });
 }
 function estadoJugador(p, j, r, ronda) {
@@ -212,7 +223,11 @@ function estadoJugador(p, j, r, ronda) {
   if (ronda && R(p) && R(p).tipo === "votafoto" && p.fase !== "previa") {
     ronda = Object.assign({}, ronda, { fotos: fotosPara(p, j).map(id => { const x = p.jugadores.get(id); return x && fotoDe(p, x) ? { id, f: fotoDe(p, x) } : null; }).filter(Boolean) });
   }
-  if (p.fase === "final") yo.mejor = mejorMomento(p, j);
+  if (p.fase === "final") {
+    yo.mejor = mejorMomento(p, j);
+    yo.premios = premiosDe(p).filter(x => x.id === j.id).map(x => x.titulo);
+    if (p.collagePos[j.id]) yo.enCollage = p.collagePos[j.id];
+  }
   return Object.assign(base(p), { rol: "jugador", ronda, yo });
 }
 function difundir(p, inmediato) {
@@ -291,10 +306,10 @@ function revelar(p) {
   if (p.fase === "pregunta") cerrar(p);
   // Rachas: en preguntas con respuesta correcta, desde la tercera seguida se gana un bono
   const r = R(p);
-  if (["q", "img", "zoom", "apuesta"].includes(r.tipo)) {
+  if (["q", "musica", "img", "zoom", "apuesta"].includes(r.tipo)) {
     for (const j of p.jugadores.values()) {
       const d = p.rs.resp.get(j.id);
-      if (d && d.acierto) { j.racha = (j.racha || 0) + 1; if (G(p).racha && j.racha >= 3) { d.pts += Rondas.BONO_RACHA; d.bonoRacha = Rondas.BONO_RACHA; } }
+      if (d && d.acierto) { j.racha = (j.racha || 0) + 1; st(j).racha = Math.max(st(j).racha || 0, j.racha); if (G(p).racha && j.racha >= 3) { d.pts += Rondas.BONO_RACHA; d.bonoRacha = Rondas.BONO_RACHA; } }
       else j.racha = 0;
     }
   }
@@ -302,16 +317,22 @@ function revelar(p) {
   const orden = [...p.rs.resp.entries()].sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
   for (const [id, d] of orden) {
     const j = p.jugadores.get(id); if (!j) continue;
-    const antes = j.puntos;
+    const antes = j.puntos, e = st(j);
+    // Estadísticas para los premios especiales
+    if (r.tipo === "reflejos" && d.ms != null && !d.early) e.ms = Math.min(e.ms || 1e9, d.ms);
+    if (r.tipo === "tap") e.taps = Math.max(e.taps || 0, d.taps || 0);
+    if (r.tipo === "puzzle" && d.seg) e.puzzle = Math.min(e.puzzle || 1e9, d.seg);
+    if (r.tipo === "votafoto" && d.votos) e.votos = (e.votos || 0) + d.votos;
+    if (r.tipo === "apuesta" && d.apuesta) { e.apuesta = Math.max(e.apuesta || 0, d.apuesta); if (d.acierto) e.apuestaGano = true; }
     j.puntos = Math.max(0, j.puntos + d.pts);
     if (d.acierto) j.aciertos++;
     if (j.puntos !== antes) p.hist.push([p.i, id, j.puntos]);
   }
-  p.mejores = null;
+  p.mejores = null; p.premios = null;
   p.fase = "revelada";
 }
 const ACCIONES = {
-  iniciar(p) { if (p.fase !== "sala") return; for (const j of p.jugadores.values()) { j.puntos = 0; j.aciertos = 0; j.racha = 0; } p.hist = []; p.etapa = 0; abrirRonda(p, 0); },
+  iniciar(p) { if (p.fase !== "sala") return; for (const j of p.jugadores.values()) { j.puntos = 0; j.aciertos = 0; j.racha = 0; j.st = {}; } p.hist = []; p.etapa = 0; p.premios = null; p.mejores = null; p.collage = null; p.collagePos = {}; abrirRonda(p, 0); },
   pausar(p) { if (p.fase !== "pregunta" || p.pausada) return; p.restante = segundosRestantes(p); p.pausada = true; p.rs.faltaYa = Math.max(0, p.rs.goAt - Date.now()); clearTimeout(p.timer); clearTimeout(p.timerYa); },
   reanudar(p) {
     if (p.fase !== "pregunta" || !p.pausada) return;
@@ -328,8 +349,8 @@ const ACCIONES = {
     abrirRonda(p, p.i + 1);
   },
   terminar(p) { if (p.fase === "previa") p.fase = "cerrada"; if (enRonda(p)) revelar(p); clearTimeout(p.timer); clearTimeout(p.timerYa); p.pausada = false; p.fase = "final"; p.etapa = 0; },
-  etapa(p, m) { if (p.fase === "final") p.etapa = Math.max(0, Math.min(3, Math.round(Number(m && m.v) || 0))); },
-  reiniciar(p) { clearTimeout(p.timer); clearTimeout(p.timerYa); p.fase = "sala"; p.i = -1; p.pausada = false; p.rs = null; p.hist = []; p.etapa = 0; p.posPrev = new Map(); for (const j of p.jugadores.values()) { j.puntos = 0; j.aciertos = 0; j.racha = 0; } }
+  etapa(p, m) { if (p.fase === "final") p.etapa = Math.max(0, Math.min(4, Math.round(Number(m && m.v) || 0))); },
+  reiniciar(p) { clearTimeout(p.timer); clearTimeout(p.timerYa); p.fase = "sala"; p.i = -1; p.pausada = false; p.rs = null; p.hist = []; p.etapa = 0; p.posPrev = new Map(); p.premios = null; p.mejores = null; p.collage = null; p.collagePos = {}; for (const j of p.jugadores.values()) { j.puntos = 0; j.aciertos = 0; j.racha = 0; j.st = {}; } }
 };
 
 /* ---------- repetición de la carrera ---------- */
@@ -351,6 +372,36 @@ function mejorMomento(p, j) {
     p.mejores = mej;
   }
   return p.mejores.get(j.id) || null;
+}
+
+const st = j => j.st || (j.st = {});
+// Lugar de cada jugador al cierre de cada ronda (para la remontada)
+function lugaresPorRonda(p) {
+  const tot = new Map([...p.jugadores.keys()].map(id => [id, 0])), ids = [...p.jugadores.values()], salida = [];
+  const foto = () => { const orden = ids.slice().sort((a, b) => tot.get(b.id) - tot.get(a.id) || a.alta - b.alta); salida.push(new Map(orden.map((x, n) => [x.id, n + 1]))); };
+  let k = -1;
+  for (const [ronda, id, total] of p.hist) { if (ronda !== k) { if (k >= 0) foto(); k = ronda; } tot.set(id, total); }
+  if (k >= 0) foto();
+  return salida;
+}
+// Premios especiales: para que más gente reciba su aplauso, no solo el podio
+function premiosDe(p) {
+  if (p.premios) return p.premios;
+  const js = [...p.jugadores.values()], lista = [];
+  const mejor = (f, gana) => { let b = null; for (const j of js) { const v = f(j); if (v == null || v === 0 || v >= 1e9) continue; if (!b || gana(v, b.v)) b = { j, v }; } return b; };
+  const add = (titulo, desc, b, dato) => { if (b) lista.push({ titulo, desc, id: b.j.id, n: b.j.nick, av: b.j.av, foto: fotoDe(p, b.j), dato: dato(b.v) }); };
+  add("Dedo más rápido", "El mejor tiempo en Reflejos", mejor(j => st(j).ms, (a, b) => a < b), v => `${v} ms`);
+  add("Racha imparable", "Más respuestas correctas seguidas", mejor(j => (st(j).racha || 0) >= 3 ? st(j).racha : null, (a, b) => a > b), v => `${v} seguidas`);
+  add("Mejor selfie", "La más votada por todos", mejor(j => st(j).votos, (a, b) => a > b), v => `${v} ${v === 1 ? "voto" : "votos"}`);
+  const lugares = lugaresPorRonda(p);
+  if (lugares.length > 3) {
+    const fin = lugares[lugares.length - 1];
+    add("Mayor remontada", "Subió más lugares desde su peor momento", mejor(j => { let peor = 0; lugares.slice(2).forEach(l => { peor = Math.max(peor, l.get(j.id) || 0); }); const s = peor - (fin.get(j.id) || peor); return s >= 2 ? s : null; }, (a, b) => a > b), v => `subió ${v} lugares`);
+  }
+  add("Sin miedo", "La apuesta más grande", mejor(j => st(j).apuesta ? st(j).apuesta + (st(j).apuestaGano ? 0.5 : 0) : null, (a, b) => a > b), v => `apostó ${Math.floor(v)} pts${v % 1 ? " y ganó" : ""}`);
+  add("Manos de piñata", "Más toques rompiendo la piñata", mejor(j => st(j).taps, (a, b) => a > b), v => `${v} toques`);
+  add("Maestro del rompecabezas", "Lo armó más rápido", mejor(j => st(j).puzzle, (a, b) => a < b), v => `${v} s`);
+  p.premios = lista; return lista;
 }
 
 /* ---------- respuestas de los jugadores ---------- */
@@ -470,6 +521,19 @@ function manejar(ws, raw) {
       p.avisoConfig = null; enviar(ws, { t: "config_ok" }); return difundir(p, true);
     }
     if (m.t === "accion" && ws.rol === "anfitrion" && Object.prototype.hasOwnProperty.call(ACCIONES, m.a)) { const p = ws.partida; ACCIONES[m.a](p, m); return difundir(p, true); }
+    if (m.t === "collage" && ws.rol === "anfitrion") {
+      const p = ws.partida, mm = /^data:(image\/jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(String(m.data || ""));
+      if (p.fase !== "final" || !mm || mm[2].length > 8 * 1024 * 1024) return;
+      const buf = Buffer.from(mm[2], "base64");
+      p.collage = { buf, tipo: mm[1], h: crypto.createHash("sha256").update(buf).digest("hex").slice(0, 12) };
+      // Lugar de cada quien en el collage (porcentajes), para marcarlo en su celular
+      p.collagePos = {};
+      if (m.pos && typeof m.pos === "object") for (const [id, v] of Object.entries(m.pos)) {
+        if (p.jugadores.has(id) && Array.isArray(v) && v.length === 3 && v.every(x => Number.isFinite(x) && x >= 0 && x <= 100)) p.collagePos[id] = v.map(x => Math.round(x * 100) / 100);
+      }
+      guardarCollage(p);
+      return difundir(p, true);
+    }
     if (m.t === "ocultarFoto" && ws.rol === "anfitrion") {
       const p = ws.partida, f = p.selfies.get(String(m.id || ""));
       if (f) { f.oculta = !f.oculta; guardarSelfie(p, String(m.id)); }
@@ -597,8 +661,8 @@ function volcar() {
     restante: p.fase === "previa" ? Rondas.tiempoDe(R(p), G(p)) : segundosRestantes(p), tocado: p.tocado,
     rs: p.rs ? { total: p.rs.total, meta: p.rs.meta, mezcla: p.rs.mezcla, goPasado: p.rs.goAt && Date.now() >= p.rs.goAt, resp: [...p.rs.resp.entries()],
       apuestas: [...p.rs.apuestas.entries()], fotosDe: [...p.rs.fotosDe.entries()], ganadoras: p.rs.ganadoras } : null,
-    hist: p.hist, etapa: p.etapa, posPrev: [...p.posPrev.entries()],
-    jugadores: [...p.jugadores.values()].map(j => ({ id: j.id, clave: j.clave, nick: j.nick, puntos: j.puntos, aciertos: j.aciertos, racha: j.racha || 0, alta: j.alta, av: j.av })),
+    hist: p.hist, etapa: p.etapa, posPrev: [...p.posPrev.entries()], collagePos: p.collagePos,
+    jugadores: [...p.jugadores.values()].map(j => ({ id: j.id, clave: j.clave, nick: j.nick, puntos: j.puntos, aciertos: j.aciertos, racha: j.racha || 0, alta: j.alta, av: j.av, st: j.st || {} })),
     imgs: [...p.imgs.entries()].map(([h, v]) => [h, v.tipo, v.buf.toString("base64")])
   }));
 }
@@ -608,7 +672,7 @@ function restaurar(lista) {
       pausada: false, restante: x.restante, fin: 0, anfitriones: new Set(), tocado: x.tocado || Date.now(), timer: null, timerYa: null, envio: null,
       jugadores: new Map(x.jugadores.map(j => [j.id, Object.assign(j, { ws: null })])),
       imgs: new Map((x.imgs || []).map(([h, tipo, b]) => [h, { tipo, buf: Buffer.from(b, "base64") }])), rs: null,
-      selfies: new Map(), hist: x.hist || [], etapa: x.etapa || 0, posPrev: new Map(x.posPrev || []) };
+      selfies: new Map(), hist: x.hist || [], etapa: x.etapa || 0, posPrev: new Map(x.posPrev || []), collage: null, collagePos: x.collagePos || {} };
     if (x.rs) p.rs = { inicio: Date.now(), total: x.rs.total, meta: x.rs.meta, mezcla: x.rs.mezcla, goAt: 0, faltaYa: x.rs.goPasado ? 0 : 2000, resp: new Map(x.rs.resp),
       apuestas: new Map(x.rs.apuestas || []), fotosDe: new Map(x.rs.fotosDe || []), ganadoras: x.rs.ganadoras };
     // Una ronda que estaba abierta queda en pausa: el anfitrión decide cuándo continuar
@@ -622,6 +686,17 @@ function guardarSelfie(p, id) {
   if (!redis) return;
   const f = p.selfies.get(id); if (!f) return;
   redis.set(CLAVE_SELFIE + p.codigo + ":" + id, JSON.stringify({ tipo: f.tipo, h: f.h, oculta: f.oculta, b: f.buf.toString("base64") }), { EX: 12 * 3600 }).catch(e => console.error("No se pudo guardar la selfie:", e.message));
+}
+const CLAVE_COLLAGE = "carrera-posada:collage:";
+function guardarCollage(p) {
+  if (!redis || !p.collage) return;
+  redis.set(CLAVE_COLLAGE + p.codigo, JSON.stringify({ tipo: p.collage.tipo, h: p.collage.h, b: p.collage.buf.toString("base64") }), { EX: 12 * 3600 }).catch(e => console.error("No se pudo guardar el collage:", e.message));
+}
+async function restaurarCollages() {
+  for (const p of partidas.values()) {
+    const v = JSON.parse(await redis.get(CLAVE_COLLAGE + p.codigo) || "null");
+    if (v) p.collage = { tipo: v.tipo, h: v.h, buf: Buffer.from(v.b, "base64") };
+  }
 }
 async function restaurarSelfies() {
   let n = 0;
@@ -647,7 +722,7 @@ async function arrancar() {
       redis.on("error", e => console.error("Redis:", e.message));
       await redis.connect();
       const txt = await redis.get(CLAVE);
-      if (txt) { restaurar(JSON.parse(txt)); console.log(`Partidas recuperadas: ${partidas.size}, selfies: ${await restaurarSelfies()}`); }
+      if (txt) { restaurar(JSON.parse(txt)); console.log(`Partidas recuperadas: ${partidas.size}, selfies: ${await restaurarSelfies()}`); await restaurarCollages(); }
       setInterval(guardarAhora, 3000);
     } catch (e) { console.error("Sin guardado de partidas:", e.message); redis = null; }
   }

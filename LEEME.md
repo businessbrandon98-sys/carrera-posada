@@ -21,6 +21,7 @@ En la sala de espera presiona **Configurar**. Ahí puedes:
 
 - **Tiempo por ronda:** uno general (10 s por defecto) y, si quieres, uno distinto en cada ronda. Por defecto: árbol 20 s, rompecabezas 30 s, selfie 45 s y votación de selfies 15 s.
 - **Puntos dobles:** se activan ronda por ronda (la última ronda los trae activados).
+- **Bonificaciones del podio:** el texto que aparece para el 1.º, 2.º y 3.er lugar ($1,500, $1,000 y $500 por defecto).
 - **Mensaje final:** el texto de agradecimiento que aparece al cerrar, en la pantalla grande y en los celulares.
 - **Puntos:** puntos por acertar y bono máximo por rapidez.
 - **Movimiento de la carrera:** en vivo (avanzan en cuanto ganan puntos) o al revelar (avanzan todos juntos).
@@ -37,6 +38,7 @@ Si tenías guardada una configuración de una versión anterior, la pantalla del
 | Tipo | Cómo se juega | Puntos |
 | --- | --- | --- |
 | Pregunta | Opción múltiple, 2 a 4 opciones | Puntos por acertar + bono por rapidez |
+| Adivina el villancico | La pantalla grande toca la melodía de un villancico de dominio público (Jingle Bells o Noche de paz), generada por el propio juego. Hay que activar el sonido y compartir el audio en Zoom | Igual que pregunta: entre antes adivinen, más puntos |
 | Votación | Opinión del grupo | No da ni quita puntos |
 | Elige la imagen | Las opciones son imágenes | Igual que pregunta |
 | ¿Qué es esto? | Imagen muy de cerca en la pantalla grande; se elige en el celular | Igual que pregunta |
@@ -59,11 +61,12 @@ Para las imágenes puedes usar las ilustraciones incluidas o subir tus propias f
 2. Comparte pantalla en Zoom. Los participantes escanean el QR o abren el enlace y escriben un apodo.
 3. Toca **Activar sonido** (los navegadores no dejan sonar nada hasta que se toca algo) y comparte el sonido de la computadora en Zoom. Presiona **Iniciar partida**. En cada ronda usa **Revelar respuesta** y luego **Siguiente ronda**. La barra espaciadora presiona el botón rojo.
 4. Durante la partida, cada celular muestra a quién tiene justo arriba ("Estás a 23 pts de rebasar a Beto") y, al revelar, la carrera marca con flechas quién subió y quién bajó.
-5. Al final, el cierre va en cuatro pasos que el anfitrión avanza con el botón rojo:
+5. Al final, el cierre va en cinco pasos que el anfitrión avanza con el botón rojo:
    - **Repetición de la carrera** (unos 30 s): se reproduce todo el juego en el orden en que fueron contestando, con los rebases, los cambios de líder y la mayor remontada.
-   - **Podio** con suspenso (3.º, 2.º, redoble, 1.º con confeti) y la tabla completa con **Descargar resultados** (archivo .csv que abre en Excel).
-   - **Collage**: todas las selfies acomodadas como árbol de Navidad, con el 1.º lugar arriba. Se descarga como imagen.
-   - **Mensaje final** de agradecimiento, también en los celulares.
+   - **Podio con tambores**: redoble y platillo para el 3.º y el 2.º, redoble largo para el 1.º, con sus bonificaciones y confeti. Después aparece la tabla completa con **Descargar resultados** (archivo .csv que abre en Excel). Mientras tanto, los celulares no muestran el lugar para no adelantar el resultado.
+   - **Premios especiales**: Dedo más rápido, Racha imparable, Mejor selfie, Mayor remontada, Sin miedo (la apuesta más grande), Manos de piñata y Maestro del rompecabezas. Cada ganador también lo ve en su celular.
+   - **El árbol de la posada**: las selfies se cuelgan una por una como esferas (del último lugar al primero), se encienden las luces y salen fuegos artificiales. El árbol se acomoda solo para 3, 50 u 80 personas. Al terminar, cada celular muestra el árbol con su lugar marcado y un botón para descargarlo.
+   - **Mensaje final** de agradecimiento, también en los celulares, con el botón para descargar el árbol.
 6. **Pausar** congela el reloj. **Terminar** salta al cierre (repetición y podio) en cualquier momento. **Reiniciar** pone a todos en 0 con las mismas personas. **Partida nueva** crea otro código.
 
 ## Reglas que el servidor hace cumplir

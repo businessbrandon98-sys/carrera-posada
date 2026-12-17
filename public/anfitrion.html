@@ -180,14 +180,28 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
 .escalon .bloque{width:100%;border-radius:16px 16px 0 0;display:grid;place-items:center;font-family:Fredoka,sans-serif;color:#1A1300;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)}
 .escalon .bloque strong{font-size:clamp(34px,4vw,60px);line-height:1}
 .escalon .bloque small{font-size:clamp(15px,1.4vw,20px)}
-.e1 .bloque{height:200px;background:var(--oro)}.e2 .bloque{height:150px;background:#C9D3E8}.e3 .bloque{height:110px;background:#E8A46C}
+.e1 .bloque{height:240px;background:var(--oro)}.e2 .bloque{height:195px;background:#C9D3E8}.e3 .bloque{height:165px;background:#E8A46C}
 .e1 .av{border-color:var(--oro)}
 .tabla{max-height:58vh;overflow:auto;margin-top:10px}
 .tabla div{display:grid;grid-template-columns:40px 36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:2px solid var(--card2);font-weight:800}
 .tabla div .av{width:32px;height:32px;border-width:2px}
+.anuncio{min-height:48px;text-align:center;font-family:Fredoka,sans-serif;font-size:clamp(24px,2.6vw,40px);color:var(--rosa);margin:6px 0 0}
+.escalon .bono{display:block;margin-top:8px;font-family:Nunito,sans-serif;font-size:13px;font-weight:900;line-height:1.2}
+.escalon .bono b{font-family:Fredoka,sans-serif;font-size:clamp(20px,2vw,30px)}
+.premios h2{font-size:clamp(30px,3.4vw,52px);text-align:center;color:var(--oro)}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.premio{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--card2);border:3px solid var(--line);border-radius:20px;padding:18px 12px;opacity:0;transform:translateY(30px) scale(.9);transition:opacity .5s,transform .6s cubic-bezier(.3,1.4,.5,1)}
+.premio.ver{opacity:1;transform:none;border-color:var(--oro)}
+.premio .titulo{font-family:Fredoka,sans-serif;font-size:22px;color:var(--oro)}
+.premio .nom{font-size:20px}.premio .dato{font-weight:900;color:var(--rosa)}.premio .desc{font-size:14px;color:var(--soft);font-weight:700}
+.nota-musica{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 0 16px;font-weight:900;font-size:clamp(16px,1.4vw,20px)}
+.ondas{display:flex;gap:4px;align-items:flex-end;height:34px}
+.ondas i{width:7px;background:var(--oro);border-radius:3px;animation:onda 1s ease-in-out infinite}
+.ondas i:nth-child(2){animation-delay:-.2s}.ondas i:nth-child(3){animation-delay:-.4s}.ondas i:nth-child(4){animation-delay:-.6s}.ondas i:nth-child(5){animation-delay:-.8s}
+@keyframes onda{0%,100%{height:8px}50%{height:34px}}
 /* Final: collage y gracias */
 .collage{text-align:center}
-.collage canvas{width:min(100%,640px);height:auto;border-radius:18px;border:4px solid var(--oro);background:var(--bg)}
+.collage canvas{width:min(100%,calc((100vh - 340px) * .8));height:auto;border-radius:18px;border:4px solid var(--oro);background:var(--bg)}
 .gracias{grid-column:1/-1;position:relative;overflow:hidden;min-height:68vh;display:grid;place-items:center;text-align:center;padding:clamp(24px,5vw,70px)}
 .gracias .txt{max-width:820px;position:relative;z-index:1}
 .gracias h2{font-size:clamp(40px,5.5vw,84px);color:var(--oro);margin-bottom:18px}
@@ -289,10 +303,15 @@ const llama = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><
 /* ---------- Sonido ---------- */
 $("vol").value = Sonido.volumen;
 function pintarSonido() { const b = $("btnSonido"); b.textContent = Sonido.activo ? "Sonido activado" : "Activar sonido"; b.classList.toggle("on", Sonido.activo); b.setAttribute("aria-pressed", Sonido.activo); }
-$("btnSonido").addEventListener("click", () => { Sonido.alternar(); pintarSonido(); musicaSegunFase(); });
+$("btnSonido").addEventListener("click", () => { Sonido.alternar(); pintarSonido(); musicaSegunFase(); if (Sonido.activo) tocarVillancico(); });
 $("vol").addEventListener("input", e => Sonido.setVolumen(+e.target.value));
 pintarSonido();
-function musicaSegunFase() { if (!S) return; Sonido.musica(S.fase === "sala" ? "sala" : S.fase === "pregunta" && !S.pausada && !["reflejos"].includes(S.ronda?.tipo) ? "pregunta" : ""); }
+function musicaSegunFase() {
+  if (!S || S.fase === "final") return;   // en el cierre, cada pantalla pone su propia música
+  if (S.ronda && S.ronda.tipo === "musica" && S.fase === "pregunta") return;   // suena el villancico
+  Sonido.musica(S.fase === "sala" ? "sala" : S.fase === "pregunta" && !S.pausada && !["reflejos"].includes(S.ronda?.tipo) ? "pregunta" : "");
+}
+function tocarVillancico() { if (S && S.ronda && S.ronda.tipo === "musica" && S.fase === "pregunta" && !S.pausada) Sonido.melodia(S.ronda.cancion); }
 
 /* ---------- Conexión ---------- */
 const cx = Conexion(
@@ -320,6 +339,11 @@ function recibir(m) {
     if (m.fase === "pregunta" && a.fase === "previa") Sonido.cuenta(0);
     if (m.fase === "pregunta" && !m.pausada && m.restante <= 5 && m.restante !== a.restante && m.restante > 0) Sonido.tic(true);
     if (m.fase === "revelada" && a.fase !== "revelada") Sonido.revelar();
+    // Villancico: suena al abrirse la ronda y se calla al cerrar, revelar o pausar
+    const eraMusica = a.fase === "pregunta" && !a.pausada && a.ronda && a.ronda.tipo === "musica";
+    const esMusica = m.fase === "pregunta" && !m.pausada && m.ronda && m.ronda.tipo === "musica";
+    if (esMusica && (!eraMusica || a.i !== m.i)) setTimeout(tocarVillancico, 0);
+    if (eraMusica && !esMusica) Sonido.parar();
     if (m.fase === "pregunta" && m.ronda && m.ronda.tipo === "tap" && m.res && a.res && m.res.totalTaps > (a.res.totalTaps || 0)) Sonido.golpe();
     if (m.fase === "pregunta" && m.ronda && m.ronda.tipo === "selfie" && m.res && a.res && m.res.enviaron > (a.res.enviaron || 0)) Sonido.camara();
   }
@@ -374,7 +398,7 @@ function actualizarCarrera(titulo) {
 const INSTRUCCION = { q: "Lee bien: las opciones se abren en un momento.", poll: "No hay respuesta correcta: vota lo que prefieras.", img: "Prepárate para elegir la imagen correcta en tu celular.",
   zoom: "Mira bien la imagen. ¿Qué crees que es?", tap: "Pon el dedo listo: vas a tocar sin parar.", reflejos: "No toques hasta que tu celular diga ¡YA!.",
   ordena: "Lean los elementos: en un momento los ordenan del primero al último.", cerca: "Ten listo el teclado: vas a escribir un número.", grupo: "Todos juntos: toquen sin parar. Si dejan de tocar, el árbol se apaga.",
-  puzzle: "Vas a armar un rompecabezas en tu celular.", selfie: "Prepara tu cámara frontal y algo navideño.", votafoto: "Vas a votar por la mejor selfie.", mayoria: "Elige lo que crees que va a elegir la mayoría.", apuesta: "" };
+  puzzle: "Vas a armar un rompecabezas en tu celular.", musica: "Escuchen bien: en un momento suena la melodía.", selfie: "Prepara tu cámara frontal y algo navideño.", votafoto: "Vas a votar por la mejor selfie.", mayoria: "Elige lo que crees que va a elegir la mayoría.", apuesta: "" };
 const opsHtml = (r, rev, res) => {
   const poll = r.tipo === "poll";
   if (r.tipo === "mayoria") return `<div class="ops">${r.o.map((t, k) => `<div class="op op-${k} ${rev ? ((res.ganadora || []).includes(k) ? "bien" : "mal") : ""}">${figura(k, "currentColor")}<span>${esc(t)}</span>${res.conteo ? `<span class="n">${res.conteo[k]}</span>` : ""}</div>`).join("")}</div>`;
@@ -420,11 +444,13 @@ function vistaRonda() {
   if (S.fase === "previa") {
     return `<section class="card">${cab}<div class="qt">${esc(r.t)}</div>
       ${r.tipo === "zoom" ? `<div class="zoom"><div class="z" style="transform-origin:${r.fx}% ${r.fy}%;transform:translate(${50 - r.fx}%,${50 - r.fy}%) rotate(${r.r}deg) scale(${r.z})">${Imagenes.html(r.img)}</div></div>` : ""}
+      ${r.tipo === "musica" ? `<p class="aviso" style="font-size:20px">${Sonido.activo ? "Recuerda: en Zoom, comparte pantalla con “Compartir sonido” activado." : "Activa el sonido arriba a la derecha y comparte el audio en Zoom."}</p>` : ""}
       ${r.tipo === "ordena" && r.o ? `<div class="orden">${r.o.map((t, k) => `<div class="op-${k}">${figura(k, "currentColor")}<span>${esc(t)}</span></div>`).join("")}</div>` : ""}
       <div class="previa"><span class="num pop" id="hPrev">${S.previa}</span><p class="instr">${INSTRUCCION[r.tipo]}</p></div></section>`;
   }
   let cuerpo = "";
-  if (["q", "poll", "img", "mayoria", "apuesta"].includes(r.tipo)) cuerpo = opsHtml(r, rev, res);
+  if (["q", "poll", "img", "mayoria", "apuesta", "musica"].includes(r.tipo)) cuerpo = opsHtml(r, rev, res);
+  if (r.tipo === "musica" && S.fase === "pregunta") cuerpo = `<div class="nota-musica"><span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>${Sonido.activo ? "Sonando… ¡entre antes adivinen, más puntos!" : "El sonido está apagado."}</span>${Sonido.activo ? "" : '<button class="oro" id="tocarMelodia">Activar sonido y tocar la melodía</button>'}</div>` + cuerpo;
   if (r.tipo === "apuesta" && !rev) cuerpo += `<p class="sub" id="hVivo" style="margin-top:12px">${res.apostaron || 0} apostaron · ${res.totalApostado || 0} pts en juego</p>`;
   if (r.tipo === "mayoria" && rev) cuerpo += `<p class="aviso ok" style="font-size:20px">La mayoría eligió ${(res.ganadora || []).map(k => "“" + esc(r.o[k]) + "”").join(" y ") || "nada"}. Quienes pensaron igual ganan puntos.</p>`;
   if (r.tipo === "tap") { const fr = pinataFr(res); cuerpo = `<div class="pinata" id="hVivo">${pinataHtml(fr)}<div><div class="cifra">${res.totalTaps || 0}</div><p class="sub">toques de todo el grupo${fr >= 1 ? " · ¡se rompió la piñata!" : ""}</p><div class="prog"><i style="width:${fr * 100}%"></i></div>${lista5(res.top, v => v + " toques")}</div></div>`; }
@@ -526,61 +552,241 @@ function terminarRepeticion() {
   Sonido.musica(""); RP = null;
 }
 function vistaFinal() {
-  const r = S.jugadores, e = k => r[k] ? `<div class="escalon e${k + 1}" id="esc${k + 1}">${caraHtml(r[k], 120)}<span class="nom">${esc(r[k].n)}</span><div class="bloque"><div style="text-align:center"><strong>${k + 1}.º</strong><br><small>${r[k].p} pts</small></div></div></div>` : `<div></div>`;
-  return `<section class="card final"><div><h2>¡Meta! El podio de la posada</h2><div class="podio">${e(1)}${e(0)}${e(2)}</div></div>
+  const r = S.jugadores, bonos = S.bonos || [], e = k => r[k] ? `<div class="escalon e${k + 1}" id="esc${k + 1}">${caraHtml(r[k], 120)}<span class="nom">${esc(r[k].n)}</span><div class="bloque"><div style="text-align:center"><strong>${k + 1}.º</strong><br><small>${r[k].p} pts</small>${bonos[k] ? `<span class="bono">Bonificación<br><b>${esc(bonos[k])}</b></span>` : ""}</div></div></div>` : `<div></div>`;
+  return `<section class="card final"><div><h2>¡Meta! El podio de la posada</h2><p class="anuncio" id="anuncio" aria-live="polite"></p><div class="podio">${e(1)}${e(0)}${e(2)}</div></div>
     <div id="rankingFinal" style="transition:opacity .6s"><h3 style="font-size:22px">Todos los corredores</h3><div class="tabla">${r.map(j => `<div><b>${j.pos}.</b>${caraHtml(j, 32)}<span>${esc(j.n)} <span class="muted">· ${j.a} aciertos</span></span><b>${j.p}</b></div>`).join("")}</div>
     <button class="verde" id="descargar" style="margin-top:14px;width:100%">Descargar resultados (abre en Excel)</button></div></section>`;
 }
+// Podio con tambores: 3.º, 2.º y un redoble largo para el 1.º
+let tiemposPodio = [];
 function animarPodio() {
   const ya = podioMostrado; podioMostrado = true;
-  const ver = (k, t, son) => setTimeout(() => { const el = $("esc" + k); if (el) { el.classList.add("ver"); son && son(); } }, ya ? 0 : t);
-  const rk = $("rankingFinal"); if (!ya) { rk.style.opacity = 0; rk.style.visibility = "hidden"; setTimeout(() => { rk.style.visibility = "visible"; rk.style.opacity = 1; }, 7000); }
-  if (ya) { [1, 2, 3].forEach(k => ver(k, 0)); return; }
+  tiemposPodio.forEach(clearTimeout); tiemposPodio = [];
+  const en = (ms, f) => tiemposPodio.push(setTimeout(f, ya ? 0 : ms));
+  const anuncio = t => { const a = $("anuncio"); if (a) { a.textContent = t; a.classList.remove("pop"); void a.offsetWidth; a.classList.add("pop"); } };
+  const ver = k => { const el = $("esc" + k); if (el) el.classList.add("ver"); };
+  const rk = $("rankingFinal");
+  if (ya) { [1, 2, 3].forEach(ver); anuncio(""); return; }
+  rk.style.opacity = 0; rk.style.visibility = "hidden";
   Sonido.musica("");
-  ver(3, 900, () => Sonido.lugar()); ver(2, 2600, () => Sonido.lugar());
-  setTimeout(() => Sonido.redoble(2), 3600);
-  ver(1, 5800, () => { Sonido.fanfarria(); confeti(); });
+  en(400, () => { anuncio("En tercer lugar…"); Sonido.tambores(2); });
+  en(2600, () => { ver(3); anuncio(""); Sonido.platillo(); Sonido.lugar(); });
+  en(4600, () => { anuncio("En segundo lugar…"); Sonido.tambores(2.5); });
+  en(7300, () => { ver(2); anuncio(""); Sonido.platillo(); Sonido.lugar(); });
+  en(9400, () => { anuncio("Y el primer lugar de la posada es…"); Sonido.tambores(4); });
+  en(13600, () => { ver(1); anuncio("¡Felicidades!"); Sonido.platillo(); Sonido.fanfarria(); confeti(); setTimeout(confeti, 2500); });
+  en(16500, () => { rk.style.visibility = "visible"; rk.style.opacity = 1; });
 }
+// Premios especiales: aparecen uno por uno con un redoble corto
+function vistaPremios() {
+  const ps = S.premios || [];
+  return `<section class="card full premios"><h2>Premios especiales</h2><p class="sub" style="margin:0 0 18px">Porque en esta carrera hubo más de una hazaña</p>
+    <div class="tarjetas">${ps.map((x, k) => `<article class="premio" id="pr${k}"><span class="titulo">${esc(x.titulo)}</span>${caraHtml(x, 96)}<b class="nom">${esc(x.n)}</b><span class="dato">${esc(x.dato)}</span><span class="desc">${esc(x.desc)}</span></article>`).join("") || '<p class="sub">Esta vez no hubo premios especiales.</p>'}</div></section>`;
+}
+let tiemposPremios = [];
+function animarPremios() {
+  tiemposPremios.forEach(clearTimeout); tiemposPremios = [];
+  Sonido.musica("");
+  (S.premios || []).forEach((_, k) => {
+    tiemposPremios.push(setTimeout(() => Sonido.tambores(1), 600 + k * 2600));
+    tiemposPremios.push(setTimeout(() => { const el = $("pr" + k); if (el) el.classList.add("ver"); Sonido.platillo(); }, 1700 + k * 2600));
+  });
+  tiemposPremios.push(setTimeout(() => Sonido.musica("sala"), 2200 + (S.premios || []).length * 2600));
+}
+
+/* ---------- Collage: árbol que se llena de selfies, luces y fuegos artificiales ---------- */
+const CW = 1600, CH = 2000, AX = 800, AY = 330, BY = 1640, BH = 640;   // punta y base del árbol
+let CL = null;
 function vistaCollage() {
-  return `<section class="card collage full"><h2 style="font-size:clamp(28px,3vw,44px);margin-bottom:14px">El collage de la posada</h2><canvas id="lienzo" width="1600" height="1800" role="img" aria-label="Collage con las selfies de todos acomodadas como árbol de Navidad"></canvas>
-    <p><button class="oro" id="bajarCollage">Descargar collage (imagen)</button></p></section>`;
+  return `<section class="card collage full"><h2 style="font-size:clamp(28px,3vw,44px);margin-bottom:6px">El árbol de la posada</h2><p class="sub" id="estadoCollage" style="margin:0 0 12px">Colgando las esferas…</p>
+    <canvas id="lienzo" width="${CW}" height="${CH}" role="img" aria-label="Collage con las selfies de todos como esferas de un árbol de Navidad"></canvas>
+    <p><button class="oro" id="bajarCollage" hidden>Descargar collage (imagen)</button></p></section>`;
 }
 const cargarImg = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
 const imgDeAvatar = ref => cargarImg(URL.createObjectURL(new Blob([Imagenes.svg(ref || "svg:esfera").replace("<svg ", '<svg width="400" height="400" ')], { type: "image/svg+xml" })));
-async function dibujarCollage() {
-  const c = $("lienzo"); if (!c) return;
-  const x = c.getContext("2d"), W = c.width, H = c.height, lista = S.jugadores;
-  try { await document.fonts.load("700 96px Fredoka"); } catch (e) {}
-  x.fillStyle = "#0E1424"; x.fillRect(0, 0, W, H);
-  for (let k = 0; k < 160; k++) { x.fillStyle = ["#FFFFFF", "#FFC53D", "#FF4FB8", "#6FA8FF"][k % 4]; x.globalAlpha = .25 + Math.random() * .35; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, 1.5 + Math.random() * 3, 0, 7); x.fill(); }
-  x.globalAlpha = 1; x.textAlign = "center";
-  x.fillStyle = "#FFC53D"; x.font = "700 96px Fredoka, sans-serif"; x.fillText("Nuestra posada 2026", W / 2, 140);
-  x.fillStyle = "#F7F1E3"; x.font = "600 40px Fredoka, sans-serif"; x.fillText("La Carrera de la Posada", W / 2, 200);
-  // Filas del árbol: 1, 2, 3… hasta que quepan todos
-  const filas = []; let resto = lista.length, n = 1; while (resto > 0) { filas.push(Math.min(n, resto)); resto -= n; n++; }
-  const R = Math.max(1, filas.length), top = 420, base = H - 230, alto = (base - top) / R;
-  const d = Math.min(220, alto * 0.94, (W - 160) / Math.max(...filas, 1) * 0.94);
-  x.fillStyle = "rgba(21,128,61,.35)"; x.beginPath(); x.moveTo(W / 2, top - d * .9); x.lineTo(W / 2 + (R * d) / 1.85 + 40, base + 10); x.lineTo(W / 2 - (R * d) / 1.85 - 40, base + 10); x.closePath(); x.fill();
-  x.fillStyle = "#8b5a2b"; x.fillRect(W / 2 - 50, base + 10, 100, 90);
-  // Estrella
-  const est = (cx, cy, r) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); };
-  x.fillStyle = "#FFC53D"; est(W / 2, top - Math.min(d * .5, 80) - 20, Math.max(34, Math.min(70, d * .3)));
-  const imgs = await Promise.all(lista.map(j => j.foto ? cargarImg(j.foto).then(im => im || imgDeAvatar(j.av)) : imgDeAvatar(j.av)));
-  let k = 0;
-  filas.forEach((cant, f) => {
-    const y = top + alto * f + alto / 2, ancho = cant * d * 1.04;
-    for (let p = 0; p < cant; p++, k++) {
-      const cx = W / 2 - ancho / 2 + d * 1.04 * (p + .5), r = d / 2 * (k === 0 ? 1 : .96), im = imgs[k];
-      x.save(); x.beginPath(); x.arc(cx, y, r, 0, 7); x.closePath(); x.fillStyle = "#F7F1E3"; x.fill(); x.clip();
-      if (im) { const s = Math.max(im.width, 1), h = Math.max(im.height, 1), lado = Math.min(s, h); x.drawImage(im, (s - lado) / 2, (h - lado) / 2, lado, lado, cx - r, y - r, r * 2, r * 2); }
-      x.restore();
-      x.lineWidth = k === 0 ? 12 : k < 3 ? 8 : 5; x.strokeStyle = k === 0 ? "#FFC53D" : k < 3 ? "#FF4FB8" : "#F7F1E3"; x.beginPath(); x.arc(cx, y, r, 0, 7); x.stroke();
+const anchoArbol = y => BH * Math.max(0, (y - AY) / (BY - AY));      // medio ancho del árbol a la altura y
+// Acomoda las esferas dentro del árbol: el tamaño se ajusta para que quepan todos (mínimo 18 esferas para que nunca se vea vacío)
+function disenoArbol(n) {
+  const meta = Math.max(n, 18);
+  for (let d = 230; d >= 40; d -= 3) {
+    const filas = []; let cap = 0, fila = 0;
+    for (let y = AY + d * 1.25; y + d * 0.55 < BY; y += d * 0.92, fila++) {
+      const hw = anchoArbol(y) * 0.86 - d * 0.5, cuantas = Math.max(0, Math.floor((2 * hw) / (d * 1.04)) + 1);
+      if (hw < 0) continue;
+      const xs = []; for (let k = 0; k < cuantas; k++) xs.push(AX + (k - (cuantas - 1) / 2) * d * 1.04 + (fila % 2 ? d * 0.08 : -d * 0.08));
+      filas.push({ y, xs }); cap += cuantas;
     }
-  });
-  x.fillStyle = "#A9B4D0"; x.font = "800 34px Nunito, sans-serif";
-  x.fillText(new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + ` · ${lista.length} ${lista.length === 1 ? "corredor" : "corredores"}`, W / 2, H - 60);
+    if (cap >= meta) {
+      const slots = []; filas.forEach(f => f.xs.slice().sort((a, b) => Math.abs(a - AX) - Math.abs(b - AX)).forEach(x => slots.push({ x, y: f.y, r: d * 0.46 })));
+      // Fotos repartidas por todo el árbol; el 1.º lugar arriba, junto a la estrella
+      const fotos = []; for (let k = 0; k < n; k++) fotos.push(slots[Math.round(k * (slots.length - 1) / Math.max(1, n - 1))] || slots[k]);
+      if (n === 1) fotos[0] = slots[0];
+      fotos[0] = Object.assign({}, fotos[0], { r: fotos[0].r * 1.12 });
+      const usados = new Set(fotos.map(f => f.x + "," + f.y));
+      const adornos = slots.filter(s => !usados.has(s.x + "," + s.y)).map((s, k) => Object.assign({}, s, { r: s.r * 0.62, color: ["#E11D48", "#FFC53D", "#6FA8FF", "#FF4FB8", "#F7F1E3"][k % 5] }));
+      return { d, fotos, adornos };
+    }
+  }
 }
-function bajarCollage() { const c = $("lienzo"); if (!c) return; c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "collage-posada-2026.png"; document.body.appendChild(a); a.click(); a.remove(); }, "image/png"); }
+function dibujarFondo(x) {
+  const g = x.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, "#060A15"); g.addColorStop(1, "#16204A");
+  x.fillStyle = g; x.fillRect(0, 0, CW, CH);
+  for (let k = 0; k < 220; k++) { x.globalAlpha = .2 + ((k * 37) % 10) / 20; x.fillStyle = k % 9 ? "#FFFFFF" : "#FFC53D"; x.beginPath(); x.arc((k * 397) % CW, (k * 211) % 1300, 1 + (k % 3), 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+  x.fillStyle = "#F7F1E3"; x.beginPath(); x.arc(1380, 240, 70, 0, 7); x.fill(); x.fillStyle = "#16204A"; x.beginPath(); x.arc(1410, 220, 62, 0, 7); x.fill();
+  x.textAlign = "center"; x.fillStyle = "#FFC53D"; x.font = "700 104px Fredoka, sans-serif"; x.fillText("Nuestra posada 2026", CW / 2, 150);
+  x.fillStyle = "#F7F1E3"; x.font = "600 42px Fredoka, sans-serif"; x.fillText("La Carrera de la Posada", CW / 2, 212);
+}
+function dibujarSuelo(x, n) {
+  x.fillStyle = "#E8EEF9";
+  x.beginPath(); x.moveTo(0, 1690); x.quadraticCurveTo(400, 1600, 800, 1680); x.quadraticCurveTo(1200, 1760, 1600, 1650); x.lineTo(1600, CH); x.lineTo(0, CH); x.closePath(); x.fill();
+  x.fillStyle = "#FFFFFF"; x.beginPath(); x.ellipse(800, 1700, 520, 70, 0, 0, 7); x.fill();
+  // Regalos al pie del árbol
+  [[520, 1610, 150, 120, "#E11D48", "#FFC53D"], [690, 1640, 110, 90, "#2563EB", "#F7F1E3"], [930, 1630, 130, 105, "#15803D", "#FF4FB8"], [1090, 1600, 150, 135, "#FFC53D", "#E11D48"]].forEach(([gx, gy, w, h, c1, c2]) => {
+    x.fillStyle = c1; x.fillRect(gx - w / 2, gy, w, h); x.fillStyle = c2; x.fillRect(gx - 9, gy, 18, h); x.fillRect(gx - w / 2, gy + h / 2 - 9, w, 18);
+    x.beginPath(); x.ellipse(gx - 22, gy - 8, 24, 14, -.4, 0, 7); x.ellipse(gx + 22, gy - 8, 24, 14, .4, 0, 7); x.fill();
+  });
+  x.textAlign = "center"; x.fillStyle = "#33416B"; x.font = "800 36px Nunito, sans-serif";
+  x.fillText(new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + ` · ${n} ${n === 1 ? "corredor" : "corredores"}`, CW / 2, CH - 70);
+}
+function dibujarArbol(x) {
+  // Tronco y cinco pisos de follaje con borde ondulado
+  x.fillStyle = "#6B4226"; x.fillRect(AX - 70, BY - 30, 140, 120);
+  for (let p = 4; p >= 0; p--) {
+    const top = AY + (BY - AY) * p * 0.19 - 20, bot = AY + (BY - AY) * (p + 1) * 0.2 + 10, hw = anchoArbol(bot) * 1.02 + 30;
+    x.fillStyle = p % 2 ? "#0F5132" : "#126B3E";
+    x.beginPath(); x.moveTo(AX, top);
+    x.lineTo(AX + hw, bot);
+    const ondas = 4 + p * 2;
+    for (let k = 0; k < ondas; k++) { const xa = AX + hw - (2 * hw) * k / ondas, xb = AX + hw - (2 * hw) * (k + 1) / ondas; x.quadraticCurveTo((xa + xb) / 2, bot + 34, xb, bot); }
+    x.closePath(); x.fill();
+    x.fillStyle = "rgba(255,255,255,.85)";   // nieve en las puntas
+    for (let k = 0; k < ondas; k++) { const xa = AX + hw - (2 * hw) * (k + .5) / ondas; x.beginPath(); x.ellipse(xa, bot + 14, (hw / ondas) * .55, 9, 0, 0, 7); x.fill(); }
+  }
+}
+function lucesDe(L) {
+  // Cuatro guirnaldas en diagonal; se quitan los focos que tapen una cara
+  const pts = [];
+  for (let s = 0; s < 5; s++) {
+    const y0 = AY + 180 + s * 250, y1 = y0 + 170;
+    for (let t = 0; t <= 1.0001; t += 0.045) {
+      const y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 50, hw = anchoArbol(y) * 0.95, xx = AX - hw + 2 * hw * t;
+      if (L.fotos.some(f => Math.hypot(f.x - xx, f.y - y) < f.r + 10)) continue;
+      pts.push({ x: xx, y, c: ["#FFC53D", "#FF4D6D", "#6FA8FF", "#2EE59D", "#FF4FB8"][pts.length % 5], fase: Math.random() * 6 });
+    }
+  }
+  return pts;
+}
+function dibujarLuces(x, pts, t, encendidas) {
+  x.save(); x.globalCompositeOperation = "lighter";
+  pts.forEach(p => {
+    const brillo = encendidas ? .55 + .45 * Math.sin(t / 260 + p.fase) : .18;
+    x.globalAlpha = Math.max(.1, brillo); x.fillStyle = p.c;
+    x.beginPath(); x.arc(p.x, p.y, 8, 0, 7); x.fill();
+    if (encendidas) { x.globalAlpha = brillo * .25; x.beginPath(); x.arc(p.x, p.y, 22, 0, 7); x.fill(); }
+  });
+  x.restore();
+}
+function dibujarEsfera(x, s, im, k, escala = 1) {
+  const r = s.r * escala;
+  x.save();
+  x.fillStyle = "rgba(0,0,0,.35)"; x.beginPath(); x.arc(s.x + 6, s.y + 8, r, 0, 7); x.fill();
+  // gancho y tapita dorada
+  x.strokeStyle = "#C9A227"; x.lineWidth = Math.max(2, r * .05); x.beginPath(); x.arc(s.x, s.y - r - r * .28, r * .12, 0, 7); x.stroke();
+  x.fillStyle = "#E7B931"; x.fillRect(s.x - r * .22, s.y - r - r * .18, r * .44, r * .24);
+  x.beginPath(); x.arc(s.x, s.y, r, 0, 7); x.closePath(); x.save(); x.clip();
+  if (im) { const lado = Math.min(im.width, im.height) || 1; x.drawImage(im, (im.width - lado) / 2, (im.height - lado) / 2, lado, lado, s.x - r, s.y - r, r * 2, r * 2); }
+  else { x.fillStyle = s.color || "#E11D48"; x.fill(); }
+  // brillo de esfera
+  const g = x.createRadialGradient(s.x - r * .4, s.y - r * .45, r * .05, s.x - r * .3, s.y - r * .35, r * .9);
+  g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(.35, "rgba(255,255,255,.08)"); g.addColorStop(1, "rgba(0,0,0,.18)");
+  x.fillStyle = g; x.fillRect(s.x - r, s.y - r, r * 2, r * 2);
+  x.restore();
+  if (im) { x.lineWidth = k === 0 ? Math.max(8, r * .09) : k < 3 ? Math.max(6, r * .07) : Math.max(4, r * .05); x.strokeStyle = k === 0 ? "#FFC53D" : k < 3 ? "#FF4FB8" : "#F7F1E3"; x.beginPath(); x.arc(s.x, s.y, r, 0, 7); x.stroke(); }
+  x.restore();
+}
+function dibujarEstrella(x, brillo) {
+  const cx = AX, cy = AY - 40, R = 78;
+  x.save();
+  if (brillo) { x.shadowColor = "#FFC53D"; x.shadowBlur = 60; }
+  x.fillStyle = brillo ? "#FFD45C" : "#8C7A3A";
+  x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? R * .45 : R; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill();
+  x.restore();
+}
+function nuevoCohete(t) {
+  const c = ["#FFC53D", "#FF4D6D", "#6FA8FF", "#2EE59D", "#FF4FB8", "#FFFFFF"][Math.floor(Math.random() * 6)];
+  const n = 70, parts = Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2, v = 3.2 + Math.random() * 2.2; return { vx: Math.cos(a) * v, vy: Math.sin(a) * v }; });
+  return { x: 220 + Math.random() * 1160, y: 330 + Math.random() * 650, c, parts, t0: t };
+}
+function dibujarCohetes(x, cohetes, t) {
+  x.save(); x.globalCompositeOperation = "lighter";
+  cohetes.forEach(f => {
+    const e = (t - f.t0) / 16.7; if (e < 0 || e > 95) return;
+    x.globalAlpha = Math.max(0, 1 - e / 95); x.fillStyle = f.c;
+    f.parts.forEach(p => { x.beginPath(); x.arc(f.x + p.vx * e * .98 ** e * 2.2, f.y + p.vy * e * .98 ** e * 2.2 + .045 * e * e, 4, 0, 7); x.fill(); });
+  });
+  x.restore();
+}
+function cancelarCollage() { if (CL) { cancelAnimationFrame(CL.raf); CL.timers.forEach(clearTimeout); CL = null; } }
+async function iniciarCollage() {
+  cancelarCollage();
+  const c = $("lienzo"); if (!c) return;
+  const lista = S.jugadores.slice();
+  try { await document.fonts.load("700 96px Fredoka"); } catch (e) {}
+  const imgs = await Promise.all(lista.map(j => j.foto ? cargarImg(j.foto).then(im => im || imgDeAvatar(j.av)) : imgDeAvatar(j.av)));
+  if (!$("lienzo")) return;
+  const L = disenoArbol(lista.length);
+  const capa = () => { const k = document.createElement("canvas"); k.width = CW; k.height = CH; return k; };
+  const fondo = capa(), arbol = capa(), fx = fondo.getContext("2d"), ax = arbol.getContext("2d");
+  dibujarFondo(fx);
+  dibujarArbol(ax); L.adornos.forEach(s => dibujarEsfera(ax, s, null, 99));
+  const C = CL = { x: c.getContext("2d"), fondo, arbol, ax, L, lista, imgs, luces: lucesDe(L), cohetes: [], nieve: Array.from({ length: 140 }, () => ({ x: Math.random() * CW, y: Math.random() * CH, v: .6 + Math.random() * 1.6, r: 2 + Math.random() * 4 })), pop: null, encendido: false, timers: [], raf: 0 };
+  // Aparecen del último lugar al primero; el 1.º al final, junto a la estrella
+  const orden = lista.map((_, k) => k).reverse(), paso = Math.max(130, Math.min(650, 8500 / Math.max(1, lista.length)));
+  orden.forEach((k, n) => C.timers.push(setTimeout(() => {
+    if (C.pop) dibujarEsfera(C.ax, C.L.fotos[C.pop.k], C.imgs[C.pop.k], C.pop.k);
+    C.pop = { k, t: performance.now() }; Sonido.ding();
+    const e = $("estadoCollage"); if (e) e.textContent = k === 0 ? "Y en la punta… ¡el primer lugar!" : `Colgando las esferas… ${n + 1} de ${lista.length}`;
+  }, 600 + n * paso)));
+  const fin = 600 + orden.length * paso + (orden.length > 1 ? 900 : 300);
+  C.timers.push(setTimeout(() => {
+    if (C.pop) { dibujarEsfera(C.ax, C.L.fotos[C.pop.k], C.imgs[C.pop.k], C.pop.k); C.pop = null; }
+    C.encendido = true; Sonido.fanfarria();
+    const e = $("estadoCollage"); if (e) e.textContent = "¡Están todos! Enciendan las luces…";
+    for (let k = 0; k < 18; k++) C.timers.push(setTimeout(() => { C.cohetes.push(nuevoCohete(performance.now())); if (k % 2 === 0) Sonido.fuego(); }, 300 + k * 420));
+  }, fin));
+  C.timers.push(setTimeout(() => terminarCollage(C), fin + 9000));
+  const cuadro = t => {
+    if (CL !== C) return;
+    const x = C.x;
+    x.drawImage(C.fondo, 0, 0);
+    dibujarCohetes(x, C.cohetes, t);
+    x.drawImage(C.arbol, 0, 0);
+    dibujarLuces(x, C.luces, t, C.encendido);
+    if (C.pop) { const e = Math.min(1, (t - C.pop.t) / 280); dibujarEsfera(x, C.L.fotos[C.pop.k], C.imgs[C.pop.k], C.pop.k, e < 1 ? .3 + .85 * Math.sin(e * Math.PI / 2) : 1); }
+    dibujarEstrella(x, C.encendido);
+    dibujarSuelo(x, C.lista.length);
+    x.fillStyle = "#FFFFFF"; C.nieve.forEach(f => { f.y += f.v; f.x += Math.sin((t / 900) + f.r) * .4; if (f.y > CH) { f.y = -10; f.x = Math.random() * CW; } x.globalAlpha = .75; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); });
+    x.globalAlpha = 1;
+    C.raf = requestAnimationFrame(cuadro);
+  };
+  C.raf = requestAnimationFrame(cuadro);
+}
+// Imagen final (luces encendidas, unos fuegos fijos y nieve) que se manda a los celulares
+function terminarCollage(C) {
+  if (CL !== C) return;
+  const k = document.createElement("canvas"); k.width = CW; k.height = CH; const x = k.getContext("2d"), t = performance.now();
+  x.drawImage(C.fondo, 0, 0);
+  dibujarCohetes(x, [0, 1, 2, 3].map(n => Object.assign(nuevoCohete(t - 500), { x: 260 + n * 360, y: 420 + (n % 2) * 260 })), t);
+  x.drawImage(C.arbol, 0, 0); dibujarLuces(x, C.luces, t, true); dibujarEstrella(x, true); dibujarSuelo(x, C.lista.length);
+  x.fillStyle = "#FFFFFF"; C.nieve.forEach(f => { x.globalAlpha = .7; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); }); x.globalAlpha = 1;
+  C.final = k;
+  const pos = {}; C.lista.forEach((j, n) => { const s = C.L.fotos[n]; if (s) pos[j.id] = [s.x / CW * 100, s.y / CH * 100, s.r / CW * 100]; });
+  cx.enviar({ t: "collage", data: k.toDataURL("image/jpeg", 0.86), pos });
+  const e = $("estadoCollage"); if (e) e.textContent = "¡Listo! Cada quien ya puede descargarlo en su celular.";
+  const b = $("bajarCollage"); if (b) b.hidden = false;
+}
+function bajarCollage() { const k = CL && CL.final; if (!k) return; k.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "collage-posada-2026.jpg"; document.body.appendChild(a); a.click(); a.remove(); }, "image/jpeg", 0.92); }
 function vistaGracias() {
   const ps = String(S.mensaje || Rondas.MENSAJE).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
   const nieve = Array.from({ length: 40 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-duration:${6 + (k % 7)}s;animation-delay:-${k % 9}s;opacity:${.25 + (k % 5) / 10}"></i>`).join("");
@@ -633,10 +839,14 @@ function pintar() {
     const clave = "final" + S.etapa;
     if (claveIzq !== clave) {
       claveIzq = clave; if (S.etapa !== 0) cancelarRepeticion();
+      if (S.etapa !== 3) cancelarCollage();
+      if (S.etapa !== 1) { tiemposPodio.forEach(clearTimeout); podioMostrado = false; }
+      if (S.etapa !== 2) tiemposPremios.forEach(clearTimeout);
       if (S.etapa === 0) { izq.innerHTML = vistaRepeticion(); iniciarRepeticion(); }
       if (S.etapa === 1) { izq.innerHTML = vistaFinal(); animarPodio(); }
-      if (S.etapa === 2) { izq.innerHTML = vistaCollage(); dibujarCollage(); Sonido.musica("sala"); }
-      if (S.etapa === 3) { izq.innerHTML = vistaGracias(); Sonido.musica("sala"); }
+      if (S.etapa === 2) { izq.innerHTML = vistaPremios(); animarPremios(); }
+      if (S.etapa === 3) { izq.innerHTML = vistaCollage(); iniciarCollage(); Sonido.musica("sala"); }
+      if (S.etapa === 4) { izq.innerHTML = vistaGracias(); Sonido.musica("sala"); }
     }
   } else {
     // El panel de la ronda solo se redibuja cuando cambia algo de fondo; lo demás se actualiza en su lugar
@@ -672,7 +882,7 @@ function controles() {
   if (f === "cerrada") b.push(`<button class="pri" data-a="revelar">Revelar respuesta</button>`);
   if (f === "revelada") b.push(`<button class="pri" data-a="siguiente">${S.i + 1 >= S.total ? "Ver la repetición" : "Siguiente ronda"}</button>`);
   if (f === "final") {
-    const sig = [["Ver el podio", 1], ["Ver el collage", 2], ["Mensaje final", 3], null][S.etapa];
+    const sig = [["Ver el podio", 1], ["Premios especiales", 2], ["Ver el árbol de la posada", 3], ["Mensaje final", 4], null][S.etapa];
     if (sig) b.push(`<button class="pri" data-etapa="${sig[1]}">${sig[0]}</button>`);
     if (S.etapa > 0) b.push(`<button class="fantasma" data-etapa="0">Ver la repetición otra vez</button>`);
     if (S.etapa > 1) b.push(`<button class="fantasma" data-etapa="1">Volver al podio</button>`);
@@ -701,7 +911,8 @@ const plantilla = tipo => ({
   selfie: { tipo, t: "Tómate una selfie con algo navideño.", tiempo: 45, pts: 50 },
   votafoto: { tipo, t: "¡Vota por la mejor selfie!", tiempo: 15, pts: 20, porVoto: 10 },
   mayoria: { tipo, t: "", o: ["", "", "", ""] },
-  apuesta: { tipo, pista: "Tema: ", t: "", apostar: 12, o: ["", "", "", ""], c: 0, e: "" }
+  apuesta: { tipo, pista: "Tema: ", t: "", apostar: 12, o: ["", "", "", ""], c: 0, e: "" },
+  musica: { tipo, t: "Escucha la melodía: ¿qué villancico es?", cancion: "nochedepaz", tiempo: 20, o: ["", "", "", ""], c: 0, e: "" }
 }[tipo]);
 function abrirCfg() { if (!S || S.fase !== "sala") return; B = clone(CFG); B.general = Object.assign({}, Rondas.porDefecto().general, B.general); abierta = -1; errores = []; $("ov").hidden = false; pintarCfg(); }
 function cerrarCfg() { $("ov").hidden = true; B = null; }
@@ -721,9 +932,10 @@ function formRonda(i) {
     <label>Tiempo<select data-f="tiempo" data-i="${i}">${opcTiempo(r.tiempo, g.tiempo)}</select></label></div>
     <p class="muted" style="margin:0;font-size:14px;font-weight:700">${T[r.tipo].desc}</p>
     <label>${["tap", "reflejos", "grupo", "puzzle", "selfie", "votafoto"].includes(r.tipo) ? "Instrucción" : "Pregunta"}<textarea data-f="t" data-i="${i}" maxlength="220">${esc(r.t)}</textarea></label>`);
+  if (r.tipo === "musica") f.push(`<label>Melodía que se toca<select data-f="cancion" data-i="${i}">${Object.entries(Rondas.CANCIONES).map(([k, v]) => `<option value="${k}" ${r.cancion === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label><button type="button" class="fantasma" data-escuchar="${i}">Escuchar aquí</button>`);
   if (r.tipo === "apuesta") f.push(`<div class="dos">${campo(i, "pista", "Tema que ven mientras apuestan", "text", 'maxlength="80"')}${campo(i, "apostar", "Segundos para apostar", "number", 'min="5" max="30"')}</div>`);
-  if (["q", "img", "zoom", "ordena", "cerca", "puzzle", "reflejos", "mayoria"].includes(r.tipo)) f.push(`<label style="display:flex;flex-direction:row;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto" data-doble="${i}" ${r.doble ? "checked" : ""}> Puntos dobles en esta ronda</label>`);
-  if (["q", "poll", "zoom", "mayoria", "apuesta"].includes(r.tipo)) f.push(`<div class="dos">${r.o.map((t, k) => `<div class="opc op-${k}"><span class="ficha">${figura(k, "currentColor")}</span><input data-o="${i}" data-k="${k}" value="${esc(t)}" placeholder="Opción ${LETRAS[k]}${k > 1 ? " (opcional)" : ""}" maxlength="90" aria-label="Opción ${LETRAS[k]}">
+  if (["q", "musica", "img", "zoom", "ordena", "cerca", "puzzle", "reflejos", "mayoria"].includes(r.tipo)) f.push(`<label style="display:flex;flex-direction:row;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto" data-doble="${i}" ${r.doble ? "checked" : ""}> Puntos dobles en esta ronda</label>`);
+  if (["q", "poll", "zoom", "mayoria", "apuesta", "musica"].includes(r.tipo)) f.push(`<div class="dos">${r.o.map((t, k) => `<div class="opc op-${k}"><span class="ficha">${figura(k, "currentColor")}</span><input data-o="${i}" data-k="${k}" value="${esc(t)}" placeholder="Opción ${LETRAS[k]}${k > 1 ? " (opcional)" : ""}" maxlength="90" aria-label="Opción ${LETRAS[k]}">
      ${!["poll", "mayoria"].includes(r.tipo) ? `<span></span><label style="display:flex;flex-direction:row;gap:6px;align-items:center;color:var(--ink)"><input type="radio" style="width:auto" name="c${i}" data-c="${i}" value="${k}" ${r.c === k ? "checked" : ""}> Es la correcta</label>` : ""}</div>`).join("")}</div>`);
   if (r.tipo === "zoom") f.push(`<h3 style="margin:6px 0 0">Imagen y recorte</h3><div class="dos"><div class="slots" style="grid-template-columns:minmax(0,1fr)">${slotImg(i, "img", r.img, false)}</div>
      <div><p class="muted" style="margin:0 0 6px;font-size:14px;font-weight:700">Toca la imagen donde quieres el acercamiento.</p><div class="recorte" data-rec="${i}">${r.img ? Imagenes.html(r.img) : ""}<b style="left:${r.fx}%;top:${r.fy}%;width:${100 / r.z}%"></b></div>
@@ -737,7 +949,7 @@ function formRonda(i) {
   if (r.tipo === "tap") f.push(`<div class="dos">${campo(i, "tope", "Puntos máximos", "number", 'min="10" max="500"')}${campo(i, "meta", "Toques para llevarse el máximo", "number", 'min="10" max="1000"')}</div>`);
   if (r.tipo === "reflejos") f.push(`<div class="dos">${campo(i, "castigo", "Puntos que pierde quien toca antes", "number", 'min="0" max="200"')}</div>`);
   if (r.tipo === "grupo") f.push(`<div class="dos">${campo(i, "meta", "Toques por persona para encender la estrella", "number", 'min="5" max="500"')}${campo(i, "pts", "Puntos con la estrella (luces 30%, esferas 60%)", "number", 'min="0" max="500"')}</div>`);
-  if (["q", "img", "zoom", "ordena", "cerca", "apuesta"].includes(r.tipo)) f.push(`<label>Explicación al revelar<textarea data-f="e" data-i="${i}" maxlength="400" placeholder="Una o dos frases que provoquen un “¡ah, con razón!”">${esc(r.e || "")}</textarea></label>`);
+  if (["q", "musica", "img", "zoom", "ordena", "cerca", "apuesta"].includes(r.tipo)) f.push(`<label>Explicación al revelar<textarea data-f="e" data-i="${i}" maxlength="400" placeholder="Una o dos frases que provoquen un “¡ah, con razón!”">${esc(r.e || "")}</textarea></label>`);
   return `<div class="form">${f.join("")}</div>`;
 }
 function pintarCfg() {
@@ -755,6 +967,7 @@ function pintarCfg() {
      <label><input type="radio" name="mov" data-g="movimiento" value="revelar" ${g.movimiento === "revelar" ? "checked" : ""}> Avanzan todos al revelar</label>
      <label><input type="checkbox" data-g="racha" ${g.racha !== false ? "checked" : ""}> Bono de +${Rondas.BONO_RACHA} desde la 3.ª respuesta correcta seguida</label>
    </div>
+   <div class="gen" style="margin-top:12px"><label>Bonificación 1.er lugar<input data-g="premio1" maxlength="30" value="${esc(g.premio1 ?? "$1,500")}"></label><label>Bonificación 2.º lugar<input data-g="premio2" maxlength="30" value="${esc(g.premio2 ?? "$1,000")}"></label><label>Bonificación 3.er lugar<input data-g="premio3" maxlength="30" value="${esc(g.premio3 ?? "$500")}"></label></div>
    <label style="margin-top:12px">Mensaje final de agradecimiento<textarea data-g="mensaje" maxlength="900" style="min-height:150px">${esc(g.mensaje ?? Rondas.MENSAJE)}</textarea></label>
    <h3>Rondas</h3>
    ${B.rondas.map((r, i) => `<div class="ronda ${abierta === i ? "abierta" : ""}"><div class="cab"><span class="num">${i + 1}</span><span class="tipo2">${T[r.tipo].nombre}${r.tiempo ? ` · ${r.tiempo} s` : ""}</span><span class="txt">${esc(resumenTxt(r))}</span>
@@ -769,7 +982,7 @@ function pintarCfg() {
 }
 function preparar(cfg) {
   const c = clone(cfg);
-  c.rondas.forEach(r => { if (["q", "poll", "zoom", "mayoria", "apuesta"].includes(r.tipo)) { while (r.o.length > 2 && !String(r.o[r.o.length - 1]).trim()) r.o.pop(); } if (r.tiempo === "" || r.tiempo == null) delete r.tiempo; if (r.tipo === "cerca") { r.valor = r.valor === "" ? NaN : Number(r.valor); r.rango = Number(r.rango); } });
+  c.rondas.forEach(r => { if (["q", "poll", "zoom", "mayoria", "apuesta", "musica"].includes(r.tipo)) { while (r.o.length > 2 && !String(r.o[r.o.length - 1]).trim()) r.o.pop(); } if (r.tiempo === "" || r.tiempo == null) delete r.tiempo; if (r.tipo === "cerca") { r.valor = r.valor === "" ? NaN : Number(r.valor); r.rango = Number(r.rango); } });
   return c;
 }
 function guardarCfg() {
@@ -821,6 +1034,8 @@ document.addEventListener("click", e => {
   if (x.id === "abrirCfg" || x.id === "abrirCfg2") return abrirCfg();
   if (x.id === "descargar") return descargarResultados();
   if (x.id === "bajarCollage") return bajarCollage();
+  if (x.id === "tocarMelodia") { Sonido.activar(); pintarSonido(); tocarVillancico(); claveIzq = ""; return pintar(); }
+  if (d.escuchar != null && B) { Sonido.activo || (Sonido.activar(), pintarSonido()); Sonido.melodia(B.rondas[+d.escuchar].cancion); setTimeout(() => Sonido.parar(), 9000); return; }
   if (d.ocultar) return cx.enviar({ t: "ocultarFoto", id: d.ocultar });
   if (d.etapa != null) return accion("etapa", +d.etapa);
   if (B) {
@@ -856,6 +1071,7 @@ document.addEventListener("change", async e => {
   if (d.g === "racha") B.general.racha = t.checked;
   if (d.doble != null) { if (t.checked) B.rondas[+d.doble].doble = true; else delete B.rondas[+d.doble].doble; return pintarCfg(); }
   if (d.f === "tam") { B.rondas[+d.i].tam = Number(t.value); return; }
+  if (d.f === "cancion") { B.rondas[+d.i].cancion = t.value; return; }
   if (d.g === "tiempo" || d.g === "lectura") B.general[d.g] = Number(t.value);
   if (d.f === "tiempo") { const r = B.rondas[+d.i]; if (t.value) r.tiempo = Number(t.value); else delete r.tiempo; return pintarCfg(); }
   if (d.f === "z") { B.rondas[+d.i].z = Number(t.value); return pintarCfg(); }

@@ -16,15 +16,18 @@
     selfie:  { nombre: "Selfie navideña",     desc: "Cada quien se toma una selfie con el celular. Su foto corre en la carrera y sale en el collage final." },
     votafoto:{ nombre: "Vota la mejor selfie",desc: "Cada celular ve 4 selfies al azar y vota. La persona de la foto gana puntos por cada voto." },
     mayoria: { nombre: "Piensa como la mayoría", desc: "No hay respuesta correcta: ganan quienes elijan lo mismo que la mayoría." },
+    musica:  { nombre: "Adivina el villancico", desc: "La pantalla grande toca una melodía (compártela con el sonido de Zoom). Entre antes adivinen, más puntos." },
     apuesta: { nombre: "La apuesta",          desc: "Primero apuestan puntos sin ver la pregunta; si aciertan los ganan y si fallan los pierden." },
     grupo:   { nombre: "Enciende el árbol",   desc: "Todos tocan juntos. El árbol se apaga si dejan de tocar. Tres niveles: luces, esferas y estrella." }
   };
-  const ORDEN_TIPOS = ["q", "img", "zoom", "tap", "reflejos", "ordena", "cerca", "puzzle", "selfie", "votafoto", "mayoria", "apuesta", "grupo", "poll"];
-  const CON_OPCIONES = ["q", "poll", "img", "zoom", "mayoria", "apuesta"];
+  const ORDEN_TIPOS = ["q", "musica", "img", "zoom", "tap", "reflejos", "ordena", "cerca", "puzzle", "selfie", "votafoto", "mayoria", "apuesta", "grupo", "poll"];
+  const CON_OPCIONES = ["q", "poll", "img", "zoom", "mayoria", "apuesta", "musica"];
+  // Melodías incluidas: villancicos de dominio público, tocados por el propio juego
+  const CANCIONES = { jinglebells: "Jingle Bells (Navidad, Navidad)", nochedepaz: "Noche de paz" };
   const APUESTAS = [0, 50, 100, 200];
 
   const MENSAJE = "Gracias por estar aquí.\n\nEste año corrimos mucho: entregas, juntas, pendientes. Hoy corrimos por gusto, y eso también cuenta.\n\nQue en estas fiestas sobren los momentos sencillos: una mesa compartida, una llamada que se alarga, un ponche caliente, una risa sin prisa.\n\nGracias por su tiempo, por su trabajo y por hacer equipo aunque nos separen las pantallas.\n\n¡Felices fiestas y nos vemos en 2027!";
-  const GENERAL = { tiempo: 10, base: 100, bono: 20, movimiento: "vivo", lectura: 5, racha: true, mensaje: MENSAJE };
+  const GENERAL = { tiempo: 10, base: 100, bono: 20, movimiento: "vivo", lectura: 5, racha: true, mensaje: MENSAJE, premio1: "$1,500", premio2: "$1,000", premio3: "$500" };
 
   const RONDAS = [
     { tipo: "poll", t: "Para calentar: ¿de qué es tu tamal favorito?", o: ["Verde", "Rojo", "De rajas con queso", "De dulce"] },
@@ -41,8 +44,9 @@
     { tipo: "q", t: "Adivina la película: 🏠 👦 ✈️ 👨‍👩‍👧‍👦 🧔 🧔", o: ["Mi pobre angelito", "El Grinch", "Santa Cláusula", "Un duende en Nueva York"], c: 0,
       e: "Kevin se queda solo en casa porque su familia se va de viaje sin él, y tiene que defenderla de dos ladrones." },
     { tipo: "puzzle", t: "¡Arma el rompecabezas! Toca dos piezas para cambiarlas de lugar.", img: "svg:muneco", tiempo: 30, tam: 3 },
-    { tipo: "cerca", t: "Si sumas todos los regalos que se mencionan en la canción “Los 12 días de Navidad”, ¿cuántos son?", valor: 364, rango: 300, unidad: "regalos",
-      e: "Cada día se repiten los regalos de los días anteriores: 1 + 3 + 6 + 10… hasta 78 el día doce. En total son 364, casi uno por cada día del año." },
+    { tipo: "musica", t: "Escucha la melodía: ¿qué villancico es?", cancion: "jinglebells", tiempo: 20,
+      o: ["Campana sobre campana", "Los peces en el río", "Navidad, Navidad (Jingle Bells)", "Noche de paz"], c: 2,
+      e: "Es “Jingle Bells”, que en México muchos cantamos como “Navidad, Navidad, hoy es Navidad”. Se publicó en 1857 en Estados Unidos." },
     { tipo: "ordena", t: "Ordena de la canción más antigua a la más reciente:",
       o: ["Noche de paz", "Jingle Bells", "Feliz Navidad (José Feliciano)", "All I Want for Christmas Is You"],
       e: "Noche de paz es de 1818, Jingle Bells de 1857, Feliz Navidad de 1970 y All I Want for Christmas Is You de 1994." },
@@ -61,9 +65,9 @@
       e: "Santa ya se dibujaba con traje rojo antes. Los anuncios que Haddon Sundblom pintó para Coca-Cola desde 1931 popularizaron esa imagen, pero no la inventaron." },
     { tipo: "q", t: "Al final del cuento de El Grinch, ¿qué le pasa a su corazón?", o: ["Crece tres tallas", "Se vuelve de oro", "Empieza a brillar", "Se parte en dos"], c: 0,
       e: "En el cuento del Dr. Seuss, su corazón, que era dos tallas más chico de lo normal, crece tres tallas ese día." },
-    { tipo: "q", doble: true, t: "¿Por qué la Isla de Navidad, en el océano Índico, se llama así?",
-      o: ["La avistaron un día de Navidad", "Tiene forma de árbol", "Ahí pasa Santa sus vacaciones", "Sus cangrejos son rojos y verdes"], c: 0,
-      e: "El capitán William Mynors la nombró así porque pasó frente a ella el 25 de diciembre de 1643." }
+    { tipo: "q", doble: true, tiempo: 5, t: "Si un gallo pone un huevo en la punta del árbol de Navidad, ¿de qué lado cae?",
+      o: ["Del lado de la estrella", "Del lado de los regalos", "Justo sobre el nacimiento", "Los gallos no ponen huevos"], c: 3,
+      e: "¡Los gallos no ponen huevos! Las que ponen son las gallinas." }
   ];
 
   const clone = x => JSON.parse(JSON.stringify(x));
@@ -73,7 +77,7 @@
   function maxRonda(r, g) {
     const x = r.doble ? 2 : 1;
     switch (r.tipo) {
-      case "q": case "img": case "zoom": case "ordena": case "puzzle": return (g.base + g.bono) * x;
+      case "q": case "musica": case "img": case "zoom": case "ordena": case "puzzle": return (g.base + g.bono) * x;
       case "apuesta": return g.base + g.bono + 100;
       case "cerca": case "reflejos": case "mayoria": return g.base * x;
       case "tap": return r.tope;
@@ -100,7 +104,8 @@
       movimiento: gi.movimiento === "revelar" ? "revelar" : "vivo",
       lectura: [0, 3, 5].includes(Number(gi.lectura)) ? Number(gi.lectura) : GENERAL.lectura,
       racha: gi.racha !== false,
-      mensaje: txt2(gi.mensaje == null ? GENERAL.mensaje : gi.mensaje, 900)
+      mensaje: txt2(gi.mensaje == null ? GENERAL.mensaje : gi.mensaje, 900),
+      premio1: txt(gi.premio1 == null ? GENERAL.premio1 : gi.premio1, 30), premio2: txt(gi.premio2 == null ? GENERAL.premio2 : gi.premio2, 30), premio3: txt(gi.premio3 == null ? GENERAL.premio3 : gi.premio3, 30)
     };
     const lista = Array.isArray(e.rondas) ? e.rondas.slice(0, 40) : [];
     if (!lista.length) errores.push("Agrega al menos una ronda.");
@@ -110,7 +115,7 @@
       const out = { tipo, t: txt(r.t, 220) };
       if (r.tiempo != null && r.tiempo !== "") out.tiempo = Math.round(num(r.tiempo, 5, 120, general.tiempo));
       if (!out.t) errores.push(`${n}: falta el texto o la instrucción.`);
-      if (r.doble === true && ["q", "img", "zoom", "ordena", "cerca", "puzzle", "reflejos", "mayoria"].includes(tipo)) out.doble = true;
+      if (r.doble === true && ["q", "musica", "img", "zoom", "ordena", "cerca", "puzzle", "reflejos", "mayoria"].includes(tipo)) out.doble = true;
       if (CON_OPCIONES.includes(tipo)) {
         const max = tipo === "img" ? 4 : 4, o = (Array.isArray(r.o) ? r.o : []).slice(0, max).map(x => tipo === "img" ? (esImg(x) ? x : "") : txt(x, 90));
         out.o = o;
@@ -134,6 +139,7 @@
         if (!Number.isFinite(out.valor)) errores.push(`${n}: escribe el valor correcto.`);
         if (!(out.rango > 0)) errores.push(`${n}: escribe a qué distancia ya no se ganan puntos.`);
       }
+      if (tipo === "musica") { out.cancion = CANCIONES[r.cancion] ? r.cancion : "jinglebells"; }
       if (tipo === "apuesta") { out.pista = txt(r.pista, 80) || "Tema sorpresa"; out.apostar = Math.round(num(r.apostar, 5, 30, 12)); }
       if (tipo === "puzzle") { out.img = esImg(r.img) ? r.img : ""; if (!out.img) errores.push(`${n}: elige la imagen del rompecabezas.`); out.tam = Number(r.tam) === 4 ? 4 : 3; }
       if (tipo === "selfie") out.pts = Math.round(num(r.pts, 0, 300, 50));
@@ -141,13 +147,13 @@
       if (tipo === "tap") { out.tope = Math.round(num(r.tope, 10, 500, 60)); out.meta = Math.round(num(r.meta, 10, 1000, 80)); }
       if (tipo === "reflejos") out.castigo = Math.round(num(r.castigo, 0, 200, 20));
       if (tipo === "grupo") { out.meta = Math.round(num(r.meta, 5, 500, 60)); out.pts = Math.round(num(r.pts, 0, 500, 60)); }
-      if (["q", "img", "zoom", "ordena", "cerca", "apuesta"].includes(tipo)) out.e = txt(r.e, 400);
+      if (["q", "musica", "img", "zoom", "ordena", "cerca", "apuesta"].includes(tipo)) out.e = txt(r.e, 400);
       return out;
     }).filter(Boolean);
     return { ok: !errores.length, cfg: { version: 3, general, rondas }, errores };
   }
   const tiempoDe = (r, g) => r.tiempo || g.tiempo;
 
-  const api = { BONO_RACHA, APUESTAS, CON_OPCIONES, MENSAJE, TIPOS, ORDEN_TIPOS, porDefecto, validar, maxPuntos, maxRonda, tiempoDe, esImg };
+  const api = { CANCIONES, BONO_RACHA, APUESTAS, CON_OPCIONES, MENSAJE, TIPOS, ORDEN_TIPOS, porDefecto, validar, maxPuntos, maxRonda, tiempoDe, esImg };
   if (typeof module === "object" && module.exports) module.exports = api; else raiz.Rondas = api;
 })(this);
