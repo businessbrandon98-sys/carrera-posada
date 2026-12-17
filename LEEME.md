@@ -4,10 +4,16 @@ Juego navideño multijugador en vivo. Cada persona juega desde su celular y su c
 
 ## Enlaces
 
-Si tu dirección es `https://TU-SITIO.onrender.com`:
+- **Pantalla del anfitrión (la que proyectas):** https://carrera-posada.onrender.com/anfitrion
+- **Enlace para participantes:** https://carrera-posada.onrender.com/jugar — la pantalla del anfitrión lo muestra junto con un QR que ya incluye el código.
 
-- **Pantalla del anfitrión (la que proyectas):** `https://TU-SITIO.onrender.com/anfitrion`
-- **Enlace para participantes:** `https://TU-SITIO.onrender.com/jugar`. La pantalla del anfitrión lo muestra junto con un QR que ya incluye el código.
+## Conexión
+
+El juego usa WebSocket para ir en vivo. Si la red de alguien lo bloquea (algunas VPN, proxies o redes corporativas), cambia solo a consultas HTTP normales y sigue funcionando.
+
+## Cambios futuros
+
+Pídeselos a Claude: sube el cambio a este repositorio y lanza la publicación en Render (servicio `carrera-posada`). El servicio no se publica solo al subir cambios, porque Render no recibe avisos de este repositorio; hay que lanzar el despliegue desde Render o pedírselo a Claude.
 
 ## Configurar (sin tocar código)
 
