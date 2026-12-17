@@ -278,7 +278,10 @@ function responder(p, j, m) {
 
 /* ---------- WebSocket ---------- */
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 12 * 1024 * 1024 });
+server.on("upgrade", req => console.log("[ws] intento de conexión", req.url, req.headers["user-agent"] ? "" : "(sin agente)"));
+let conexiones = 0;
 wss.on("connection", ws => {
+  conexiones++; if (conexiones <= 5 || conexiones % 50 === 0) console.log("[ws] conexión abierta #" + conexiones);
   ws.vivo = true;
   ws.on("pong", () => { ws.vivo = true; });
   ws.on("message", raw => {
