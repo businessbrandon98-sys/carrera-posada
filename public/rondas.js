@@ -4,67 +4,81 @@
   "use strict";
 
   const TIPOS = {
-    q:      { nombre: "Pregunta",          desc: "Opción múltiple con una respuesta correcta." },
-    poll:   { nombre: "Votación",          desc: "Sin respuesta correcta ni puntos. Muestra cómo votó el grupo." },
-    img:    { nombre: "Elige la imagen",   desc: "Las opciones son imágenes; una es la correcta." },
-    zoom:   { nombre: "¿Qué es esto?",     desc: "Imagen muy de cerca en la pantalla grande; eligen la respuesta en el celular." },
-    tap:    { nombre: "Tap tap",           desc: "Tocar la pantalla lo más rápido posible." },
-    reflejos:{ nombre: "Reflejos",         desc: "Tocar en cuanto aparezca ¡YA!. Tocar antes resta." },
-    ordena: { nombre: "Ordena",            desc: "Acomodar 4 elementos en el orden correcto." },
-    cerca:  { nombre: "Más cerca gana",    desc: "Escribir un número; gana más quien se acerque." },
-    grupo:  { nombre: "Reto grupal",       desc: "Todos tocan para encender el árbol. Si llegan a la meta, todos ganan." }
+    q:       { nombre: "Pregunta",            desc: "Opción múltiple con una respuesta correcta." },
+    poll:    { nombre: "Votación",            desc: "Sin respuesta correcta ni puntos. Muestra cómo votó el grupo." },
+    img:     { nombre: "Elige la imagen",     desc: "Las opciones son imágenes; una es la correcta." },
+    zoom:    { nombre: "¿Qué es esto?",       desc: "Imagen muy de cerca en la pantalla grande; eligen la respuesta en el celular." },
+    tap:     { nombre: "Rompe la piñata",     desc: "Tocar la pantalla lo más rápido posible. La piñata se agrieta con los toques del grupo." },
+    reflejos:{ nombre: "Reflejos",            desc: "Tocar en cuanto aparezca ¡YA!. Tocar antes resta." },
+    ordena:  { nombre: "Ordena",              desc: "Acomodar 4 elementos en el orden correcto." },
+    cerca:   { nombre: "Más cerca gana",      desc: "Escribir un número; gana más quien se acerque." },
+    puzzle:  { nombre: "Rompecabezas",        desc: "Una imagen revuelta en piezas; se tocan dos piezas para cambiarlas de lugar." },
+    selfie:  { nombre: "Selfie navideña",     desc: "Cada quien se toma una selfie con el celular. Su foto corre en la carrera y sale en el collage final." },
+    votafoto:{ nombre: "Vota la mejor selfie",desc: "Cada celular ve 4 selfies al azar y vota. La persona de la foto gana puntos por cada voto." },
+    mayoria: { nombre: "Piensa como la mayoría", desc: "No hay respuesta correcta: ganan quienes elijan lo mismo que la mayoría." },
+    apuesta: { nombre: "La apuesta",          desc: "Primero apuestan puntos sin ver la pregunta; si aciertan los ganan y si fallan los pierden." },
+    grupo:   { nombre: "Enciende el árbol",   desc: "Todos tocan juntos. El árbol se apaga si dejan de tocar. Tres niveles: luces, esferas y estrella." }
   };
-  const ORDEN_TIPOS = ["q", "img", "zoom", "tap", "reflejos", "ordena", "cerca", "grupo", "poll"];
+  const ORDEN_TIPOS = ["q", "img", "zoom", "tap", "reflejos", "ordena", "cerca", "puzzle", "selfie", "votafoto", "mayoria", "apuesta", "grupo", "poll"];
+  const CON_OPCIONES = ["q", "poll", "img", "zoom", "mayoria", "apuesta"];
+  const APUESTAS = [0, 50, 100, 200];
 
-  const GENERAL = { tiempo: 20, base: 100, bono: 20, movimiento: "vivo", lectura: 3, racha: true };
+  const MENSAJE = "Gracias por estar aquí.\n\nEste año corrimos mucho: entregas, juntas, pendientes. Hoy corrimos por gusto, y eso también cuenta.\n\nQue en estas fiestas sobren los momentos sencillos: una mesa compartida, una llamada que se alarga, un ponche caliente, una risa sin prisa.\n\nGracias por su tiempo, por su trabajo y por hacer equipo aunque nos separen las pantallas.\n\n¡Felices fiestas y nos vemos en 2027!";
+  const GENERAL = { tiempo: 10, base: 100, bono: 20, movimiento: "vivo", lectura: 5, racha: true, mensaje: MENSAJE };
 
   const RONDAS = [
-    { tipo: "q", t: "¿Cuántos magos visitaron a Jesús según el Evangelio de Mateo?",
-      o: ["Tres, como dice el texto", "Doce", "El texto no da un número", "Cuatro, contando a Artabán"], c: 2,
-      e: "Mateo nunca dice cuántos eran. Se volvieron tres en la tradición occidental porque el texto menciona tres regalos: oro, incienso y mirra." },
-    { tipo: "tap", t: "¡Arranca la carrera! Toca tu pantalla lo más rápido que puedas.", tiempo: 12, tope: 60, meta: 80 },
-    { tipo: "q", t: "Las posadas duran nueve noches, del 16 al 24 de diciembre. ¿De dónde viene esa costumbre en México?",
-      o: ["De nueve misas de aguinaldo autorizadas en el siglo XVI", "De una ley de Benito Juárez", "De una fiesta inventada en el siglo XX", "De una costumbre traída de Francia"], c: 0,
-      e: "En 1587 el papa Sixto V autorizó a fray Diego de Soria, del convento de Acolman, a celebrar nueve misas de aguinaldo antes de Navidad. Que los nueve días representen el peregrinaje o los meses de embarazo es una interpretación popular, y hay varias versiones." },
-    { tipo: "poll", t: "¿Qué no puede faltar en una posada?", o: ["Tamales", "Ponche", "Buñuelos", "Pozole"] },
-    { tipo: "zoom", t: "¿Qué es esto?", img: "svg:pinata", fx: 50, fy: 11, z: 5.5, r: 140,
-      o: ["Una piñata", "Una estrella de Belén", "Una corona de Adviento", "Una esfera"], c: 0,
-      e: "Una piñata de siete picos. Según la explicación tradicional, cada pico representa un pecado capital." },
-    { tipo: "q", t: "¿Qué significaba originalmente la “X” de “Xmas”?",
-      o: ["Una forma de tachar a Cristo", "La letra griega ji, inicial de Cristo en griego", "Un número romano: 10", "La marca de un tesoro en los mapas"], c: 1,
-      e: "En griego, Cristo se escribe Χριστός y empieza con la letra ji (X). Por eso la X se usó durante siglos como abreviatura de Cristo, no para quitarlo." },
-    { tipo: "reflejos", t: "Cuando tu pantalla diga ¡YA!, tócala. Si tocas antes, pierdes unos puntos.", tiempo: 12, castigo: 20 },
-    { tipo: "img", t: "Si te sale el niño en la rosca, ¿qué te toca invitar el Día de la Candelaria?",
-      o: ["svg:rosca", "svg:tamal", "svg:ponche", "svg:galleta"], c: 1,
-      e: "A quien le sale el niño en la rosca de Reyes le toca invitar los tamales el 2 de febrero, Día de la Candelaria." },
-    { tipo: "cerca", t: "¿En qué año se publicó por primera vez la canción que hoy conocemos como “Jingle Bells”?", valor: 1857, rango: 80, unidad: "",
-      e: "Se publicó en septiembre de 1857." },
-    { tipo: "q", t: "¿Con qué título se publicó “Jingle Bells” por primera vez?",
-      o: ["Christmas Bells", "Dashing Through the Snow", "The One Horse Open Sleigh", "Sleigh Ride"], c: 2,
-      e: "Se publicó como “The One Horse Open Sleigh”, el trineo abierto de un caballo. Dos años después se volvió a publicar ya con el título “Jingle Bells”." },
-    { tipo: "ordena", t: "Ordena de la primera a la última, según el calendario:",
-      o: ["Empiezan las posadas", "Nochebuena", "Día de Reyes", "Día de la Candelaria"],
-      e: "16 de diciembre, 24 de diciembre, 6 de enero y 2 de febrero." },
-    { tipo: "q", t: "¿Cómo le decían los mexicas a la flor de Nochebuena?",
-      o: ["Cempasúchil", "Cuetlaxóchitl", "Xochipilli", "Tlapalxóchitl"], c: 1,
+    { tipo: "poll", t: "Para calentar: ¿de qué es tu tamal favorito?", o: ["Verde", "Rojo", "De rajas con queso", "De dulce"] },
+    { tipo: "selfie", t: "Tómate una selfie con lo más navideño que tengas a la mano: un gorro, una esfera, tu taza de ponche…", tiempo: 45, pts: 50 },
+    { tipo: "q", t: "Según la tradición, ¿qué representan los 7 picos de la piñata?",
+      o: ["Los 7 pecados capitales", "Los 7 días de la semana", "Las 7 maravillas del mundo", "Los 7 mares"], c: 0,
+      e: "La explicación tradicional dice que cada pico es un pecado capital, que romperla con los ojos vendados es vencer la tentación con fe y que los dulces que caen son la recompensa." },
+    { tipo: "tap", t: "¡Rompe la piñata! Toca tu pantalla sin parar.", tiempo: 10, tope: 60, meta: 55 },
+    { tipo: "zoom", t: "¿Qué es esto?", img: "svg:baston", fx: 55, fy: 22, z: 5, r: 125,
+      o: ["Un bastón de caramelo", "Una vela", "Una bufanda", "Un listón"], c: 0,
+      e: "Un bastón de caramelo, visto muy de cerca y de lado." },
+    { tipo: "q", t: "¿En qué país se compuso “Noche de paz”, en 1818?", o: ["Alemania", "Austria", "Suiza", "Italia"], c: 1,
+      e: "Se cantó por primera vez la Nochebuena de 1818 en Oberndorf, Austria. La letra es de Joseph Mohr y la música de Franz Xaver Gruber." },
+    { tipo: "q", t: "Adivina la película: 🏠 👦 ✈️ 👨‍👩‍👧‍👦 🧔 🧔", o: ["Mi pobre angelito", "El Grinch", "Santa Cláusula", "Un duende en Nueva York"], c: 0,
+      e: "Kevin se queda solo en casa porque su familia se va de viaje sin él, y tiene que defenderla de dos ladrones." },
+    { tipo: "puzzle", t: "¡Arma el rompecabezas! Toca dos piezas para cambiarlas de lugar.", img: "svg:muneco", tiempo: 30, tam: 3 },
+    { tipo: "cerca", t: "Si sumas todos los regalos que se mencionan en la canción “Los 12 días de Navidad”, ¿cuántos son?", valor: 364, rango: 300, unidad: "regalos",
+      e: "Cada día se repiten los regalos de los días anteriores: 1 + 3 + 6 + 10… hasta 78 el día doce. En total son 364, casi uno por cada día del año." },
+    { tipo: "ordena", t: "Ordena de la canción más antigua a la más reciente:",
+      o: ["Noche de paz", "Jingle Bells", "Feliz Navidad (José Feliciano)", "All I Want for Christmas Is You"],
+      e: "Noche de paz es de 1818, Jingle Bells de 1857, Feliz Navidad de 1970 y All I Want for Christmas Is You de 1994." },
+    { tipo: "reflejos", t: "Cuando tu pantalla diga ¡YA!, tócala. Si tocas antes, pierdes unos puntos.", castigo: 20 },
+    { tipo: "votafoto", t: "¡Vota por la mejor selfie navideña!", tiempo: 15, pts: 20, porVoto: 10 },
+    { tipo: "q", t: "Cada año, una ciudad regala a Londres el gran árbol de Navidad de Trafalgar Square. ¿De qué país es?", o: ["Suecia", "Noruega", "Canadá", "Finlandia"], c: 1,
+      e: "Oslo lo regala desde 1947 para agradecer el apoyo británico a Noruega durante la Segunda Guerra Mundial." },
+    { tipo: "mayoria", t: "¿Qué es lo mejor de una posada? Gana quien piense como la mayoría.", o: ["La comida", "Romper la piñata", "El intercambio", "Ver a todos"] },
+    { tipo: "q", t: "¿Cómo le decían los mexicas a la flor de nochebuena?", o: ["Cempasúchil", "Cuetlaxóchitl", "Xochipilli", "Tlapalxóchitl"], c: 1,
       e: "Su nombre en náhuatl es cuetlaxóchitl. Cempasúchil es la flor de Día de Muertos." },
-    { tipo: "poll", t: "¿Cuál intercambio prefieres?", o: ["Regalo sorpresa clásico", "Intercambio con tema", "Intercambio de “robo” de regalos", "Sin intercambio, mejor rifa"] },
-    { tipo: "grupo", t: "¡Entre todos enciendan el árbol! Toquen sin parar. Si llegan a la meta, todos ganan.", tiempo: 15, meta: 25, pts: 50 },
-    { tipo: "q", t: "¿Fue Coca-Cola la que vistió a Santa Claus de rojo?",
+    { tipo: "q", t: "¿Qué cena navideña es tradición en Japón?", o: ["Sushi de langosta", "Pollo frito de KFC", "Pavo relleno", "Ramen de cerdo"], c: 1,
+      e: "Desde una campaña publicitaria de 1974, muchas familias japonesas encargan pollo de KFC para Navidad, a veces con semanas de anticipación." },
+    { tipo: "grupo", t: "¡Entre todos enciendan el árbol! Toquen sin parar: si dejan de tocar, se apaga.", tiempo: 20, meta: 60, pts: 60 },
+    { tipo: "apuesta", pista: "Tema: Santa Claus", t: "¿Fue Coca-Cola la que vistió a Santa Claus de rojo?", apostar: 12,
       o: ["Sí, en 1931, por los colores de su marca", "No, ya aparecía de rojo antes de sus anuncios", "Sí, pero solo en Estados Unidos", "No, fue una tienda departamental en 1950"], c: 1,
-      e: "Santa ya se dibujaba con traje rojo antes. Los anuncios que Haddon Sundblom pintó para Coca-Cola desde 1931 popularizaron esa imagen, pero no la inventaron." }
+      e: "Santa ya se dibujaba con traje rojo antes. Los anuncios que Haddon Sundblom pintó para Coca-Cola desde 1931 popularizaron esa imagen, pero no la inventaron." },
+    { tipo: "q", t: "Al final del cuento de El Grinch, ¿qué le pasa a su corazón?", o: ["Crece tres tallas", "Se vuelve de oro", "Empieza a brillar", "Se parte en dos"], c: 0,
+      e: "En el cuento del Dr. Seuss, su corazón, que era dos tallas más chico de lo normal, crece tres tallas ese día." },
+    { tipo: "q", doble: true, t: "¿Por qué la Isla de Navidad, en el océano Índico, se llama así?",
+      o: ["La avistaron un día de Navidad", "Tiene forma de árbol", "Ahí pasa Santa sus vacaciones", "Sus cangrejos son rojos y verdes"], c: 0,
+      e: "El capitán William Mynors la nombró así porque pasó frente a ella el 25 de diciembre de 1643." }
   ];
 
   const clone = x => JSON.parse(JSON.stringify(x));
-  const porDefecto = () => ({ version: 2, general: clone(GENERAL), rondas: clone(RONDAS) });
+  const porDefecto = () => ({ version: 3, general: clone(GENERAL), rondas: clone(RONDAS) });
 
   // Puntos máximos que puede dar una ronda (para la meta de la carrera)
   function maxRonda(r, g) {
+    const x = r.doble ? 2 : 1;
     switch (r.tipo) {
-      case "q": case "img": case "zoom": case "ordena": return g.base + g.bono;
-      case "cerca": case "reflejos": return g.base;
+      case "q": case "img": case "zoom": case "ordena": case "puzzle": return (g.base + g.bono) * x;
+      case "apuesta": return g.base + g.bono + 100;
+      case "cerca": case "reflejos": case "mayoria": return g.base * x;
       case "tap": return r.tope;
-      case "grupo": return r.pts;
+      case "grupo": case "selfie": return r.pts;
+      case "votafoto": return r.pts + r.porVoto * 3;
       default: return 0;
     }
   }
@@ -73,6 +87,7 @@
 
   // Validación: devuelve { ok, cfg, errores[] }. Limpia y acota todos los valores.
   const txt = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const txt2 = (s, n) => String(s == null ? "" : s).replace(/\r/g, "").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, n);
   const num = (v, a, b, d) => { const x = Number(v); return Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : d; };
   const esImg = s => typeof s === "string" && (/^svg:[a-z]+$/.test(s) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) || /^\/img\/[A-Z0-9]{4}\/[a-f0-9]{16}$/.test(s));
   function validar(entrada) {
@@ -84,7 +99,8 @@
       bono: Math.round(num(gi.bono, 0, 500, GENERAL.bono)),
       movimiento: gi.movimiento === "revelar" ? "revelar" : "vivo",
       lectura: [0, 3, 5].includes(Number(gi.lectura)) ? Number(gi.lectura) : GENERAL.lectura,
-      racha: gi.racha !== false
+      racha: gi.racha !== false,
+      mensaje: txt2(gi.mensaje == null ? GENERAL.mensaje : gi.mensaje, 900)
     };
     const lista = Array.isArray(e.rondas) ? e.rondas.slice(0, 40) : [];
     if (!lista.length) errores.push("Agrega al menos una ronda.");
@@ -94,11 +110,12 @@
       const out = { tipo, t: txt(r.t, 220) };
       if (r.tiempo != null && r.tiempo !== "") out.tiempo = Math.round(num(r.tiempo, 5, 120, general.tiempo));
       if (!out.t) errores.push(`${n}: falta el texto o la instrucción.`);
-      if (["q", "poll", "zoom", "img"].includes(tipo)) {
+      if (r.doble === true && ["q", "img", "zoom", "ordena", "cerca", "puzzle", "reflejos", "mayoria"].includes(tipo)) out.doble = true;
+      if (CON_OPCIONES.includes(tipo)) {
         const max = tipo === "img" ? 4 : 4, o = (Array.isArray(r.o) ? r.o : []).slice(0, max).map(x => tipo === "img" ? (esImg(x) ? x : "") : txt(x, 90));
         out.o = o;
         if (o.length < 2 || o.some(x => !x)) errores.push(`${n}: ${tipo === "img" ? "cada opción necesita una imagen" : "escribe entre 2 y 4 opciones, sin dejar ninguna vacía"}.`);
-        if (tipo !== "poll") {
+        if (!["poll", "mayoria"].includes(tipo)) {
           out.c = Number.isInteger(r.c) && r.c >= 0 && r.c < o.length ? r.c : -1;
           if (out.c < 0) errores.push(`${n}: marca la respuesta correcta.`);
         }
@@ -117,16 +134,20 @@
         if (!Number.isFinite(out.valor)) errores.push(`${n}: escribe el valor correcto.`);
         if (!(out.rango > 0)) errores.push(`${n}: escribe a qué distancia ya no se ganan puntos.`);
       }
+      if (tipo === "apuesta") { out.pista = txt(r.pista, 80) || "Tema sorpresa"; out.apostar = Math.round(num(r.apostar, 5, 30, 12)); }
+      if (tipo === "puzzle") { out.img = esImg(r.img) ? r.img : ""; if (!out.img) errores.push(`${n}: elige la imagen del rompecabezas.`); out.tam = Number(r.tam) === 4 ? 4 : 3; }
+      if (tipo === "selfie") out.pts = Math.round(num(r.pts, 0, 300, 50));
+      if (tipo === "votafoto") { out.pts = Math.round(num(r.pts, 0, 300, 20)); out.porVoto = Math.round(num(r.porVoto, 0, 100, 10)); }
       if (tipo === "tap") { out.tope = Math.round(num(r.tope, 10, 500, 60)); out.meta = Math.round(num(r.meta, 10, 1000, 80)); }
       if (tipo === "reflejos") out.castigo = Math.round(num(r.castigo, 0, 200, 20));
-      if (tipo === "grupo") { out.meta = Math.round(num(r.meta, 5, 500, 25)); out.pts = Math.round(num(r.pts, 0, 500, 50)); }
-      if (["q", "img", "zoom", "ordena", "cerca"].includes(tipo)) out.e = txt(r.e, 400);
+      if (tipo === "grupo") { out.meta = Math.round(num(r.meta, 5, 500, 60)); out.pts = Math.round(num(r.pts, 0, 500, 60)); }
+      if (["q", "img", "zoom", "ordena", "cerca", "apuesta"].includes(tipo)) out.e = txt(r.e, 400);
       return out;
     }).filter(Boolean);
-    return { ok: !errores.length, cfg: { version: 2, general, rondas }, errores };
+    return { ok: !errores.length, cfg: { version: 3, general, rondas }, errores };
   }
   const tiempoDe = (r, g) => r.tiempo || g.tiempo;
 
-  const api = { BONO_RACHA, TIPOS, ORDEN_TIPOS, porDefecto, validar, maxPuntos, maxRonda, tiempoDe, esImg };
+  const api = { BONO_RACHA, APUESTAS, CON_OPCIONES, MENSAJE, TIPOS, ORDEN_TIPOS, porDefecto, validar, maxPuntos, maxRonda, tiempoDe, esImg };
   if (typeof module === "object" && module.exports) module.exports = api; else raiz.Rondas = api;
 })(this);

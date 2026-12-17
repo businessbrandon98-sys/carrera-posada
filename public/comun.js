@@ -75,4 +75,6 @@ window.figura = (k, color) => {
   return `<svg class="fig" viewBox="0 0 24 24" fill="${c}" aria-hidden="true">${d}</svg>`;
 };
 window.REACCIONES = ["👏", "😂", "🎄", "🔥", "😮", "❤️"];
+// Cara de un jugador: su selfie si la tiene, si no su personaje
+window.caraHtml = (j, px) => j && j.foto ? `<span class="av" style="width:${px}px;height:${px}px"><img src="${esc(j.foto)}" alt="" loading="lazy"></span>` : avatarHtml(j && j.av, px);
 window.avatarHtml = (ref, px) => `<span class="av" style="width:${px}px;height:${px}px">${window.Imagenes ? Imagenes.svg(ref || "svg:esfera") : ""}</span>`;

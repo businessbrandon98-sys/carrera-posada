@@ -19,16 +19,18 @@ Pídeselos a Claude: sube el cambio a este repositorio y lanza la publicación e
 
 En la sala de espera presiona **Configurar**. Ahí puedes:
 
-- **Tiempo por ronda:** uno general y, si quieres, uno distinto en cada ronda.
+- **Tiempo por ronda:** uno general (10 s por defecto) y, si quieres, uno distinto en cada ronda. Por defecto: árbol 20 s, rompecabezas 30 s, selfie 45 s y votación de selfies 15 s.
+- **Puntos dobles:** se activan ronda por ronda (la última ronda los trae activados).
+- **Mensaje final:** el texto de agradecimiento que aparece al cerrar, en la pantalla grande y en los celulares.
 - **Puntos:** puntos por acertar y bono máximo por rapidez.
 - **Movimiento de la carrera:** en vivo (avanzan en cuanto ganan puntos) o al revelar (avanzan todos juntos).
-- **Cuenta antes de cada ronda:** sin cuenta, 3 o 5 segundos para leer la pregunta antes de que se abran las opciones.
+- **Cuenta antes de cada ronda:** sin cuenta, 3 o 5 segundos (5 por defecto) para leer la pregunta antes de que se abran las opciones.
 - **Racha:** +10 puntos desde la 3.ª respuesta correcta seguida (se puede apagar).
 - **Importar preguntas de Kahoot (Excel):** sube el .xlsx de la plantilla oficial de Kahoot (Question, Answer 1–4, Time limit, Correct answer). Se agregan al final como preguntas; las que no tienen respuesta correcta válida se omiten con aviso. Si una pregunta de Kahoot tiene varias correctas, se toma la primera.
 - **Rondas:** agregar, editar, duplicar, borrar y cambiar el orden.
 - **Restaurar originales, Exportar e Importar** la configuración como archivo de respaldo.
 
-La configuración se guarda en el navegador de la computadora del anfitrión y se manda al servidor en cada partida nueva. Solo se puede cambiar antes de iniciar o después de **Reiniciar**.
+Si tenías guardada una configuración de una versión anterior, la pantalla del anfitrión la reemplaza sola por la partida nueva de 20 rondas. La configuración se guarda en el navegador de la computadora del anfitrión y se manda al servidor en cada partida nueva. Solo se puede cambiar antes de iniciar o después de **Reiniciar**.
 
 ## Tipos de ronda
 
@@ -38,11 +40,16 @@ La configuración se guarda en el navegador de la computadora del anfitrión y s
 | Votación | Opinión del grupo | No da ni quita puntos |
 | Elige la imagen | Las opciones son imágenes | Igual que pregunta |
 | ¿Qué es esto? | Imagen muy de cerca en la pantalla grande; se elige en el celular | Igual que pregunta |
-| Tap tap | Tocar lo más rápido posible | Hasta un tope; límite de 15 toques por segundo contra trampas |
+| Rompe la piñata | Tocar lo más rápido posible; la piñata de la pantalla se agrieta con los toques de todos | Hasta un tope; límite de 15 toques por segundo contra trampas |
 | Reflejos | Tocar en cuanto aparezca ¡YA! | Más puntos entre más rápido; tocar antes resta un poco |
-| Ordena | Acomodar 4 elementos | Puntos parciales por cada uno en su lugar |
+| Ordena | Acomodar 4 elementos (se pueden leer durante la cuenta) | Puntos parciales por cada uno en su lugar |
 | Más cerca gana | Escribir un número | Más puntos entre más cerca del valor real |
-| Reto grupal | Todos tocan para encender el árbol | Si llegan a la meta, cada participante gana los mismos puntos |
+| Rompecabezas | Imagen revuelta de 3×3 o 4×4; se tocan dos piezas para cambiarlas | Completo: puntos + bono por rapidez. A medias: puntos por pieza en su lugar. El servidor revisa cada movimiento |
+| Selfie navideña | Cada quien se toma una selfie con el celular | Puntos por participar. La foto se vuelve su corredor y sale en el collage |
+| Vota la mejor selfie | Cada celular ve 4 selfies al azar y vota | Puntos por votar + puntos por cada voto que recibe tu foto |
+| Piensa como la mayoría | Sin respuesta correcta: hay que adivinar qué elegirá el grupo | Ganan quienes eligen lo mismo que la mayoría |
+| La apuesta | Primero se ve solo el tema y se apuesta 0, 50, 100 o 200 (nunca más de lo que tienes); luego aparece la pregunta | Si aciertas ganas lo apostado además de los puntos; si fallas o no contestas, lo pierdes |
+| Enciende el árbol | Todos tocan juntos; si dejan de tocar se apaga | Tres niveles: luces (30%), esferas (60%) y estrella (100% de los puntos) |
 
 Para las imágenes puedes usar las ilustraciones incluidas o subir tus propias fotos. Las fotos se reducen solas antes de guardarse.
 
@@ -51,18 +58,25 @@ Para las imágenes puedes usar las ilustraciones incluidas o subir tus propias f
 1. **Unos 5 minutos antes**, abre la pantalla del anfitrión. El plan gratuito de Render apaga el servidor tras 15 minutos sin uso y tarda alrededor de un minuto en despertar.
 2. Comparte pantalla en Zoom. Los participantes escanean el QR o abren el enlace y escriben un apodo.
 3. Toca **Activar sonido** (los navegadores no dejan sonar nada hasta que se toca algo) y comparte el sonido de la computadora en Zoom. Presiona **Iniciar partida**. En cada ronda usa **Revelar respuesta** y luego **Siguiente ronda**. La barra espaciadora presiona el botón rojo.
-5. Al final, el podio aparece con suspenso (3.º, 2.º, redoble, 1.º con confeti) y después la tabla completa con **Descargar resultados** (archivo .csv que abre en Excel).
-4. **Pausar** congela el reloj. **Terminar** lleva al podio en cualquier momento. **Reiniciar** pone a todos en 0 con las mismas personas. **Partida nueva** crea otro código.
+4. Durante la partida, cada celular muestra a quién tiene justo arriba ("Estás a 23 pts de rebasar a Beto") y, al revelar, la carrera marca con flechas quién subió y quién bajó.
+5. Al final, el cierre va en cuatro pasos que el anfitrión avanza con el botón rojo:
+   - **Repetición de la carrera** (unos 30 s): se reproduce todo el juego en el orden en que fueron contestando, con los rebases, los cambios de líder y la mayor remontada.
+   - **Podio** con suspenso (3.º, 2.º, redoble, 1.º con confeti) y la tabla completa con **Descargar resultados** (archivo .csv que abre en Excel).
+   - **Collage**: todas las selfies acomodadas como árbol de Navidad, con el 1.º lugar arriba. Se descarga como imagen.
+   - **Mensaje final** de agradecimiento, también en los celulares.
+6. **Pausar** congela el reloj. **Terminar** salta al cierre (repetición y podio) en cualquier momento. **Reiniciar** pone a todos en 0 con las mismas personas. **Partida nueva** crea otro código.
 
 ## Reglas que el servidor hace cumplir
 
 - Una sola respuesta por persona en cada ronda.
 - Responder mal o no responder nunca saca a nadie ni le quita lo ganado (solo los reflejos restan un poco a quien toca antes).
 - Solo el anfitrión, con su clave, puede controlar el juego.
+- El anfitrión puede ocultar cualquier selfie con un toque (en la ronda de selfies).
 - Si alguien recarga la página, vuelve con su apodo y sus puntos.
 
 ## Avisos
 
+- **Selfies:** son opcionales y solo se usan dentro del juego. Se guardan en el servidor del juego mientras dura la partida y se borran solas (a más tardar 12 horas después).
 - **Guardado:** el servidor guarda las partidas cada 3 segundos en un Key Value de Render (`REDIS_URL`). Si Render reinicia el servidor a media partida, al volver la partida sigue con los mismos puntos y la ronda en pausa; el anfitrión presiona **Reanudar**. Los jugadores se reconectan solos.
 - El plan gratuito de Render apaga el servidor tras 15 minutos sin uso; el plan Starter lo evita.
 - Música y efectos son originales, generados en el navegador; no usan canciones con derechos.

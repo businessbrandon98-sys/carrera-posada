@@ -79,6 +79,10 @@ window.Sonido = (function () {
     reaccion() { if (!activo) return; campana(91, ctx.currentTime, 0.04); },
     redoble(seg) { if (!activo) return; const t = ctx.currentTime; for (let k = 0; k < seg * 16; k++) ruido(t + k / 16, 0.06, 0.04 + 0.1 * k / (seg * 16), 1800); },
     fanfarria() { if (!activo) return; const t = ctx.currentTime; [[67, 0], [72, .15], [76, .3], [79, .45], [84, .7]].forEach(([n, d]) => { tono(N(n), t + d, 0.5, { tipo: "sawtooth", vol: 0.05 }); campana(n, t + d, 0.12); }); [72, 76, 79, 84].forEach(n => tono(N(n), t + 0.95, 1.6, { tipo: "triangle", vol: 0.06, ataque: 0.02 })); },
+    zas() { if (!activo) return; const t = ctx.currentTime; ruido(t, 0.18, 0.08, 5000); tono(N(88), t + 0.02, 0.12, { tipo: "triangle", vol: 0.05 }); },
+    golpe() { if (!activo) return; ruido(ctx.currentTime, 0.07, 0.1, 900); },
+    rompe() { if (!activo) return; const t = ctx.currentTime; ruido(t, 0.35, 0.2, 2500); [84, 88, 91, 96].forEach((n, k) => campana(n, t + 0.1 + k * 0.06, 0.1)); },
+    camara() { if (!activo) return; const t = ctx.currentTime; ruido(t, 0.05, 0.15, 6000); ruido(t + 0.09, 0.05, 0.12, 6000); },
     lugar() { if (!activo) return; const t = ctx.currentTime; campana(79, t, 0.16); campana(86, t + 0.12, 0.12); }
   };
   return api;

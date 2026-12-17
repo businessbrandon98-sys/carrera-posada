@@ -10,173 +10,244 @@
 <style>
 body{display:flex;flex-direction:column;min-height:100vh}
 /* Encabezado */
-.top{background:var(--pino);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px clamp(14px,2vw,30px);box-shadow:0 4px 0 var(--pino2)}
+.top{background:var(--top);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px clamp(14px,2vw,30px);border-bottom:2px solid var(--line)}
 .top h1{font-size:clamp(20px,1.9vw,28px);display:flex;align-items:center;gap:10px}
 .top h1 b{color:var(--oro);font-weight:600}
 .top .der{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.top .rol{background:var(--oro);color:#2b1d00}
-.top .codigo{font-family:Fredoka,sans-serif;font-weight:700;letter-spacing:.08em;font-size:16px}
-.sonido{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 6px 3px 3px}
-.sonido button{min-height:34px;padding:0 12px;border-radius:999px;font-size:14px;background:#fff;color:var(--pino);box-shadow:none}
-.sonido button.on{background:var(--oro);color:#2b1d00}
+.top .rol{background:var(--oro);color:#2B1D00}
+.top .codigo{font-family:Fredoka,sans-serif;font-weight:700;letter-spacing:.08em;font-size:16px;color:var(--oro)}
+.sonido{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:999px;padding:3px 8px 3px 3px}
+.sonido button{min-height:34px;padding:0 12px;border-radius:999px;font-size:14px;background:var(--bg);color:var(--ink);box-shadow:none}
+.sonido button.on{background:var(--oro);color:#2B1D00}
 .sonido input{width:90px;padding:0;border:0;background:none;accent-color:var(--oro)}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(14px,2vw,28px);padding:clamp(14px,2vw,26px) clamp(14px,2vw,30px) 96px;align-items:start}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sombra);padding:clamp(16px,2vw,26px)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sombra);padding:clamp(16px,2vw,26px);border:1px solid var(--line)}
 /* Sala */
 .sala{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(14px,2vw,28px);align-items:start}
 @media(max-width:900px){.sala{grid-template-columns:minmax(0,1fr)}}
 .entrar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center}
 @media(max-width:560px){.entrar{grid-template-columns:minmax(0,1fr)}}
-.qr{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px;aspect-ratio:1}
+.qr{background:#fff;border:4px solid var(--oro);border-radius:18px;padding:8px;aspect-ratio:1}
 .qr svg{width:100%;height:100%;display:block}
 .paso{font-weight:900;color:var(--soft);font-size:15px;margin:0}
-.link{font-size:clamp(16px,1.4vw,21px);font-weight:900;overflow-wrap:anywhere;margin:2px 0 12px;color:var(--b)}
-.codigoGrande{font-family:Fredoka,sans-serif;font-size:clamp(54px,6.5vw,96px);font-weight:700;letter-spacing:.06em;line-height:1;color:var(--rojo)}
+.link{font-size:clamp(16px,1.4vw,21px);font-weight:900;overflow-wrap:anywhere;margin:2px 0 12px;color:var(--cielo)}
+.codigoGrande{font-family:Fredoka,sans-serif;font-size:clamp(54px,6.5vw,96px);font-weight:700;letter-spacing:.06em;line-height:1;color:var(--oro)}
 .cfgres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding-top:16px;border-top:2px dashed var(--line)}
-.cfgres span{background:var(--bg);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}
+.cfgres span{background:var(--card2);border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}
 .llegaron h2{font-size:clamp(24px,2.4vw,34px);display:flex;align-items:baseline;gap:12px}
-.llegaron h2 b{font-size:1.5em;color:var(--rojo)}
+.llegaron h2 b{font-size:1.5em;color:var(--oro)}
 .gente{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:16px;max-height:52vh;overflow:auto;padding:4px}
-.persona{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--bg);border-radius:16px;padding:10px 6px;font-weight:800;font-size:14px;text-align:center;animation:pop .45s cubic-bezier(.3,1.4,.5,1) both}
+.persona{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card2);border-radius:16px;padding:10px 6px;font-weight:800;font-size:14px;text-align:center;animation:pop .45s cubic-bezier(.3,1.4,.5,1) both}
 .persona span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .persona.off{opacity:.45}
 .vacio{color:var(--soft);font-weight:800;padding:30px 0;text-align:center;grid-column:1/-1}
 /* Ronda */
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:900}
-.tipo{background:var(--pino);color:#fff;border-radius:999px;padding:4px 14px;font-size:14px}
+.meta .izq{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tipo{background:var(--oro);color:#2B1D00;border-radius:999px;padding:4px 14px;font-size:14px}
 .cuenta{color:var(--soft)}
 .qt{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(24px,2.5vw,40px);line-height:1.15;margin:14px 0 18px;text-align:center}
 .ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:600px){.ops{grid-template-columns:minmax(0,1fr)}}
-.op{position:relative;display:flex;align-items:center;gap:12px;background:var(--k);color:var(--kt);border-radius:16px;padding:14px 16px;font-weight:900;font-size:clamp(17px,1.45vw,23px);min-height:76px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);overflow:hidden;transition:opacity .4s,transform .4s}
-.op .n{margin-left:auto;font-family:Fredoka,sans-serif;font-size:1.3em;background:rgba(255,255,255,.25);border-radius:10px;padding:0 10px}
-.op.bien{transform:scale(1.03);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 0 0 5px #fff,0 0 0 9px var(--ok)}
-.op.mal{opacity:.28}
-.op .ok{position:absolute;right:10px;top:-2px;font-size:0}
+.op{position:relative;display:flex;align-items:center;gap:12px;background:var(--k);color:var(--kt);border-radius:16px;padding:14px 16px;font-weight:900;font-size:clamp(17px,1.45vw,23px);min-height:76px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25);overflow:hidden;transition:opacity .4s,transform .4s}
+.op .n{margin-left:auto;font-family:Fredoka,sans-serif;font-size:1.3em;background:rgba(0,0,0,.22);border-radius:10px;padding:0 10px}
+.op.bien{transform:scale(1.03);box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),0 0 0 4px var(--bg),0 0 0 8px var(--ok)}
+.op.mal{opacity:.25}
 .op.im{flex-direction:column;align-items:stretch;padding:8px;gap:6px}
-.op.im svg:not(.fig),.op.im img{width:100%;height:clamp(90px,16vh,190px);object-fit:contain;border-radius:10px;background:#fff8ef;display:block}
+.op.im svg:not(.fig),.op.im img{width:100%;height:clamp(90px,16vh,190px);object-fit:contain;border-radius:10px;background:#F7F1E3;display:block}
 .op.im .pie{display:flex;align-items:center;gap:8px}
 .reloj{display:flex;align-items:center;gap:14px;margin:18px 0 0}
 .circulo{position:relative;width:74px;height:74px;flex:none}
 .circulo svg{width:100%;height:100%;transform:rotate(-90deg)}
 .circulo b{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:30px}
-.circulo.urgente b{color:var(--rojo)}
+.circulo.urgente b{color:var(--rojo2)}
 .reloj .resp{flex:1;font-weight:900;font-size:clamp(16px,1.4vw,20px)}
-.reloj .resp b{font-family:Fredoka,sans-serif;font-size:1.6em;color:var(--b)}
-.expl{margin-top:16px;background:#eaf6ef;border-left:6px solid var(--ok);border-radius:14px;padding:14px 16px;font-size:clamp(16px,1.35vw,20px)}
+.reloj .resp b{font-family:Fredoka,sans-serif;font-size:1.6em;color:var(--oro)}
+.expl{margin-top:16px;background:var(--okfondo);border:2px solid var(--ok);border-radius:14px;padding:14px 16px;font-size:clamp(16px,1.35vw,20px)}
 .expl b{color:var(--ok)}
-.aviso{margin-top:12px;font-weight:900;color:var(--rojo);text-align:center}
+.aviso{margin-top:12px;font-weight:900;color:var(--rojo2);text-align:center}
+.aviso.ok{color:var(--ok)}
 .previa{text-align:center;padding:10px 0}
-.previa .num{font-family:Fredoka,sans-serif;font-size:clamp(90px,12vw,170px);line-height:1;color:var(--rojo);display:inline-block}
+.previa .num{font-family:Fredoka,sans-serif;font-size:clamp(90px,12vw,170px);line-height:1;color:var(--oro);display:inline-block}
 .previa .instr{font-weight:900;font-size:clamp(17px,1.5vw,22px);color:var(--soft);margin:6px 0 0}
-.zoom{position:relative;height:clamp(200px,38vh,500px);aspect-ratio:4/3;max-width:100%;margin:0 auto 14px;border-radius:18px;overflow:hidden;background:#1f1a2e;border:5px solid var(--ink)}
+.zoom{position:relative;height:clamp(200px,38vh,500px);aspect-ratio:4/3;max-width:100%;margin:0 auto 14px;border-radius:18px;overflow:hidden;background:#000;border:5px solid var(--oro)}
 .zoom .z{position:absolute;inset:0;transition:transform 1.4s cubic-bezier(.65,0,.35,1)}
 .zoom svg,.zoom img{width:100%;height:100%;object-fit:contain;display:block}
 .zoom+.ops .op{min-height:56px;padding:10px 14px}
-.cifra{font-family:Fredoka,sans-serif;font-size:clamp(70px,9vw,130px);font-weight:700;color:var(--rojo);line-height:1;text-align:center}
+.cifra{font-family:Fredoka,sans-serif;font-size:clamp(70px,9vw,130px);font-weight:700;color:var(--oro);line-height:1;text-align:center}
 .sub{text-align:center;font-weight:900;color:var(--soft);margin:4px 0 0}
 .top5{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
-.top5 li{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:6px 12px;font-weight:900}
-.top5 li b{margin-left:auto;font-family:Fredoka,sans-serif}
+.top5 li{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:6px 12px;font-weight:900}
+.top5 li b{margin-left:auto;font-family:Fredoka,sans-serif;color:var(--oro)}
 .senal{border-radius:20px;display:grid;place-items:center;min-height:28vh;font-family:Fredoka,sans-serif;font-size:clamp(46px,6vw,96px);font-weight:700}
-.senal.esp{background:#ffe1e5;color:var(--rojo)}.senal.ya{background:#d8f3e3;color:var(--ok)}
+.senal.esp{background:var(--malfondo);color:var(--rojo2)}.senal.ya{background:var(--okfondo);color:var(--ok)}
 .orden{display:grid;gap:10px}
-.orden div{display:flex;gap:12px;align-items:center;background:var(--k);color:var(--kt);border-radius:14px;padding:12px 16px;font-weight:900;font-size:clamp(17px,1.45vw,22px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)}
-.orden.ok div{background:#eaf6ef;color:var(--ink);box-shadow:none;border:3px solid var(--ok)}
-.orden.ok .num{background:var(--ok);color:#fff;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-family:Fredoka,sans-serif}
-.arbol{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center}
+.orden div{display:flex;gap:12px;align-items:center;background:var(--k);color:var(--kt);border-radius:14px;padding:12px 16px;font-weight:900;font-size:clamp(17px,1.45vw,22px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.22)}
+.orden.ok div{background:var(--okfondo);color:var(--ink);box-shadow:none;border:2px solid var(--ok)}
+.orden.ok .num{background:var(--ok);color:#06281C;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-family:Fredoka,sans-serif}
+.arbol{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px;align-items:center}
 @media(max-width:600px){.arbol{grid-template-columns:minmax(0,1fr)}}
 .arbol svg{width:100%;height:auto}
-.prog{height:18px;border-radius:99px;background:var(--bg);overflow:hidden;margin:12px 0}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--oro),#ff9f1c);transition:width .4s}
+.prog{height:18px;border-radius:99px;background:var(--card2);overflow:hidden;margin:12px 0}
+.prog i{display:block;height:100%;background:var(--oro);transition:width .4s}
+.niveles{display:flex;gap:8px;flex-wrap:wrap}
+.niveles span{border-radius:999px;padding:5px 14px;font-weight:900;font-size:15px;background:var(--card2);color:var(--soft);border:2px solid var(--line)}
+.niveles span.si{background:var(--oro);color:#2B1D00;border-color:var(--oro)}
+/* Piñata */
+.pinata{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:600px){.pinata{grid-template-columns:minmax(0,1fr)}}
+.pinata .fig2{position:relative;aspect-ratio:1;max-width:260px}
+.pinata .fig2>svg{width:100%;height:100%;display:block}
+.pinata .fig2 .grietas{position:absolute;inset:0}
+.pinata .fig2.golpe{animation:sacude .25s}
+.pinata .fig2.rota>svg:first-child{opacity:.25;transform:scale(.9) rotate(-8deg);transition:all .5s}
+/* Selfies */
+.mosaico{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:12px;max-height:46vh;overflow:auto}
+.mosaico figure{margin:0;position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1;background:var(--card2);animation:pop .4s both}
+.mosaico img{width:100%;height:100%;object-fit:cover;display:block}
+.mosaico figcaption{position:absolute;left:0;right:0;bottom:0;background:rgba(10,15,28,.75);font-size:12px;font-weight:800;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mosaico .ocultar{position:absolute;top:4px;right:4px;min-height:26px;padding:0 8px;font-size:11px;border-radius:999px;background:rgba(10,15,28,.8);color:var(--ink);box-shadow:none}
+.mosaico figure.oculta img{filter:blur(10px) grayscale(1);opacity:.5}
+.ganadoras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+.ganadoras figure{margin:0;text-align:center}
+.ganadoras img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;border:5px solid var(--card2)}
+.ganadoras .g1 img{border-color:var(--oro)}
+.ganadoras figcaption{font-weight:900;margin-top:6px}
+.ganadoras figcaption b{display:block;font-family:Fredoka,sans-serif;font-size:26px;color:var(--oro)}
+/* Rompecabezas */
+.puz{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:600px){.puz{grid-template-columns:minmax(0,1fr)}}
+.puz .muestra{aspect-ratio:1;border-radius:16px;overflow:hidden;background:#F7F1E3;border:4px solid var(--oro)}
+.puz .muestra svg,.puz .muestra img{width:100%;height:100%;object-fit:cover;display:block}
+/* Apuesta */
+.apuesta{text-align:center}
+.apuesta h3{font-size:clamp(40px,5vw,72px);color:var(--rosa)}
+.apuesta .pista{display:inline-block;background:var(--card2);border:2px solid var(--rosa);border-radius:999px;padding:8px 22px;font-weight:900;font-size:clamp(18px,1.8vw,26px);margin:14px 0}
+.fichas{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.fichas span{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:26px;background:var(--card2);border:4px dashed var(--oro);color:var(--oro)}
 /* Carrera */
 .carrera h2{font-size:clamp(20px,1.9vw,28px);margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
 .carrera h2 small{font-family:Nunito,sans-serif;font-size:13px;color:var(--soft);font-weight:800}
 .pista{position:relative}
-.carril{position:absolute;left:0;right:0;display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr) 56px;gap:8px;align-items:center;height:46px;transition:top .7s cubic-bezier(.3,.9,.3,1),opacity .4s}
+.carril{position:absolute;left:0;right:0;display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr) 56px;gap:8px;align-items:center;height:46px;transition:top .7s cubic-bezier(.3,.9,.3,1),opacity .4s}
 .carril .nom{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 .carril .pts{font-family:Fredoka,sans-serif;font-size:17px;text-align:right}
-.via{position:relative;height:34px;border-radius:99px;background:repeating-linear-gradient(90deg,#f7ecdf 0 22px,#fff6ec 22px 44px);border:2px solid var(--line)}
-.via::after{content:"";position:absolute;right:2px;top:2px;bottom:2px;width:12px;border-radius:3px;background:conic-gradient(var(--ink) 25%,#fff 0 50%,var(--ink) 0 75%,#fff 0) 0 0/8px 8px}
+.via{position:relative;height:34px;border-radius:99px;background:repeating-linear-gradient(90deg,#1E2847 0 22px,#232F52 22px 44px);border:2px solid var(--line)}
+.via::after{content:"";position:absolute;right:2px;top:2px;bottom:2px;width:12px;border-radius:3px;background:conic-gradient(var(--ink) 25%,#0A0F1C 0 50%,var(--ink) 0 75%,#0A0F1C 0) 0 0/8px 8px}
 .corr{position:absolute;top:50%;width:38px;height:38px;margin-left:-19px;transform:translateY(-50%);transition:left 1s cubic-bezier(.3,.9,.3,1)}
-.corr .av{width:38px;height:38px}
-.corr i{position:absolute;right:-6px;bottom:-4px;background:var(--ink);color:#fff;font-style:normal;font-size:11px;font-weight:900;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
-.carril.p1 .corr i{background:var(--oro);color:#2b1d00}
+.corr .av{width:38px;height:38px;border-width:2px}
+.corr i{position:absolute;right:-6px;bottom:-4px;background:var(--card2);color:var(--ink);font-style:normal;font-size:11px;font-weight:900;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.carril.p1 .corr i{background:var(--oro);color:#2B1D00}
+.carril.p1 .corr .av{border-color:var(--oro)}
 .carril.n .pts{color:var(--ok)}
-.racha{display:inline-flex;align-items:center;gap:2px;color:#e8590c;font-size:12px;font-weight:900;margin-left:4px}
+.flecha{font-size:12px;margin-left:4px}
+.racha{display:inline-flex;align-items:center;gap:2px;color:#FF9F43;font-size:12px;font-weight:900;margin-left:4px}
 .racha svg{width:13px;height:13px}
-.peloton{position:relative;height:60px;margin-top:12px;border-radius:14px;background:var(--bg);border:2px dashed var(--line)}
-.peloton i{position:absolute;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--b);opacity:.7;transition:left 1s ease}
+.peloton{position:relative;height:60px;margin-top:12px;border-radius:14px;background:var(--card2);border:2px dashed var(--line)}
+.peloton i{position:absolute;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--cielo);opacity:.8;transition:left 1s ease}
 .peloton span{position:absolute;left:10px;top:4px;font-size:12px;color:var(--soft);font-weight:800}
-/* Final */
+/* Final: repetición */
+.full{grid-column:1/-1}
+.rp h2{font-size:clamp(28px,3vw,44px)}
+.rp .cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rp .rondaRp{font-weight:900;color:var(--soft);font-size:clamp(16px,1.4vw,20px)}
+.rp .texto{min-height:52px;font-family:Fredoka,sans-serif;font-size:clamp(22px,2.4vw,36px);color:var(--oro);text-align:center;margin:0 0 10px}
+.rp .texto.pop{animation:pop .5s cubic-bezier(.3,1.4,.5,1) both}
+.rpPista{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.rpFila{position:absolute;left:0;right:0;height:50px;display:grid;grid-template-columns:52px 44px minmax(0,190px) minmax(0,1fr) 70px;gap:10px;align-items:center;transition:top .45s cubic-bezier(.3,.9,.3,1)}
+.rpFila .pos{font-family:Fredoka,sans-serif;font-size:24px;text-align:right;color:var(--soft)}
+.rpFila .nom{font-weight:900;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpFila .barra{height:30px;border-radius:8px;background:var(--cielo);transition:width .45s ease;min-width:4px}
+.rpFila .pts{font-family:Fredoka,sans-serif;font-size:22px;text-align:right}
+.rpFila .mas{position:absolute;right:76px;font-weight:900;color:var(--ok);font-size:16px;animation:entra .3s both}
+.rpFila.f1 .barra{background:var(--oro)}.rpFila.f1 .pos{color:var(--oro)}
+.rpFila.f2 .barra{background:#C9D3E8}.rpFila.f3 .barra{background:#E8A46C}
+.rpFila.brillo{background:rgba(255,79,184,.14);border-radius:12px}
+.rpFila.brillo .barra{background:var(--rosa)}
+.resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:14px}
+.resumen div{background:var(--card2);border-radius:16px;padding:14px 16px;font-weight:800}
+.resumen b{display:block;font-family:Fredoka,sans-serif;color:var(--rosa);font-size:22px}
+/* Final: podio */
 .final{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(14px,2vw,28px);align-items:start}
 @media(max-width:900px){.final{grid-template-columns:minmax(0,1fr)}}
 .final h2{font-size:clamp(30px,3.4vw,52px);text-align:center;margin-bottom:6px}
 .podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px;margin:26px 0 8px;min-height:380px}
 .escalon{display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transform:translateY(40px);transition:opacity .6s,transform .7s cubic-bezier(.3,1.4,.5,1)}
 .escalon.ver{opacity:1;transform:none}
-.escalon .av{width:clamp(70px,7vw,110px);height:clamp(70px,7vw,110px)}
+.escalon .av{width:clamp(80px,8vw,130px);height:clamp(80px,8vw,130px)}
 .escalon .nom{font-weight:900;font-size:clamp(16px,1.6vw,24px);text-align:center;overflow-wrap:anywhere}
-.escalon .bloque{width:100%;border-radius:16px 16px 0 0;display:grid;place-items:center;font-family:Fredoka,sans-serif;color:#fff;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)}
+.escalon .bloque{width:100%;border-radius:16px 16px 0 0;display:grid;place-items:center;font-family:Fredoka,sans-serif;color:#1A1300;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)}
 .escalon .bloque strong{font-size:clamp(34px,4vw,60px);line-height:1}
 .escalon .bloque small{font-size:clamp(15px,1.4vw,20px)}
-.e1 .bloque{height:200px;background:var(--oro);color:#2b1d00}.e2 .bloque{height:150px;background:#8c99a8}.e3 .bloque{height:110px;background:#c47a3c}
+.e1 .bloque{height:200px;background:var(--oro)}.e2 .bloque{height:150px;background:#C9D3E8}.e3 .bloque{height:110px;background:#E8A46C}
+.e1 .av{border-color:var(--oro)}
 .tabla{max-height:58vh;overflow:auto;margin-top:10px}
-.tabla div{display:grid;grid-template-columns:40px 36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:2px solid var(--bg);font-weight:800}
+.tabla div{display:grid;grid-template-columns:40px 36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:2px solid var(--card2);font-weight:800}
 .tabla div .av{width:32px;height:32px;border-width:2px}
+/* Final: collage y gracias */
+.collage{text-align:center}
+.collage canvas{width:min(100%,640px);height:auto;border-radius:18px;border:4px solid var(--oro);background:var(--bg)}
+.gracias{grid-column:1/-1;position:relative;overflow:hidden;min-height:68vh;display:grid;place-items:center;text-align:center;padding:clamp(24px,5vw,70px)}
+.gracias .txt{max-width:820px;position:relative;z-index:1}
+.gracias h2{font-size:clamp(40px,5.5vw,84px);color:var(--oro);margin-bottom:18px}
+.gracias p{font-size:clamp(19px,1.9vw,28px);line-height:1.5;margin:0 0 16px;animation:entra .9s both}
+.gracias p:last-child{font-family:Fredoka,sans-serif;color:var(--rosa);font-size:clamp(24px,2.6vw,38px)}
+.nieve{position:absolute;inset:0;pointer-events:none}
+.nieve i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.6;animation:cae linear infinite}
+@keyframes cae{to{transform:translateY(80vh)}}
 /* Controles */
-.ctrl{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px clamp(14px,2vw,30px);background:#fff;box-shadow:0 -4px 20px rgba(31,26,46,.1);z-index:5}
+.ctrl{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px clamp(14px,2vw,30px);background:var(--top);border-top:2px solid var(--line);z-index:5}
 .ctrl .sep{flex:1}
 .ctrl .ayuda{font-size:13px;color:var(--soft);font-weight:800}
 /* Reacciones y confeti */
 .reacciones{position:fixed;left:20px;bottom:80px;width:240px;height:60vh;pointer-events:none;z-index:6;overflow:hidden}
-.burbuja{position:absolute;bottom:0;display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:4px 12px 4px 4px;box-shadow:var(--sombra);font-weight:900;font-size:13px;animation:sube 3.4s ease-out forwards;white-space:nowrap}
+.burbuja{position:absolute;bottom:0;display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:999px;padding:4px 12px 4px 4px;box-shadow:var(--sombra);font-weight:900;font-size:13px;animation:sube 3.4s ease-out forwards;white-space:nowrap}
 .burbuja .e{font-size:26px;line-height:1}
 @keyframes sube{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:1;transform:translateY(-20px) scale(1)}80%{opacity:1}100%{transform:translateY(-55vh);opacity:0}}
 #confeti{position:fixed;inset:0;pointer-events:none;z-index:7}
 /* Configurar */
-.ov{position:fixed;inset:0;background:rgba(31,26,46,.55);z-index:10;display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow:auto}
-.md{background:var(--card);border-radius:24px;width:min(1080px,100%);padding:clamp(16px,2.5vw,30px);margin:auto 0;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10;display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow:auto}
+.md{background:var(--card);border:1px solid var(--line);border-radius:24px;width:min(1080px,100%);padding:clamp(16px,2.5vw,30px);margin:auto 0;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .md h2{font-size:clamp(24px,2.4vw,34px)}
-.md h3{font-size:18px;margin:22px 0 10px;color:var(--pino)}
+.md h3{font-size:18px;margin:22px 0 10px;color:var(--oro)}
 .gen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
 .md label{display:grid;gap:4px;font-weight:900;font-size:14px;color:var(--soft)}
-.md input,.md select,.md textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.md input,.md select,.md textarea{font-size:16px;border-radius:12px;padding:10px 12px}
 .md textarea{min-height:64px;resize:vertical}
 .md .radios{display:flex;flex-wrap:wrap;gap:8px}
-.md .radios label{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:10px 14px;color:var(--ink);cursor:pointer}
+.md .radios label{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:10px 14px;color:var(--ink);cursor:pointer}
 .md .radios input{width:auto}
-.ronda{background:var(--bg);border-radius:16px;margin-bottom:8px;border:3px solid transparent}
-.ronda.abierta{border-color:var(--oro);background:#fffaf2}
-.ronda .cab{display:grid;grid-template-columns:36px minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px}
+.ronda{background:var(--card2);border-radius:16px;margin-bottom:8px;border:3px solid transparent}
+.ronda.abierta{border-color:var(--oro);background:#222C4E}
+.ronda .cab{display:grid;grid-template-columns:36px minmax(0,170px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px}
 @media(max-width:760px){.ronda .cab{grid-template-columns:30px minmax(0,1fr)}.ronda .cab .txt,.ronda .cab .acc{grid-column:1/-1}}
-.ronda .num{font-family:Fredoka,sans-serif;font-weight:700;color:var(--rojo);font-size:20px}
+.ronda .num{font-family:Fredoka,sans-serif;font-weight:700;color:var(--oro);font-size:20px}
 .ronda .tipo2{font-weight:900;font-size:14px}
 .ronda .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft);font-weight:700}
 .acc{display:flex;gap:6px;flex-wrap:wrap}
-.acc button{min-height:38px;padding:0 12px;font-size:14px;background:#fff;border:2px solid var(--line);box-shadow:none}
+.acc button{min-height:38px;padding:0 12px;font-size:14px;background:transparent;border:2px solid var(--line);box-shadow:none}
 .form{padding:4px 14px 16px;display:grid;gap:12px}
 .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .opc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
 .opc .ficha{width:40px;height:40px;border-radius:10px;background:var(--k);color:var(--kt);display:grid;place-items:center}
 .opc .ficha .fig{width:22px;height:22px}
 .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
-.slot{background:#fff;border-radius:12px;padding:8px;display:grid;gap:6px;border:2px solid var(--line)}
-.slot .prev{aspect-ratio:1;border-radius:8px;overflow:hidden;background:#fff8ef;display:grid;place-items:center;color:var(--soft);font-size:13px}
+.slot{background:#111A30;border-radius:12px;padding:8px;display:grid;gap:6px;border:2px solid var(--line)}
+.slot .prev{aspect-ratio:1;border-radius:8px;overflow:hidden;background:#F7F1E3;display:grid;place-items:center;color:#5A6480;font-size:13px}
 .slot .prev svg,.slot .prev img{width:100%;height:100%;object-fit:cover}
 .slot select{font-size:14px;padding:8px}
-.sube{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:12px;border:2px dashed var(--line);font-weight:900;font-size:14px;cursor:pointer;position:relative;background:#fff;color:var(--ink)}
+.sube{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:12px;border:2px dashed var(--line);font-weight:900;font-size:14px;cursor:pointer;position:relative;background:#111A30;color:var(--ink)}
 .sube input{position:absolute;opacity:0;width:1px;height:1px}
-.recorte{position:relative;aspect-ratio:4/3;background:#1f1a2e;border-radius:10px;overflow:hidden;cursor:crosshair;max-width:420px}
+.recorte{position:relative;aspect-ratio:4/3;background:#000;border-radius:10px;overflow:hidden;cursor:crosshair;max-width:420px}
 .recorte svg,.recorte img{width:100%;height:100%;object-fit:contain}
-.recorte b{position:absolute;aspect-ratio:4/3;border:3px solid var(--oro);border-radius:6px;transform:translate(-50%,-50%);box-shadow:0 0 0 999px rgba(0,0,0,.45);pointer-events:none}
-.errs{background:#ffe8eb;border:2px solid var(--rojo);border-radius:12px;padding:10px 14px;margin-top:12px}
+.recorte b{position:absolute;aspect-ratio:4/3;border:3px solid var(--oro);border-radius:6px;transform:translate(-50%,-50%);box-shadow:0 0 0 999px rgba(0,0,0,.5);pointer-events:none}
+.errs{background:var(--malfondo);border:2px solid var(--rojo2);border-radius:12px;padding:10px 14px;margin-top:12px}
 .pieMd{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
 .pieMd .sep{flex:1}
 .agregar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .agregar select{width:auto}
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:900;border-radius:14px;padding:10px 18px;z-index:20}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--oro);color:#2B1D00;font-weight:900;border-radius:14px;padding:10px 18px;z-index:20}
 </style>
 </head>
 <body>
@@ -210,7 +281,8 @@ const T = Rondas.TIPOS;
 let S = null, sesion = leer("carrera-anfitrion"), confirmar = null;
 let CFG = cargarCfg(), B = null, abierta = -1, errores = [];
 const linkJugar = c => `${location.origin}/jugar?c=${c}`;
-function cargarCfg() { const c = leer("carrera-config"); if (c) { const v = Rondas.validar(c); if (v.cfg.rondas.length) return c; } return Rondas.porDefecto(); }
+// Una configuración guardada de una versión anterior del juego se reemplaza por la partida nueva de 20 rondas
+function cargarCfg() { const c = leer("carrera-config"); if (c && c.version >= 3) { const v = Rondas.validar(c); if (v.cfg.rondas.length) return c; } return Rondas.porDefecto(); }
 function toast(t) { const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2800); }
 const llama = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg>';
 
@@ -233,10 +305,10 @@ const cx = Conexion(
     if (m.t === "reaccion") burbuja(m);
     if (m.t === "estado") recibir(m);
   },
-  e => { $("red").textContent = e === "ok" ? "En línea" : e === "caida" ? "Reconectando…" : "Conectando…"; $("red").style.background = e === "ok" ? "rgba(255,255,255,.16)" : "#c8102e"; }
+  e => { $("red").textContent = e === "ok" ? "En línea" : e === "caida" ? "Reconectando…" : "Conectando…"; $("red").style.background = e === "ok" ? "" : "var(--rojo)"; }
 );
 function crear() { const v = Rondas.validar(CFG); cx.enviar({ t: "crear", cfg: v.ok ? CFG : Rondas.porDefecto() }); }
-const accion = a => cx.enviar({ t: "accion", a });
+const accion = (a, v) => cx.enviar({ t: "accion", a, v });
 
 /* ---------- Efectos al cambiar de estado ---------- */
 let antes = null;
@@ -248,6 +320,8 @@ function recibir(m) {
     if (m.fase === "pregunta" && a.fase === "previa") Sonido.cuenta(0);
     if (m.fase === "pregunta" && !m.pausada && m.restante <= 5 && m.restante !== a.restante && m.restante > 0) Sonido.tic(true);
     if (m.fase === "revelada" && a.fase !== "revelada") Sonido.revelar();
+    if (m.fase === "pregunta" && m.ronda && m.ronda.tipo === "tap" && m.res && a.res && m.res.totalTaps > (a.res.totalTaps || 0)) Sonido.golpe();
+    if (m.fase === "pregunta" && m.ronda && m.ronda.tipo === "selfie" && m.res && a.res && m.res.enviaron > (a.res.enviaron || 0)) Sonido.camara();
   }
   musicaSegunFase();
   pintar();
@@ -272,11 +346,13 @@ function actualizarCarrera(titulo) {
     const id = claveJ(j.n); vivos.add(id);
     let el = document.getElementById(id);
     if (!el) { el = document.createElement("div"); el.id = id; el.className = "carril"; el.style.top = k * 48 + "px"; el.style.opacity = 0;
-      el.innerHTML = `<span class="nom"></span><div class="via"><span class="corr" style="left:19px">${avatarHtml(j.av, 38)}<i></i></span></div><span class="pts"></span>`; pista.appendChild(el);
+      el.innerHTML = `<span class="nom"></span><div class="via"><span class="corr" style="left:19px"><span class="cara"></span><i></i></span></div><span class="pts"></span>`; pista.appendChild(el);
       requestAnimationFrame(() => { el.style.opacity = 1; }); }
     el.style.top = k * 48 + "px";
     el.className = `carril p${k + 1}${j.ult > 0 ? " n" : ""}`;
-    el.querySelector(".nom").innerHTML = `${esc(j.n)}${j.racha >= 3 ? `<span class="racha" title="Racha de ${j.racha}">${llama}${j.racha}</span>` : ""}`;
+    const llaveCara = j.foto || j.av; if (el.dataset.cara !== llaveCara) { el.dataset.cara = llaveCara; el.querySelector(".cara").innerHTML = caraHtml(j, 38); }
+    const fl = j.sube > 0 ? `<span class="flecha subio">▲${j.sube}</span>` : j.sube < 0 ? `<span class="flecha bajo">▼${-j.sube}</span>` : "";
+    el.querySelector(".nom").innerHTML = `${esc(j.n)}${fl}${j.racha >= 3 ? `<span class="racha" title="Racha de ${j.racha}">${llama}${j.racha}</span>` : ""}`;
     el.querySelector(".pts").textContent = j.p;
     el.querySelector(".corr i").textContent = k + 1;
     el.querySelector(".corr").style.left = `calc(19px + (100% - 38px) * ${pct(j.p).toFixed(4)})`;
@@ -297,9 +373,11 @@ function actualizarCarrera(titulo) {
 /* ---------- Vistas de cada ronda ---------- */
 const INSTRUCCION = { q: "Lee bien: las opciones se abren en un momento.", poll: "No hay respuesta correcta: vota lo que prefieras.", img: "Prepárate para elegir la imagen correcta en tu celular.",
   zoom: "Mira bien la imagen. ¿Qué crees que es?", tap: "Pon el dedo listo: vas a tocar sin parar.", reflejos: "No toques hasta que tu celular diga ¡YA!.",
-  ordena: "Vas a tocar los elementos del primero al último.", cerca: "Ten listo el teclado: vas a escribir un número.", grupo: "Todos juntos: toquen sin parar para encender el árbol." };
+  ordena: "Lean los elementos: en un momento los ordenan del primero al último.", cerca: "Ten listo el teclado: vas a escribir un número.", grupo: "Todos juntos: toquen sin parar. Si dejan de tocar, el árbol se apaga.",
+  puzzle: "Vas a armar un rompecabezas en tu celular.", selfie: "Prepara tu cámara frontal y algo navideño.", votafoto: "Vas a votar por la mejor selfie.", mayoria: "Elige lo que crees que va a elegir la mayoría.", apuesta: "" };
 const opsHtml = (r, rev, res) => {
   const poll = r.tipo === "poll";
+  if (r.tipo === "mayoria") return `<div class="ops">${r.o.map((t, k) => `<div class="op op-${k} ${rev ? ((res.ganadora || []).includes(k) ? "bien" : "mal") : ""}">${figura(k, "currentColor")}<span>${esc(t)}</span>${res.conteo ? `<span class="n">${res.conteo[k]}</span>` : ""}</div>`).join("")}</div>`;
   return `<div class="ops">${r.o.map((t, k) => {
     const cls = `op op-${k} ${r.tipo === "img" ? "im" : ""} ${rev && !poll ? (k === r.c ? "bien" : "mal") : ""}`;
     const n = res && res.conteo ? `<span class="n">${res.conteo[k]}</span>` : "";
@@ -307,51 +385,149 @@ const opsHtml = (r, rev, res) => {
       : `<div class="${cls}">${figura(k, "currentColor")}<span>${esc(t)}</span>${n}</div>`;
   }).join("")}</div>`;
 };
-const lista5 = (xs, f) => xs && xs.length ? `<ol class="top5">${xs.map((x, k) => { const j = S.jugadores.find(p => p.n === x.n); return `<li><span>${k + 1}.</span>${avatarHtml(j && j.av, 30)}<span>${esc(x.n)}</span><b>${esc(f(x.v))}</b></li>`; }).join("")}</ol>` : "";
+const lista5 = (xs, f) => xs && xs.length ? `<ol class="top5">${xs.map((x, k) => { const j = S.jugadores.find(p => p.n === x.n); return `<li><span>${k + 1}.</span>${caraHtml(j, 30)}<span>${esc(x.n)}</span><b>${esc(f(x.v))}</b></li>`; }).join("")}</ol>` : "";
+// Árbol en tres niveles: primero luces, luego esferas y al final la estrella
 function arbol(fr) {
   const luces = [[100,40],[86,62],[116,66],[72,88],[100,92],[128,90],[62,114],[88,118],[114,120],[140,116],[54,140],[80,146],[108,148],[134,144],[150,140]];
-  const n = Math.round(fr * luces.length);
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 18L150 90H128L164 140H136L176 176H24L64 140H36L72 90H50Z" fill="#17844b"/><rect x="88" y="176" width="24" height="18" fill="#8b5a2b"/>
-   <path d="M100 6l5 10 11 1-8 7 3 11-11-6-11 6 3-11-8-7 11-1z" fill="${fr >= 1 ? "#f2b300" : "#c9c2b8"}"/>${luces.map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="6.5" fill="${k < n ? ["#f2b300", "#d7263d", "#1b6fd1"][k % 3] : "#0f5c45"}"/>`).join("")}</svg>`;
+  const esferas = [[92,76],[112,104],[76,130],[124,132],[100,160],[60,160],[140,160]];
+  const f1 = Math.min(1, fr * 3), f2 = Math.max(0, Math.min(1, fr * 3 - 1));
+  const nl = Math.round(f1 * luces.length), ne = Math.round(f2 * esferas.length), estrella = fr >= 0.999;
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 18L150 90H128L164 140H136L176 176H24L64 140H36L72 90H50Z" fill="${fr > 0 ? "#15803D" : "#0F3B2A"}"/><rect x="88" y="176" width="24" height="18" fill="#8b5a2b"/>
+   <path d="M100 4l6 12 13 1-10 9 3 13-12-7-12 7 3-13-10-9 13-1z" fill="${estrella ? "#FFC53D" : "#3A456B"}" ${estrella ? 'style="filter:drop-shadow(0 0 8px #FFC53D)"' : ""}/>
+   ${luces.map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="5.5" fill="${k < nl ? ["#FFC53D", "#FF4D6D", "#6FA8FF"][k % 3] : "#0B3324"}"/>`).join("")}
+   ${esferas.map(([x, y], k) => k < ne ? `<circle cx="${x}" cy="${y}" r="9" fill="${["#FF4FB8", "#E11D48", "#FFC53D"][k % 3]}" stroke="#F7F1E3" stroke-width="2"/>` : "").join("")}</svg>`;
 }
+// Piñata que se agrieta con los toques del grupo
+function pinataHtml(fr) {
+  const g = [["M58 40 L74 60 L66 78", .15], ["M130 46 L118 66 L132 84", .3], ["M90 96 L104 112 L96 130", .45], ["M50 110 L70 118 L62 140", .6], ["M146 106 L128 122 L140 142", .75], ["M80 60 L100 80 L120 70 L140 92", .9]];
+  return `<div class="fig2 ${fr >= 1 ? "rota" : ""}" id="pinata">${Imagenes.svg("svg:pinata")}<svg class="grietas" viewBox="0 0 200 200" aria-hidden="true">${g.filter(x => fr >= x[1]).map(x => `<path d="${x[0]}" fill="none" stroke="#0A0F1C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</svg></div>`;
+}
+const pinataFr = res => Math.min(1, (res.totalTaps || 0) / (res.metaGrupo || 1));
 function relojHtml() {
   const fr = S.duracion ? S.restante / S.duracion : 0, C = 2 * Math.PI * 30;
-  const cuenta = ["tap", "grupo"].includes(S.ronda.tipo) ? "" : `<span class="resp"><b id="hResp">${S.respondieron}</b> de ${S.conectados} respondieron</span>`;
-  return `<div class="reloj"><div class="circulo ${S.restante <= 5 ? "urgente" : ""}" id="hCirc"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="none" stroke="#f3e7da" stroke-width="8"/><circle id="hArco" cx="35" cy="35" r="30" fill="none" stroke="${S.restante <= 5 ? "#c8102e" : "#1b6fd1"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - fr)}" style="transition:stroke-dashoffset .9s linear"/></svg><b id="hSeg">${S.restante}</b></div>${cuenta}</div>`;
+  const cuenta = ["tap", "grupo", "puzzle", "selfie"].includes(S.ronda.tipo) ? "" : `<span class="resp"><b id="hResp">${S.respondieron}</b> de ${S.conectados} respondieron</span>`;
+  return `<div class="reloj"><div class="circulo ${S.restante <= 5 ? "urgente" : ""}" id="hCirc"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="none" stroke="#26335A" stroke-width="8"/><circle id="hArco" cx="35" cy="35" r="30" fill="none" stroke="${S.restante <= 5 ? "#FF4D6D" : "#FFC53D"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - fr)}" style="transition:stroke-dashoffset .9s linear"/></svg><b id="hSeg">${S.restante}</b></div>${cuenta}</div>`;
 }
 function vistaRonda() {
   const r = S.ronda, rev = S.fase === "revelada", res = S.res || {};
-  const cab = `<div class="meta"><span class="tipo">${T[r.tipo].nombre}</span><span class="cuenta">Ronda ${S.i + 1} de ${S.total}${r.tipo === "poll" ? " · sin puntos" : ""}</span></div>`;
+  const cab = `<div class="meta"><span class="izq"><span class="tipo">${T[r.tipo].nombre}</span>${r.doble ? '<span class="doblechip">Puntos dobles ×2</span>' : ""}</span><span class="cuenta">Ronda ${S.i + 1} de ${S.total}${r.tipo === "poll" ? " · sin puntos" : ""}</span></div>`;
+  if (S.fase === "previa" && r.tipo === "apuesta") {
+    return `<section class="card apuesta">${cab}<h3 style="margin-top:14px">La apuesta</h3><div class="pista">${esc(r.t)}</div>
+      <p class="instr" style="font-weight:900;font-size:clamp(17px,1.6vw,24px);margin:4px 0">Sin ver la pregunta, elige en tu celular cuánto apostar.<br>Si aciertas ganas lo apostado; si fallas lo pierdes.</p>
+      <div class="fichas"><span>0</span><span>50</span><span>100</span><span>200</span></div>
+      <div class="previa"><span class="num pop" id="hPrev">${S.previa}</span><p class="instr" id="hApost">${res.apostaron || 0} ya apostaron</p></div></section>`;
+  }
   if (S.fase === "previa") {
     return `<section class="card">${cab}<div class="qt">${esc(r.t)}</div>
       ${r.tipo === "zoom" ? `<div class="zoom"><div class="z" style="transform-origin:${r.fx}% ${r.fy}%;transform:translate(${50 - r.fx}%,${50 - r.fy}%) rotate(${r.r}deg) scale(${r.z})">${Imagenes.html(r.img)}</div></div>` : ""}
+      ${r.tipo === "ordena" && r.o ? `<div class="orden">${r.o.map((t, k) => `<div class="op-${k}">${figura(k, "currentColor")}<span>${esc(t)}</span></div>`).join("")}</div>` : ""}
       <div class="previa"><span class="num pop" id="hPrev">${S.previa}</span><p class="instr">${INSTRUCCION[r.tipo]}</p></div></section>`;
   }
   let cuerpo = "";
-  if (["q", "poll", "img"].includes(r.tipo)) cuerpo = opsHtml(r, rev, res);
+  if (["q", "poll", "img", "mayoria", "apuesta"].includes(r.tipo)) cuerpo = opsHtml(r, rev, res);
+  if (r.tipo === "apuesta" && !rev) cuerpo += `<p class="sub" id="hVivo" style="margin-top:12px">${res.apostaron || 0} apostaron · ${res.totalApostado || 0} pts en juego</p>`;
+  if (r.tipo === "mayoria" && rev) cuerpo += `<p class="aviso ok" style="font-size:20px">La mayoría eligió ${(res.ganadora || []).map(k => "“" + esc(r.o[k]) + "”").join(" y ") || "nada"}. Quienes pensaron igual ganan puntos.</p>`;
+  if (r.tipo === "tap") { const fr = pinataFr(res); cuerpo = `<div class="pinata" id="hVivo">${pinataHtml(fr)}<div><div class="cifra">${res.totalTaps || 0}</div><p class="sub">toques de todo el grupo${fr >= 1 ? " · ¡se rompió la piñata!" : ""}</p><div class="prog"><i style="width:${fr * 100}%"></i></div>${lista5(res.top, v => v + " toques")}</div></div>`; }
+  if (r.tipo === "selfie") cuerpo = `<div id="hVivo"><p class="sub" style="font-size:22px"><b style="color:var(--oro);font-size:1.5em">${res.enviaron || 0}</b> de ${S.conectados} ya se tomaron su selfie</p>
+      <div class="mosaico">${S.jugadores.filter(j => j.fotoHost).map(j => `<figure class="${j.foto ? "" : "oculta"}"><img src="${esc(j.fotoHost)}" alt="Selfie de ${esc(j.n)}"><figcaption>${esc(j.n)}</figcaption><button class="ocultar" data-ocultar="${esc(j.id)}">${j.foto ? "Ocultar" : "Mostrar"}</button></figure>`).join("")}</div></div>`;
+  if (r.tipo === "votafoto") cuerpo = rev ? (res.top && res.top.length ? `<div class="ganadoras">${[1, 0, 2].map(k => res.top[k] ? `<figure class="g${k + 1}">${res.top[k].foto ? `<img src="${esc(res.top[k].foto)}" alt="Selfie de ${esc(res.top[k].n)}">` : ""}<figcaption><b>${k + 1}.º · ${res.top[k].v} ${res.top[k].v === 1 ? "voto" : "votos"}</b>${esc(res.top[k].n)}</figcaption></figure>` : "<div></div>").join("")}</div>` : '<p class="sub">Nadie votó en esta ronda.</p>')
+      : `<div id="hVivo"><p class="sub" style="font-size:22px"><b style="color:var(--oro);font-size:1.5em">${res.votaron || 0}</b> de ${S.conectados} ya votaron</p>${(res.hayFotos || 0) < 2 ? '<p class="aviso">Hay muy pocas selfies para votar. Puedes pasar a la siguiente ronda.</p>' : ""}
+      <div class="mosaico" style="opacity:.55">${S.jugadores.filter(j => j.foto).map(j => `<figure><img src="${esc(j.foto)}" alt=""></figure>`).join("")}</div></div>`;
+  if (r.tipo === "puzzle") cuerpo = `<div class="puz"><div class="muestra">${Imagenes.html(r.img)}</div><div id="hVivo"><div class="cifra">${res.terminaron || 0}</div><p class="sub">${res.terminaron === 1 ? "persona lo armó" : "personas lo armaron"}</p>${lista5(res.top, v => v + " s")}</div></div>`;
   if (r.tipo === "zoom") cuerpo = `<div class="zoom"><div class="z" ${rev ? 'data-alejar="1"' : ""} style="transform-origin:${r.fx}% ${r.fy}%;transform:translate(${50 - r.fx}%,${50 - r.fy}%) rotate(${r.r}deg) scale(${r.z})">${Imagenes.html(r.img)}</div></div>${opsHtml(r, rev, res)}`;
-  if (r.tipo === "tap") cuerpo = `<div id="hVivo"><div class="cifra">${res.totalTaps || 0}</div><p class="sub">toques de todo el grupo</p>${lista5(res.top, v => v + " toques")}</div>`;
   if (r.tipo === "reflejos") cuerpo = rev ? `<p class="sub" style="text-align:left">Los más rápidos</p>${lista5(res.top, v => v + " ms")}<p class="aviso">${res.tempranos || 0} ${res.tempranos === 1 ? "persona tocó" : "personas tocaron"} antes de tiempo.</p>`
       : `<div class="senal ${r.ya ? "ya" : "esp"}">${r.ya ? "¡YA!" : "Espera…"}</div>`;
   if (r.tipo === "ordena") cuerpo = rev ? `<div class="orden ok">${r.correcto.map((t, k) => `<div><span class="num">${k + 1}</span><span>${esc(t)}</span></div>`).join("")}</div><p class="aviso" style="color:var(--ok)">${res.perfectos || 0} acertaron el orden completo.</p>`
       : `<div class="orden">${r.o.map((t, k) => `<div class="op-${k}">${figura(k, "currentColor")}<span>${esc(t)}</span></div>`).join("")}</div>`;
   if (r.tipo === "cerca") cuerpo = rev ? `<p class="sub">La respuesta es</p><div class="cifra">${esc(r.valor)}${r.unidad ? ` <span style="font-size:.4em">${esc(r.unidad)}</span>` : ""}</div><p class="sub" style="margin-top:14px;text-align:left">Los que más se acercaron</p>${lista5(res.top, v => v)}`
       : `<p class="sub" style="font-size:20px">Escriban su número en el celular. Gana más quien se acerque más.</p>`;
-  if (r.tipo === "grupo") { const fr = Math.min(1, (r.total || 0) / (r.meta || 1)); cuerpo = `<div class="arbol" id="hVivo">${arbol(fr)}<div><div class="cifra" style="font-size:clamp(48px,5vw,80px);text-align:left">${Math.round(fr * 100)}%</div><div class="prog"><i style="width:${fr * 100}%"></i></div><p class="sub" style="text-align:left">${r.total || 0} de ${r.meta} toques · ${res.participantes || 0} personas tocando</p>${rev || S.fase === "cerrada" ? `<p class="aviso" style="font-size:22px;color:${r.exito ? "var(--ok)" : "var(--rojo)"}">${r.exito ? "¡Lo lograron! Todos los que tocaron ganan puntos." : "Casi… esta vez no llegaron a la meta."}</p>` : ""}</div></div>`; }
+  if (r.tipo === "grupo") {
+    const fr = Math.min(1, (r.total || 0) / (r.meta || 1)), nv = r.nivel || 0;
+    const fin = ["Esta vez el árbol no encendió. ¡Faltaron toques!", "Se encendieron las luces: todos los que tocaron ganan puntos.", "¡Luces y esferas! Todos los que tocaron ganan puntos.", "¡Árbol completo con estrella! Todos los que tocaron ganan el máximo."][nv];
+    cuerpo = `<div class="arbol" id="hVivo">${arbol(fr)}<div><div class="cifra" style="font-size:clamp(48px,5vw,80px);text-align:left">${Math.round(fr * 100)}%</div><div class="prog"><i style="width:${fr * 100}%"></i></div>
+      <div class="niveles"><span class="${nv >= 1 ? "si" : ""}">Luces</span><span class="${nv >= 2 ? "si" : ""}">Esferas</span><span class="${nv >= 3 ? "si" : ""}">Estrella</span></div>
+      <p class="sub" style="text-align:left;margin-top:10px">${res.participantes || 0} personas tocando · si dejan de tocar, se apaga</p>${rev || S.fase === "cerrada" ? `<p class="aviso ${nv ? "ok" : ""}" style="font-size:22px">${fin}</p>` : ""}</div></div>`;
+  }
   return `<section class="card">${cab}<div class="qt">${esc(r.t)}</div>${cuerpo}
     ${S.fase === "pregunta" ? relojHtml() + (S.pausada ? '<p class="aviso">Juego en pausa</p>' : "") : ""}
     ${S.fase === "cerrada" ? '<p class="aviso">Se acabó el tiempo. Revela la respuesta cuando quieras.</p>' : ""}
-    ${rev && r.e ? `<div class="expl entra">${r.c != null && r.tipo !== "img" ? `<b>Respuesta: ${LETRAS[r.c]}. ${esc(r.o[r.c])}.</b> ` : r.tipo === "img" ? `<b>Respuesta: ${LETRAS[r.c]}.</b> ` : ""}${esc(r.e)}</div>` : ""}
+    ${rev && r.e ? `<div class="expl entra">${r.c != null && r.tipo !== "img" ? `<b>Respuesta: ${esc(r.o[r.c])}.</b> ` : r.tipo === "img" ? `<b>Respuesta: ${LETRAS[r.c]}.</b> ` : ""}${esc(r.e)}</div>` : ""}
     ${rev && r.tipo === "poll" ? `<div class="expl entra"><b>Así votó el grupo.</b> Esta ronda no da ni quita puntos.</div>` : ""}
   </section>`;
 }
 
-/* ---------- Podio con suspenso y confeti ---------- */
-let podioMostrado = false;
+/* ---------- Final: repetición, podio, collage y gracias ---------- */
+let podioMostrado = false, RP = null;
+const ROW = 52;
+function vistaRepeticion() {
+  return `<section class="card rp full"><div class="cab"><h2>Así fue la carrera</h2><span class="rondaRp" id="rpRonda">Arranque</span></div>
+    <p class="texto" id="rpTexto">Todos en la línea de salida…</p><div id="rpResumen"></div><div class="rpPista" id="rpPista" style="height:${Math.max(ROW * 5, Math.min(ROW * 10, innerHeight - 300))}px"></div></section>`;
+}
+function cancelarRepeticion() { if (RP) { clearTimeout(RP.timer); RP = null; } }
+function iniciarRepeticion() {
+  cancelarRepeticion();
+  const d = S.replay; if (!d || !$("rpPista")) return;
+  const jug = d.jug, idx = new Map(jug.map((j, k) => [j.id, k])), tot = jug.map(() => 0);
+  const porRonda = new Map(); d.ev.forEach(e => { if (!porRonda.has(e[0])) porRonda.set(e[0], []); porRonda.get(e[0]).push(e); });
+  // Cada ronda se reproduce en 3 golpes, en el orden en que fueron contestando
+  const ticks = [];
+  [...porRonda.keys()].sort((a, b) => a - b).forEach(k => { const evs = porRonda.get(k), tam = Math.ceil(evs.length / Math.min(3, evs.length)); for (let c = 0; c < evs.length; c += tam) ticks.push({ ronda: k, evs: evs.slice(c, c + tam) }); });
+  const finales = jug.map(() => 0); d.ev.forEach(([, id, t]) => { const k = idx.get(id); if (k != null) finales[k] = t; });
+  const maxFinal = Math.max(1, ...finales);
+  const pista = $("rpPista");
+  pista.innerHTML = jug.map((j, k) => `<div class="rpFila" id="rp${k}" style="top:${k * ROW}px"><span class="pos">${k + 1}</span>${caraHtml(j, 40)}<span class="nom">${esc(j.n)}</span><div><div class="barra" style="width:0%"></div></div><span class="pts">0</span></div>`).join("");
+  RP = { jug, idx, tot, ticks, i: 0, maxFinal, pos: jug.map((_, k) => k), peor: jug.map(() => 0), mejorSubida: null, lider: -1, rondas: d.rondas, timer: null };
+  Sonido.musica("pregunta");
+  RP.timer = setTimeout(pasoRepeticion, 1400);
+}
+function pasoRepeticion() {
+  if (!RP) return;
+  if (RP.i >= RP.ticks.length) return terminarRepeticion();
+  const t = RP.ticks[RP.i++], delta = new Map();
+  t.evs.forEach(([, id, total]) => { const k = RP.idx.get(id); if (k == null) return; delta.set(k, total - RP.tot[k]); RP.tot[k] = total; });
+  const orden = RP.jug.map((_, k) => k).sort((a, b) => RP.tot[b] - RP.tot[a] || a - b);
+  const antes = RP.pos.slice(), ahora = []; orden.forEach((k, n) => { ahora[k] = n; });
+  // Solo un momento clave por ronda (y no en las dos primeras, cuando todos van empatados) para que dure ~30 segundos
+  const puedeFrenar = t.ronda >= 2 && RP.frenoRonda !== t.ronda;
+  let texto = "", importante = false, brillo = -1;
+  // Cambio de líder
+  if (RP.tot[orden[0]] > 0 && orden[0] !== RP.lider) { if (RP.lider >= 0 && puedeFrenar) { texto = `¡${RP.jug[orden[0]].n} toma el 1.º lugar!`; importante = true; brillo = orden[0]; } RP.lider = orden[0]; }
+  // Saltos grandes (4 lugares o más de un golpe, entrando al top 10)
+  for (const k of delta.keys()) {
+    const sub = antes[k] - ahora[k];
+    if (sub >= 4 && ahora[k] < 10 && puedeFrenar && (!importante || brillo !== k)) { if (!importante) { texto = `¡${RP.jug[k].n} salta del ${antes[k] + 1}.º al ${ahora[k] + 1}.º!`; brillo = k; } importante = true; }
+  }
+  // Remontada más grande (después de la 2.ª ronda, cuando ya hay diferencias)
+  if (t.ronda >= 2) RP.jug.forEach((_, k) => { RP.peor[k] = Math.max(RP.peor[k], ahora[k]); const s = RP.peor[k] - ahora[k]; if (!RP.mejorSubida || s > RP.mejorSubida.s) RP.mejorSubida = { k, s, de: RP.peor[k] + 1, a: ahora[k] + 1 }; });
+  RP.pos = ahora;
+  RP.jug.forEach((_, k) => {
+    const el = $("rp" + k); if (!el) return;
+    el.style.top = ahora[k] * ROW + "px";
+    el.className = `rpFila f${ahora[k] + 1}${k === brillo ? " brillo" : ""}`;
+    el.querySelector(".pos").textContent = ahora[k] + 1;
+    el.querySelector(".barra").style.width = (RP.tot[k] / RP.maxFinal * 100).toFixed(1) + "%";
+    el.querySelector(".pts").textContent = RP.tot[k];
+    el.querySelector(".mas")?.remove();
+    const dd = delta.get(k); if (dd) { const m = document.createElement("span"); m.className = "mas"; m.textContent = (dd > 0 ? "+" : "") + dd; if (dd < 0) m.style.color = "var(--rojo2)"; el.appendChild(m); }
+  });
+  $("rpRonda").textContent = `Ronda ${t.ronda + 1} de ${RP.rondas.length} · ${RP.rondas[t.ronda]}`;
+  if (texto) { const tx = $("rpTexto"); tx.textContent = texto; tx.classList.remove("pop"); void tx.offsetWidth; tx.classList.add("pop"); Sonido.zas(); }
+  if (importante) RP.frenoRonda = t.ronda;
+  RP.timer = setTimeout(pasoRepeticion, importante ? 1300 : 260);
+}
+function terminarRepeticion() {
+  if (!RP) return;
+  const orden = RP.jug.map((_, k) => k).sort((a, b) => RP.tot[b] - RP.tot[a] || a - b), [p1, p2] = orden;
+  const caja = [];
+  if (p2 != null) { const dif = RP.tot[p1] - RP.tot[p2]; caja.push(`<div><b>${dif <= 60 ? "¡Final de fotografía!" : "Ventaja final"}</b>${esc(RP.jug[p2].n)} se quedó a ${dif} pts de ${esc(RP.jug[p1].n)}.</div>`); }
+  const m = RP.mejorSubida; if (m && m.s >= 2) caja.push(`<div><b>Mayor remontada</b>${esc(RP.jug[m.k].n)} subió del ${m.de}.º al ${m.a}.º.</div>`);
+  $("rpTexto").hidden = true; $("rpResumen").innerHTML = `<div class="resumen" style="margin:0 0 12px">${caja.join("")}</div>`;
+  Sonido.musica(""); RP = null;
+}
 function vistaFinal() {
-  const r = S.jugadores, e = k => r[k] ? `<div class="escalon e${k + 1}" id="esc${k + 1}">${avatarHtml(r[k].av, 100)}<span class="nom">${esc(r[k].n)}</span><div class="bloque"><div style="text-align:center"><strong>${k + 1}.º</strong><br><small>${r[k].p} pts</small></div></div></div>` : `<div></div>`;
+  const r = S.jugadores, e = k => r[k] ? `<div class="escalon e${k + 1}" id="esc${k + 1}">${caraHtml(r[k], 120)}<span class="nom">${esc(r[k].n)}</span><div class="bloque"><div style="text-align:center"><strong>${k + 1}.º</strong><br><small>${r[k].p} pts</small></div></div></div>` : `<div></div>`;
   return `<section class="card final"><div><h2>¡Meta! El podio de la posada</h2><div class="podio">${e(1)}${e(0)}${e(2)}</div></div>
-    <div id="rankingFinal" style="transition:opacity .6s"><h3 style="font-size:22px">Todos los corredores</h3><div class="tabla">${r.map(j => `<div><b>${j.pos}.</b>${avatarHtml(j.av, 32)}<span>${esc(j.n)} <span class="muted">· ${j.a} aciertos</span></span><b>${j.p}</b></div>`).join("")}</div>
+    <div id="rankingFinal" style="transition:opacity .6s"><h3 style="font-size:22px">Todos los corredores</h3><div class="tabla">${r.map(j => `<div><b>${j.pos}.</b>${caraHtml(j, 32)}<span>${esc(j.n)} <span class="muted">· ${j.a} aciertos</span></span><b>${j.p}</b></div>`).join("")}</div>
     <button class="verde" id="descargar" style="margin-top:14px;width:100%">Descargar resultados (abre en Excel)</button></div></section>`;
 }
 function animarPodio() {
@@ -363,6 +539,51 @@ function animarPodio() {
   ver(3, 900, () => Sonido.lugar()); ver(2, 2600, () => Sonido.lugar());
   setTimeout(() => Sonido.redoble(2), 3600);
   ver(1, 5800, () => { Sonido.fanfarria(); confeti(); });
+}
+function vistaCollage() {
+  return `<section class="card collage full"><h2 style="font-size:clamp(28px,3vw,44px);margin-bottom:14px">El collage de la posada</h2><canvas id="lienzo" width="1600" height="1800" role="img" aria-label="Collage con las selfies de todos acomodadas como árbol de Navidad"></canvas>
+    <p><button class="oro" id="bajarCollage">Descargar collage (imagen)</button></p></section>`;
+}
+const cargarImg = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+const imgDeAvatar = ref => cargarImg(URL.createObjectURL(new Blob([Imagenes.svg(ref || "svg:esfera").replace("<svg ", '<svg width="400" height="400" ')], { type: "image/svg+xml" })));
+async function dibujarCollage() {
+  const c = $("lienzo"); if (!c) return;
+  const x = c.getContext("2d"), W = c.width, H = c.height, lista = S.jugadores;
+  try { await document.fonts.load("700 96px Fredoka"); } catch (e) {}
+  x.fillStyle = "#0E1424"; x.fillRect(0, 0, W, H);
+  for (let k = 0; k < 160; k++) { x.fillStyle = ["#FFFFFF", "#FFC53D", "#FF4FB8", "#6FA8FF"][k % 4]; x.globalAlpha = .25 + Math.random() * .35; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, 1.5 + Math.random() * 3, 0, 7); x.fill(); }
+  x.globalAlpha = 1; x.textAlign = "center";
+  x.fillStyle = "#FFC53D"; x.font = "700 96px Fredoka, sans-serif"; x.fillText("Nuestra posada 2026", W / 2, 140);
+  x.fillStyle = "#F7F1E3"; x.font = "600 40px Fredoka, sans-serif"; x.fillText("La Carrera de la Posada", W / 2, 200);
+  // Filas del árbol: 1, 2, 3… hasta que quepan todos
+  const filas = []; let resto = lista.length, n = 1; while (resto > 0) { filas.push(Math.min(n, resto)); resto -= n; n++; }
+  const R = Math.max(1, filas.length), top = 420, base = H - 230, alto = (base - top) / R;
+  const d = Math.min(220, alto * 0.94, (W - 160) / Math.max(...filas, 1) * 0.94);
+  x.fillStyle = "rgba(21,128,61,.35)"; x.beginPath(); x.moveTo(W / 2, top - d * .9); x.lineTo(W / 2 + (R * d) / 1.85 + 40, base + 10); x.lineTo(W / 2 - (R * d) / 1.85 - 40, base + 10); x.closePath(); x.fill();
+  x.fillStyle = "#8b5a2b"; x.fillRect(W / 2 - 50, base + 10, 100, 90);
+  // Estrella
+  const est = (cx, cy, r) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); };
+  x.fillStyle = "#FFC53D"; est(W / 2, top - Math.min(d * .5, 80) - 20, Math.max(34, Math.min(70, d * .3)));
+  const imgs = await Promise.all(lista.map(j => j.foto ? cargarImg(j.foto).then(im => im || imgDeAvatar(j.av)) : imgDeAvatar(j.av)));
+  let k = 0;
+  filas.forEach((cant, f) => {
+    const y = top + alto * f + alto / 2, ancho = cant * d * 1.04;
+    for (let p = 0; p < cant; p++, k++) {
+      const cx = W / 2 - ancho / 2 + d * 1.04 * (p + .5), r = d / 2 * (k === 0 ? 1 : .96), im = imgs[k];
+      x.save(); x.beginPath(); x.arc(cx, y, r, 0, 7); x.closePath(); x.fillStyle = "#F7F1E3"; x.fill(); x.clip();
+      if (im) { const s = Math.max(im.width, 1), h = Math.max(im.height, 1), lado = Math.min(s, h); x.drawImage(im, (s - lado) / 2, (h - lado) / 2, lado, lado, cx - r, y - r, r * 2, r * 2); }
+      x.restore();
+      x.lineWidth = k === 0 ? 12 : k < 3 ? 8 : 5; x.strokeStyle = k === 0 ? "#FFC53D" : k < 3 ? "#FF4FB8" : "#F7F1E3"; x.beginPath(); x.arc(cx, y, r, 0, 7); x.stroke();
+    }
+  });
+  x.fillStyle = "#A9B4D0"; x.font = "800 34px Nunito, sans-serif";
+  x.fillText(new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + ` · ${lista.length} corredores`, W / 2, H - 60);
+}
+function bajarCollage() { const c = $("lienzo"); if (!c) return; c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "collage-posada-2026.png"; document.body.appendChild(a); a.click(); a.remove(); }, "image/png"); }
+function vistaGracias() {
+  const ps = String(S.mensaje || Rondas.MENSAJE).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+  const nieve = Array.from({ length: 40 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-duration:${6 + (k % 7)}s;animation-delay:-${k % 9}s;opacity:${.25 + (k % 5) / 10}"></i>`).join("");
+  return `<section class="card gracias"><div class="nieve" aria-hidden="true">${nieve}</div><div class="txt"><h2>${esc(ps[0] || "Gracias")}</h2>${ps.slice(1).map((p, k) => `<p style="animation-delay:${.4 + k * .6}s">${esc(p)}</p>`).join("")}</div></section>`;
 }
 function confeti() {
   const c = $("confeti"), x = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight;
@@ -396,7 +617,7 @@ let modo = "", claveIzq = "";
 function pintar() {
   $("cod").textContent = S.codigo; $("gente").textContent = `${S.conectados} conectados`;
   const m = $("main"), nuevoModo = S.fase === "sala" ? "sala" : S.fase === "final" ? "final" : "juego";
-  if (nuevoModo !== modo) { modo = nuevoModo; claveIzq = ""; if (modo !== "final") podioMostrado = false;
+  if (nuevoModo !== modo) { modo = nuevoModo; claveIzq = ""; if (modo !== "final") { podioMostrado = false; cancelarRepeticion(); }
     m.innerHTML = modo === "juego" ? `<div id="izq"></div>${carreraMarco()}` : `<div id="izq" style="grid-column:1/-1"></div>`; }
   const izq = $("izq");
   if (modo === "sala") {
@@ -405,10 +626,17 @@ function pintar() {
       <div><p class="paso">1. Escanea el QR o entra a</p><p class="link">${esc(linkJugar(S.codigo))}</p><p class="paso">2. Usa el código</p><div class="codigoGrande">${S.codigo}</div><p class="paso" style="margin-top:10px">3. Elige tu personaje y tu apodo</p></div></div>
       <div class="cfgres"><span>${rc.rondas} rondas</span><span>${rc.tiempo} s por ronda</span><span>Carrera ${rc.movimiento === "vivo" ? "en vivo" : "al revelar"}</span><button class="fantasma" id="abrirCfg" style="min-height:40px">Configurar</button></div></section>
       <section class="card llegaron"><h2><b>${S.jugadores.length}</b> ${S.jugadores.length === 1 ? "persona en la sala" : "personas en la sala"}</h2>
-      <div class="gente">${S.jugadores.map(j => `<div class="persona ${j.on ? "" : "off"}">${avatarHtml(j.av, 56)}<span>${esc(j.n)}</span></div>`).join("") || '<p class="vacio">Esperando a que entren los primeros corredores…</p>'}</div></section></div>`;
+      <div class="gente">${S.jugadores.map(j => `<div class="persona ${j.on ? "" : "off"}">${caraHtml(j, 56)}<span>${esc(j.n)}</span></div>`).join("") || '<p class="vacio">Esperando a que entren los primeros corredores…</p>'}</div></section></div>`;
     try { const qr = qrcode(0, "M"); qr.addData(linkJugar(S.codigo)); qr.make(); $("qr").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 1, scalable: true }); } catch (e) { $("qr").textContent = "Usa el link"; }
   } else if (modo === "final") {
-    if (claveIzq !== "final") { claveIzq = "final"; izq.innerHTML = vistaFinal(); animarPodio(); }
+    const clave = "final" + S.etapa;
+    if (claveIzq !== clave) {
+      claveIzq = clave; if (S.etapa !== 0) cancelarRepeticion();
+      if (S.etapa === 0) { izq.innerHTML = vistaRepeticion(); iniciarRepeticion(); }
+      if (S.etapa === 1) { izq.innerHTML = vistaFinal(); animarPodio(); }
+      if (S.etapa === 2) { izq.innerHTML = vistaCollage(); dibujarCollage(); Sonido.musica("sala"); }
+      if (S.etapa === 3) { izq.innerHTML = vistaGracias(); Sonido.musica("sala"); }
+    }
   } else {
     // El panel de la ronda solo se redibuja cuando cambia algo de fondo; lo demás se actualiza en su lugar
     const clave = [S.fase, S.i, S.pausada, S.ronda.ya, S.fase === "revelada" ? JSON.stringify(S.res) : ""].join("|");
@@ -417,13 +645,22 @@ function pintar() {
       const z = izq.querySelector("[data-alejar]"); if (z) requestAnimationFrame(() => requestAnimationFrame(() => { z.style.transform = "none"; }));
     } else {
       const pv = $("hPrev"); if (pv && pv.textContent !== String(S.previa)) { pv.textContent = S.previa; pv.classList.remove("pop"); void pv.offsetWidth; pv.classList.add("pop"); }
-      const seg = $("hSeg"); if (seg) { seg.textContent = S.restante; const C = 2 * Math.PI * 30, arco = $("hArco"); arco.setAttribute("stroke-dashoffset", C * (1 - S.restante / S.duracion)); if (S.restante <= 5) { $("hCirc").classList.add("urgente"); arco.setAttribute("stroke", "#c8102e"); } }
+      const seg = $("hSeg"); if (seg) { seg.textContent = S.restante; const C = 2 * Math.PI * 30, arco = $("hArco"); arco.setAttribute("stroke-dashoffset", C * (1 - S.restante / S.duracion)); if (S.restante <= 5) { $("hCirc").classList.add("urgente"); arco.setAttribute("stroke", "#FF4D6D"); } }
       const resp = $("hResp"); if (resp) resp.textContent = S.respondieron;
       const vivo = $("hVivo");
-      if (vivo && ["tap", "grupo"].includes(S.ronda.tipo)) { const t = document.createElement("div"); t.innerHTML = vistaRonda(); const n = t.querySelector("#hVivo"); if (n) vivo.innerHTML = n.innerHTML; }
+      if (vivo && ["tap", "grupo", "selfie", "votafoto", "puzzle", "apuesta"].includes(S.ronda.tipo)) {
+        const t = document.createElement("div"); t.innerHTML = vistaRonda(); const n = t.querySelector("#hVivo");
+        if (n && n.innerHTML !== vivo.innerHTML) {
+          const rota = S.ronda.tipo === "tap" && pinataFr(S.res || {}) >= 1 && !vivo.querySelector(".rota");
+          vivo.innerHTML = n.innerHTML;
+          const pin = $("pinata"); if (pin) { pin.classList.remove("golpe"); void pin.offsetWidth; pin.classList.add("golpe"); }
+          if (rota) { Sonido.rompe(); confeti(); }
+        }
+      }
+      const ap = $("hApost"); if (ap && S.res) ap.textContent = `${S.res.apostaron || 0} ya apostaron`;
     }
   }
-  if (modo !== "sala") actualizarCarrera(modo === "final" ? "La carrera terminada" : "La carrera");
+  if (modo === "juego") actualizarCarrera("La carrera");
   controles();
 }
 function controles() {
@@ -432,7 +669,13 @@ function controles() {
   if (f === "previa") b.push(`<span class="ayuda">Preparando la ronda…</span>`);
   if (f === "pregunta") b.push(S.pausada ? `<button class="pri" data-a="reanudar">Reanudar</button>` : `<button class="fantasma" data-a="pausar">Pausar</button>`, `<button class="pri" data-a="revelar">Revelar respuesta</button>`);
   if (f === "cerrada") b.push(`<button class="pri" data-a="revelar">Revelar respuesta</button>`);
-  if (f === "revelada") b.push(`<button class="pri" data-a="siguiente">${S.i + 1 >= S.total ? "Ver el podio" : "Siguiente ronda"}</button>`);
+  if (f === "revelada") b.push(`<button class="pri" data-a="siguiente">${S.i + 1 >= S.total ? "Ver la repetición" : "Siguiente ronda"}</button>`);
+  if (f === "final") {
+    const sig = [["Ver el podio", 1], ["Ver el collage", 2], ["Mensaje final", 3], null][S.etapa];
+    if (sig) b.push(`<button class="pri" data-etapa="${sig[1]}">${sig[0]}</button>`);
+    if (S.etapa > 0) b.push(`<button class="fantasma" data-etapa="0">Ver la repetición otra vez</button>`);
+    if (S.etapa > 1) b.push(`<button class="fantasma" data-etapa="1">Volver al podio</button>`);
+  }
   if (f !== "final") b.push(`<span class="ayuda">Barra espaciadora = botón rojo</span>`);
   b.push('<span class="sep"></span>');
   if (f !== "sala" && f !== "final") b.push(`<button class="fantasma" data-a="terminar" data-c="1">${confirmar === "terminar" ? "¿Seguro? Toca otra vez" : "Terminar"}</button>`);
@@ -452,7 +695,12 @@ const plantilla = tipo => ({
   reflejos: { tipo, t: "Cuando tu pantalla diga ¡YA!, tócala. Si tocas antes, pierdes unos puntos.", tiempo: 12, castigo: 20 },
   ordena: { tipo, t: "Ordena de la primera a la última:", o: ["", "", "", ""], e: "" },
   cerca: { tipo, t: "", valor: "", rango: "", unidad: "", e: "" },
-  grupo: { tipo, t: "¡Entre todos enciendan el árbol! Toquen sin parar.", tiempo: 15, meta: 25, pts: 50 }
+  grupo: { tipo, t: "¡Entre todos enciendan el árbol! Toquen sin parar: si dejan de tocar, se apaga.", tiempo: 20, meta: 60, pts: 60 },
+  puzzle: { tipo, t: "¡Arma el rompecabezas! Toca dos piezas para cambiarlas de lugar.", img: "svg:regalo", tiempo: 30, tam: 3 },
+  selfie: { tipo, t: "Tómate una selfie con algo navideño.", tiempo: 45, pts: 50 },
+  votafoto: { tipo, t: "¡Vota por la mejor selfie!", tiempo: 15, pts: 20, porVoto: 10 },
+  mayoria: { tipo, t: "", o: ["", "", "", ""] },
+  apuesta: { tipo, pista: "Tema: ", t: "", apostar: 12, o: ["", "", "", ""], c: 0, e: "" }
 }[tipo]);
 function abrirCfg() { if (!S || S.fase !== "sala") return; B = clone(CFG); B.general = Object.assign({}, Rondas.porDefecto().general, B.general); abierta = -1; errores = []; $("ov").hidden = false; pintarCfg(); }
 function cerrarCfg() { $("ov").hidden = true; B = null; }
@@ -471,19 +719,24 @@ function formRonda(i) {
   f.push(`<div class="dos"><label>Tipo<select data-tipo="${i}">${Rondas.ORDEN_TIPOS.map(t => `<option value="${t}" ${t === r.tipo ? "selected" : ""}>${T[t].nombre}</option>`).join("")}</select></label>
     <label>Tiempo<select data-f="tiempo" data-i="${i}">${opcTiempo(r.tiempo, g.tiempo)}</select></label></div>
     <p class="muted" style="margin:0;font-size:14px;font-weight:700">${T[r.tipo].desc}</p>
-    <label>${["tap", "reflejos", "grupo"].includes(r.tipo) ? "Instrucción" : "Pregunta"}<textarea data-f="t" data-i="${i}" maxlength="220">${esc(r.t)}</textarea></label>`);
-  if (["q", "poll", "zoom"].includes(r.tipo)) f.push(`<div class="dos">${r.o.map((t, k) => `<div class="opc op-${k}"><span class="ficha">${figura(k, "currentColor")}</span><input data-o="${i}" data-k="${k}" value="${esc(t)}" placeholder="Opción ${LETRAS[k]}${k > 1 ? " (opcional)" : ""}" maxlength="90" aria-label="Opción ${LETRAS[k]}">
-     ${r.tipo !== "poll" ? `<span></span><label style="display:flex;flex-direction:row;gap:6px;align-items:center;color:var(--ink)"><input type="radio" style="width:auto" name="c${i}" data-c="${i}" value="${k}" ${r.c === k ? "checked" : ""}> Es la correcta</label>` : ""}</div>`).join("")}</div>`);
+    <label>${["tap", "reflejos", "grupo", "puzzle", "selfie", "votafoto"].includes(r.tipo) ? "Instrucción" : "Pregunta"}<textarea data-f="t" data-i="${i}" maxlength="220">${esc(r.t)}</textarea></label>`);
+  if (r.tipo === "apuesta") f.push(`<div class="dos">${campo(i, "pista", "Tema que ven mientras apuestan", "text", 'maxlength="80"')}${campo(i, "apostar", "Segundos para apostar", "number", 'min="5" max="30"')}</div>`);
+  if (["q", "img", "zoom", "ordena", "cerca", "puzzle", "reflejos", "mayoria"].includes(r.tipo)) f.push(`<label style="display:flex;flex-direction:row;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto" data-doble="${i}" ${r.doble ? "checked" : ""}> Puntos dobles en esta ronda</label>`);
+  if (["q", "poll", "zoom", "mayoria", "apuesta"].includes(r.tipo)) f.push(`<div class="dos">${r.o.map((t, k) => `<div class="opc op-${k}"><span class="ficha">${figura(k, "currentColor")}</span><input data-o="${i}" data-k="${k}" value="${esc(t)}" placeholder="Opción ${LETRAS[k]}${k > 1 ? " (opcional)" : ""}" maxlength="90" aria-label="Opción ${LETRAS[k]}">
+     ${!["poll", "mayoria"].includes(r.tipo) ? `<span></span><label style="display:flex;flex-direction:row;gap:6px;align-items:center;color:var(--ink)"><input type="radio" style="width:auto" name="c${i}" data-c="${i}" value="${k}" ${r.c === k ? "checked" : ""}> Es la correcta</label>` : ""}</div>`).join("")}</div>`);
   if (r.tipo === "zoom") f.push(`<h3 style="margin:6px 0 0">Imagen y recorte</h3><div class="dos"><div class="slots" style="grid-template-columns:minmax(0,1fr)">${slotImg(i, "img", r.img, false)}</div>
      <div><p class="muted" style="margin:0 0 6px;font-size:14px;font-weight:700">Toca la imagen donde quieres el acercamiento.</p><div class="recorte" data-rec="${i}">${r.img ? Imagenes.html(r.img) : ""}<b style="left:${r.fx}%;top:${r.fy}%;width:${100 / r.z}%"></b></div>
      <div class="dos" style="margin-top:8px"><label>Dificultad<select data-f="z" data-i="${i}" data-num="1">${[[3, "Fácil"], [4.5, "Difícil"], [6, "Muy difícil"], [9, "Extremo"]].map(([z, t]) => `<option value="${z}" ${+r.z === z ? "selected" : ""}>${t}</option>`).join("")}</select></label><button type="button" class="fantasma" data-rot="${i}" style="align-self:end">Otro ángulo</button></div></div></div>`);
   if (r.tipo === "img") f.push(`<div class="slots">${r.o.map((ref, k) => slotImg(i, k, ref, true)).join("")}</div>`);
+  if (r.tipo === "puzzle") f.push(`<div class="dos"><div class="slots" style="grid-template-columns:minmax(0,1fr)">${slotImg(i, "img", r.img, false)}</div><label>Tamaño<select data-f="tam" data-i="${i}" data-num="1"><option value="3" ${r.tam !== 4 ? "selected" : ""}>3 × 3 (9 piezas)</option><option value="4" ${r.tam === 4 ? "selected" : ""}>4 × 4 (16 piezas, difícil)</option></select></label></div>`);
+  if (r.tipo === "selfie") f.push(`<div class="dos">${campo(i, "pts", "Puntos por tomarse la selfie", "number", 'min="0" max="300"')}</div>`);
+  if (r.tipo === "votafoto") f.push(`<div class="dos">${campo(i, "pts", "Puntos por votar", "number", 'min="0" max="300"')}${campo(i, "porVoto", "Puntos por cada voto recibido", "number", 'min="0" max="100"')}</div>`);
   if (r.tipo === "ordena") f.push(`<p class="muted" style="margin:0;font-size:14px;font-weight:700">Escríbelos en el orden correcto; en los celulares aparecerán revueltos.</p><div class="dos">${r.o.map((t, k) => `<label>${k + 1}.º<input data-o="${i}" data-k="${k}" value="${esc(t)}" maxlength="60"></label>`).join("")}</div>`);
   if (r.tipo === "cerca") f.push(`<div class="dos">${campo(i, "valor", "Respuesta correcta (número)", "number", 'step="any" inputmode="decimal"')}${campo(i, "rango", "Distancia a la que ya no se ganan puntos", "number", 'step="any" min="0" inputmode="decimal"')}${campo(i, "unidad", "Unidad (opcional)", "text", 'maxlength="20" placeholder="años, km, %"')}</div>`);
   if (r.tipo === "tap") f.push(`<div class="dos">${campo(i, "tope", "Puntos máximos", "number", 'min="10" max="500"')}${campo(i, "meta", "Toques para llevarse el máximo", "number", 'min="10" max="1000"')}</div>`);
   if (r.tipo === "reflejos") f.push(`<div class="dos">${campo(i, "castigo", "Puntos que pierde quien toca antes", "number", 'min="0" max="200"')}</div>`);
-  if (r.tipo === "grupo") f.push(`<div class="dos">${campo(i, "meta", "Toques por persona para la meta", "number", 'min="5" max="500"')}${campo(i, "pts", "Puntos para cada participante si lo logran", "number", 'min="0" max="500"')}</div>`);
-  if (["q", "img", "zoom", "ordena", "cerca"].includes(r.tipo)) f.push(`<label>Explicación al revelar<textarea data-f="e" data-i="${i}" maxlength="400" placeholder="Una o dos frases que provoquen un “¡ah, con razón!”">${esc(r.e || "")}</textarea></label>`);
+  if (r.tipo === "grupo") f.push(`<div class="dos">${campo(i, "meta", "Toques por persona para encender la estrella", "number", 'min="5" max="500"')}${campo(i, "pts", "Puntos con la estrella (luces 30%, esferas 60%)", "number", 'min="0" max="500"')}</div>`);
+  if (["q", "img", "zoom", "ordena", "cerca", "apuesta"].includes(r.tipo)) f.push(`<label>Explicación al revelar<textarea data-f="e" data-i="${i}" maxlength="400" placeholder="Una o dos frases que provoquen un “¡ah, con razón!”">${esc(r.e || "")}</textarea></label>`);
   return `<div class="form">${f.join("")}</div>`;
 }
 function pintarCfg() {
@@ -501,6 +754,7 @@ function pintarCfg() {
      <label><input type="radio" name="mov" data-g="movimiento" value="revelar" ${g.movimiento === "revelar" ? "checked" : ""}> Avanzan todos al revelar</label>
      <label><input type="checkbox" data-g="racha" ${g.racha !== false ? "checked" : ""}> Bono de +${Rondas.BONO_RACHA} desde la 3.ª respuesta correcta seguida</label>
    </div>
+   <label style="margin-top:12px">Mensaje final de agradecimiento<textarea data-g="mensaje" maxlength="900" style="min-height:150px">${esc(g.mensaje ?? Rondas.MENSAJE)}</textarea></label>
    <h3>Rondas</h3>
    ${B.rondas.map((r, i) => `<div class="ronda ${abierta === i ? "abierta" : ""}"><div class="cab"><span class="num">${i + 1}</span><span class="tipo2">${T[r.tipo].nombre}${r.tiempo ? ` · ${r.tiempo} s` : ""}</span><span class="txt">${esc(resumenTxt(r))}</span>
      <span class="acc"><button data-ed="${i}">${abierta === i ? "Cerrar" : "Editar"}</button><button data-up="${i}" ${i ? "" : "disabled"} aria-label="Subir">↑</button><button data-down="${i}" ${i < B.rondas.length - 1 ? "" : "disabled"} aria-label="Bajar">↓</button><button data-dup="${i}">Duplicar</button><button data-del="${i}">${confirmar === "del" + i ? "¿Borrar?" : "Borrar"}</button></span></div>
@@ -514,7 +768,7 @@ function pintarCfg() {
 }
 function preparar(cfg) {
   const c = clone(cfg);
-  c.rondas.forEach(r => { if (["q", "poll", "zoom"].includes(r.tipo)) { while (r.o.length > 2 && !String(r.o[r.o.length - 1]).trim()) r.o.pop(); } if (r.tiempo === "" || r.tiempo == null) delete r.tiempo; if (r.tipo === "cerca") { r.valor = r.valor === "" ? NaN : Number(r.valor); r.rango = Number(r.rango); } });
+  c.rondas.forEach(r => { if (["q", "poll", "zoom", "mayoria", "apuesta"].includes(r.tipo)) { while (r.o.length > 2 && !String(r.o[r.o.length - 1]).trim()) r.o.pop(); } if (r.tiempo === "" || r.tiempo == null) delete r.tiempo; if (r.tipo === "cerca") { r.valor = r.valor === "" ? NaN : Number(r.valor); r.rango = Number(r.rango); } });
   return c;
 }
 function guardarCfg() {
@@ -565,6 +819,9 @@ document.addEventListener("click", e => {
   const d = x.dataset;
   if (x.id === "abrirCfg" || x.id === "abrirCfg2") return abrirCfg();
   if (x.id === "descargar") return descargarResultados();
+  if (x.id === "bajarCollage") return bajarCollage();
+  if (d.ocultar) return cx.enviar({ t: "ocultarFoto", id: d.ocultar });
+  if (d.etapa != null) return accion("etapa", +d.etapa);
   if (B) {
     if (d.ed != null) { abierta = abierta === +d.ed ? -1 : +d.ed; return pintarCfg(); }
     if (d.up != null) { const i = +d.up; [B.rondas[i - 1], B.rondas[i]] = [B.rondas[i], B.rondas[i - 1]]; if (abierta === i) abierta--; return pintarCfg(); }
@@ -596,11 +853,13 @@ document.addEventListener("change", async e => {
   if (!B) return;
   if (d.g === "movimiento") B.general.movimiento = t.value;
   if (d.g === "racha") B.general.racha = t.checked;
+  if (d.doble != null) { if (t.checked) B.rondas[+d.doble].doble = true; else delete B.rondas[+d.doble].doble; return pintarCfg(); }
+  if (d.f === "tam") { B.rondas[+d.i].tam = Number(t.value); return; }
   if (d.g === "tiempo" || d.g === "lectura") B.general[d.g] = Number(t.value);
   if (d.f === "tiempo") { const r = B.rondas[+d.i]; if (t.value) r.tiempo = Number(t.value); else delete r.tiempo; return pintarCfg(); }
   if (d.f === "z") { B.rondas[+d.i].z = Number(t.value); return pintarCfg(); }
   if (d.c != null) B.rondas[+d.c].c = Number(t.value);
-  if (d.tipo != null) { const i = +d.tipo, viejo = B.rondas[i], nuevo = plantilla(t.value); if (viejo.t && !["tap", "reflejos", "grupo"].includes(t.value)) nuevo.t = viejo.t; B.rondas[i] = nuevo; return pintarCfg(); }
+  if (d.tipo != null) { const i = +d.tipo, viejo = B.rondas[i], nuevo = plantilla(t.value); if (viejo.t && !["tap", "reflejos", "grupo", "puzzle", "selfie", "votafoto"].includes(t.value)) nuevo.t = viejo.t; B.rondas[i] = nuevo; return pintarCfg(); }
   if (d.img != null && t.value) { const r = B.rondas[+d.img]; if (d.k === "img") r.img = t.value; else r.o[+d.k] = t.value; return pintarCfg(); }
   if (d.sube != null && t.files[0]) {
     try { const data = await reducir(t.files[0]); const r = B.rondas[+d.sube]; if (d.k === "img") r.img = data; else r.o[+d.k] = data; errores = []; }

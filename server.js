@@ -13,9 +13,11 @@ const REACCIONES = 6;
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, "public");
 const MAX_JUGADORES = 150;
-const TAPS_POR_SEG = 15;              // límite de toques por segundo (anti autoclic)
+const TAPS_POR_SEG = 15;
+const FUGA_ARBOL = 0.015;             // el árbol pierde 1.5% de la meta por segundo si no tocan              // límite de toques por segundo (anti autoclic)
 const MAX_IMG = 700 * 1024;           // tamaño máximo por imagen subida (en base64)
 const MAX_IMGS_TOTAL = 10 * 1024 * 1024;
+const MAX_SELFIE = 260 * 1024;          // selfie ya reducida en el celular (base64)
 
 /* ---------- HTTP: archivos e imágenes ---------- */
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
@@ -24,6 +26,13 @@ const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   if (u.pathname.startsWith("/api/")) return api(req, res, u);
   if (u.pathname === "/salud") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("ok"); }
+  const ms = u.pathname.match(/^\/selfie\/([A-Z0-9]{4})\/([a-f0-9]{16})\/([a-f0-9]{12})$/);
+  if (ms) {
+    const p = partidas.get(ms[1]), f = p && p.selfies.get(ms[2]);
+    if (!f || f.h !== ms[3]) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "content-type": f.tipo, "cache-control": "private, max-age=86400", "x-content-type-options": "nosniff" });
+    return res.end(f.buf);
+  }
   const mi = u.pathname.match(/^\/img\/([A-Z0-9]{4})\/([a-f0-9]{16})$/);
   if (mi) {
     const p = partidas.get(mi[1]), im = p && p.imgs.get(mi[2]);
@@ -63,7 +72,7 @@ function guardarImagenes(p, cfg) {
   };
   for (const r of cfg.rondas) {
     if (r.tipo === "img") r.o = r.o.map(conv);
-    if (r.tipo === "zoom") r.img = conv(r.img);
+    if (r.tipo === "zoom" || r.tipo === "puzzle") r.img = conv(r.img);
   }
   for (const [h, v] of p.imgs) if (!nuevas.has(h) && JSON.stringify(cfg).includes(h)) nuevas.set(h, v);
   p.imgs = nuevas;
@@ -77,7 +86,7 @@ function aplicarConfig(p, entrada) {
 }
 function crearPartida(cfg) {
   const p = { codigo: nuevoCodigo(), token: hex(16), fase: "sala", i: -1, jugadores: new Map(), rs: null,
-    pausada: false, restante: 0, fin: 0, anfitriones: new Set(), tocado: Date.now(), timer: null, timerYa: null, envio: null, imgs: new Map(), cfg: null, maxPuntos: 0 };
+    pausada: false, restante: 0, fin: 0, anfitriones: new Set(), tocado: Date.now(), timer: null, timerYa: null, envio: null, imgs: new Map(), cfg: null, maxPuntos: 0, selfies: new Map(), hist: [], posPrev: new Map(), etapa: 0 };
   const err = aplicarConfig(p, cfg);
   if (err) { aplicarConfig(p, null); p.avisoConfig = err; }
   partidas.set(p.codigo, p);
@@ -88,10 +97,22 @@ const G = p => p.cfg.general;
 const conectados = p => [...p.jugadores.values()].filter(j => j.ws && j.ws.readyState === 1);
 const datos = (p, j) => p.rs && p.rs.resp.get(j.id);
 const enRonda = p => p.fase === "pregunta" || p.fase === "cerrada";
+const mult = r => (r && r.doble ? 2 : 1);
+const fotoDe = (p, j, aunOculta) => { const f = p.selfies.get(j.id); return f && (aunOculta || !f.oculta) ? `/selfie/${p.codigo}/${j.id}/${f.h}` : null; };
+const revolver = a => { for (let k = a.length - 1; k > 0; k--) { const x = crypto.randomInt(k + 1); [a[k], a[x]] = [a[x], a[k]]; } return a; };
+// Fotos que le tocan a cada jugador para votar: 4 al azar, repartidas para que todas reciban vistas parecidas
+function fotosPara(p, j) {
+  let f = p.rs.fotosDe.get(j.id); if (f) return f;
+  const vistas = p.rs.vistas || (p.rs.vistas = new Map());
+  const cand = revolver([...p.jugadores.values()].filter(x => x !== j && fotoDe(p, x)));
+  cand.sort((a, b) => (vistas.get(a.id) || 0) - (vistas.get(b.id) || 0));
+  f = cand.slice(0, 4).map(x => x.id); f.forEach(id => vistas.set(id, (vistas.get(id) || 0) + 1));
+  p.rs.fotosDe.set(j.id, f); return f;
+}
 // Puntos visibles: lo confirmado + lo de la ronda actual si la carrera se mueve en vivo
 function visibles(p, j) {
   const d = datos(p, j);
-  return j.puntos + (d && enRonda(p) && G(p).movimiento === "vivo" && R(p).tipo !== "grupo" ? d.pts : 0);
+  return j.puntos + (d && enRonda(p) && G(p).movimiento === "vivo" && !["grupo", "mayoria", "votafoto"].includes(R(p).tipo) ? d.pts : 0);
 }
 function ranking(p) {
   return [...p.jugadores.values()].map(j => ({ j, v: visibles(p, j) }))
@@ -109,13 +130,22 @@ function rondaPublica(p, paraAnfitrion) {
   const r = R(p); if (!r) return null;
   const rev = p.fase === "revelada";
   const o = { tipo: r.tipo, t: r.t };
-  if (p.fase === "previa") { if (r.tipo === "zoom" && paraAnfitrion) Object.assign(o, { img: r.img, fx: r.fx, fy: r.fy, z: r.z, r: r.r }); if (r.tipo === "cerca") o.unidad = r.unidad; return o; }
-  if (["q", "poll", "img", "zoom"].includes(r.tipo)) o.o = r.o;
+  if (r.doble) o.doble = true;
+  if (p.fase === "previa") {
+    if (r.tipo === "zoom" && paraAnfitrion) Object.assign(o, { img: r.img, fx: r.fx, fy: r.fy, z: r.z, r: r.r });
+    if (r.tipo === "cerca") o.unidad = r.unidad;
+    if (r.tipo === "ordena") o.o = p.rs.mezcla.map(k => r.o[k]);           // en ordena se pueden leer los elementos antes
+    if (r.tipo === "apuesta") { o.t = r.pista; o.apostar = true; }           // la pregunta se oculta mientras apuestan
+    return o;
+  }
+  if (Rondas.CON_OPCIONES.includes(r.tipo)) o.o = r.o;
+  if (r.tipo === "puzzle") Object.assign(o, { img: r.img, tam: r.tam, mezcla: p.rs.mezcla });
+  if (r.tipo === "selfie") o.pts = r.pts;
   if (r.tipo === "ordena") o.o = p.rs.mezcla.map(k => r.o[k]);
   if (r.tipo === "zoom" && paraAnfitrion) Object.assign(o, { img: r.img, fx: r.fx, fy: r.fy, z: r.z, r: r.r });
   if (r.tipo === "cerca") o.unidad = r.unidad;
   if (r.tipo === "reflejos") o.ya = enRonda(p) && !p.pausada && Date.now() >= p.rs.goAt;
-  if (r.tipo === "grupo") { o.total = p.rs.total; o.meta = p.rs.meta; o.exito = p.rs.total >= p.rs.meta; }
+  if (r.tipo === "grupo") { o.total = Math.round(p.rs.total); o.meta = p.rs.meta; o.nivel = nivelArbol(p); o.exito = o.nivel > 0; }
   if (rev) {
     if (r.c != null) o.c = r.c;
     if (r.e) o.e = r.e;
@@ -128,23 +158,33 @@ function resumenAnfitrion(p) {
   const r = R(p); if (!r || !p.rs) return null;
   const resp = [...p.rs.resp.entries()].map(([id, d]) => ({ d, j: p.jugadores.get(id) })).filter(x => x.j);
   const out = {};
-  if (["q", "poll", "img", "zoom"].includes(r.tipo)) {
+  if (Rondas.CON_OPCIONES.includes(r.tipo)) {
     out.conteo = r.o.map((_, k) => resp.filter(x => x.d.o === k).length);
   }
-  if (r.tipo === "tap") { out.totalTaps = resp.reduce((a, x) => a + x.d.taps, 0); out.top = resp.sort((a, b) => b.d.taps - a.d.taps).slice(0, 5).map(x => ({ n: x.j.nick, v: x.d.taps })); }
+  if (r.tipo === "mayoria" && p.fase === "revelada") out.ganadora = p.rs.ganadoras || [];
+  if (r.tipo === "apuesta") { out.apostaron = [...p.rs.apuestas.values()].filter(v => v > 0).length; out.totalApostado = [...p.rs.apuestas.values()].reduce((a, v) => a + v, 0); }
+  if (r.tipo === "puzzle") { out.terminaron = resp.filter(x => x.d.listo).length; out.top = resp.filter(x => x.d.listo).sort((a, b) => a.d.seg - b.d.seg).slice(0, 5).map(x => ({ n: x.j.nick, v: x.d.seg })); }
+  if (r.tipo === "selfie") out.enviaron = resp.filter(x => x.d.listo).length;
+  if (r.tipo === "votafoto") {
+    out.votaron = resp.filter(x => x.d.voto).length; out.hayFotos = [...p.jugadores.values()].filter(j => fotoDe(p, j)).length;
+    const votos = new Map(); for (const x of resp) if (x.d.voto) votos.set(x.d.voto, (votos.get(x.d.voto) || 0) + 1);
+    out.top = [...votos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, v]) => { const j = p.jugadores.get(id); return j ? { n: j.nick, v, foto: fotoDe(p, j), id } : null; }).filter(Boolean);
+  }
+  if (r.tipo === "tap") { out.metaGrupo = Math.max(30, Math.round(r.meta * 0.6 * Math.max(1, conectados(p).length))); out.totalTaps = resp.reduce((a, x) => a + x.d.taps, 0); out.top = resp.sort((a, b) => b.d.taps - a.d.taps).slice(0, 5).map(x => ({ n: x.j.nick, v: x.d.taps })); }
   if (r.tipo === "reflejos") { out.tempranos = resp.filter(x => x.d.early).length; out.top = resp.filter(x => x.d.ms != null).sort((a, b) => a.d.ms - b.d.ms).slice(0, 5).map(x => ({ n: x.j.nick, v: x.d.ms })); }
   if (r.tipo === "ordena") out.perfectos = resp.filter(x => x.d.k === 4).length;
   if (r.tipo === "cerca") out.top = resp.filter(x => x.d.valor != null).sort((a, b) => Math.abs(a.d.valor - r.valor) - Math.abs(b.d.valor - r.valor)).slice(0, 5).map(x => ({ n: x.j.nick, v: x.d.valor }));
   if (r.tipo === "grupo") out.participantes = resp.filter(x => x.d.taps > 0).length;
   // En rondas de puntos con respuesta oculta, el conteo y los mejores solo se muestran al revelar (salvo tap y grupo, que son en vivo)
-  if (p.fase !== "revelada" && !["poll", "tap", "grupo"].includes(r.tipo)) { delete out.conteo; delete out.top; delete out.perfectos; }
+  if (p.fase !== "revelada" && !["poll", "tap", "grupo", "puzzle"].includes(r.tipo)) { delete out.conteo; delete out.top; delete out.perfectos; }
   if (p.fase !== "revelada" && r.tipo === "poll") delete out.conteo;
   return out;
 }
 function base(p) {
   return { t: "estado", codigo: p.codigo, fase: p.fase, pausada: p.pausada, i: p.i, total: p.cfg.rondas.length,
     restante: segundosRestantes(p), duracion: R(p) ? Rondas.tiempoDe(R(p), G(p)) : 0, maxPuntos: p.maxPuntos || 1, movimiento: G(p).movimiento,
-    previa: p.fase === "previa" ? Math.max(1, Math.ceil((p.previaFin - Date.now()) / 1000)) : 0 };
+    previa: p.fase === "previa" ? Math.max(1, Math.ceil((p.previaFin - Date.now()) / 1000)) : 0,
+    etapa: p.fase === "final" ? p.etapa : 0, mensaje: p.fase === "final" && p.etapa >= 3 ? G(p).mensaje : undefined };
 }
 function estadoAnfitrion(p) {
   const r = ranking(p);
@@ -153,14 +193,26 @@ function estadoAnfitrion(p) {
     respondieron: p.rs ? [...p.rs.resp.values()].filter(d => d.listo).length : 0, conectados: conectados(p).length,
     resumenConfig: { rondas: p.cfg.rondas.length, tiempo: G(p).tiempo, movimiento: G(p).movimiento, tipos: p.cfg.rondas.map(x => x.tipo) },
     avisoConfig: p.avisoConfig,
-    jugadores: r.map(({ j, v }, k) => { const d = datos(p, j); return { n: j.nick, av: j.av, p: v, a: j.aciertos, racha: j.racha || 0, on: !!(j.ws && j.ws.readyState === 1), pos: k + 1, ult: d && p.fase === "revelada" ? d.pts : 0 }; })
+    jugadores: r.map(({ j, v }, k) => { const d = datos(p, j), antes = p.posPrev.get(j.id);
+      return { id: j.id, n: j.nick, av: j.av, foto: fotoDe(p, j), fotoHost: fotoDe(p, j, true), p: v, a: j.aciertos, racha: j.racha || 0, on: !!(j.ws && j.ws.readyState === 1), pos: k + 1,
+        ult: d && p.fase === "revelada" ? d.pts : 0, sube: p.fase === "revelada" && antes ? antes - (k + 1) : 0 }; }),
+    replay: p.fase === "final" ? datosRepeticion(p) : undefined
   });
 }
 function estadoJugador(p, j, r, ronda) {
   const d = datos(p, j), pos = r.findIndex(x => x.j === j) + 1;
-  const yo = { n: j.nick, av: j.av, p: visibles(p, j), a: j.aciertos, racha: j.racha || 0, pos, de: r.length, listo: !!(d && d.listo), d: null };
-  if (d) yo.d = { o: d.o, taps: d.taps, early: d.early, ms: d.ms, orden: d.orden, valor: d.valor, k: d.k,
-    pts: (p.fase === "revelada" || (G(p).movimiento === "vivo" && R(p).tipo !== "grupo")) ? d.pts : null, acierto: p.fase === "revelada" ? !!d.acierto : null, bonoRacha: p.fase === "revelada" ? d.bonoRacha || 0 : 0 };
+  const mio = visibles(p, j);
+  const yo = { n: j.nick, av: j.av, foto: fotoDe(p, j), p: mio, a: j.aciertos, racha: j.racha || 0, pos, de: r.length, listo: !!(d && d.listo), d: null };
+  // Rival: a quién tienes justo arriba (o a quién le llevas ventaja si vas primero)
+  if (pos > 1) yo.rival = { n: r[pos - 2].j.nick, dif: r[pos - 2].v - mio };
+  else if (r.length > 1) yo.rival = { n: r[1].j.nick, dif: mio - r[1].v, lider: true };
+  if (d) yo.d = { o: d.o, taps: d.taps, early: d.early, ms: d.ms, orden: d.orden, valor: d.valor, k: d.k, apuesta: d.apuesta, voto: d.voto, votos: p.fase === "revelada" ? d.votos || 0 : undefined, seg: d.seg, swaps: d.swaps, nivel: d.nivel,
+    pts: (p.fase === "revelada" || (G(p).movimiento === "vivo" && !["grupo", "mayoria", "votafoto"].includes(R(p).tipo))) ? d.pts : null, acierto: p.fase === "revelada" ? !!d.acierto : null, bonoRacha: p.fase === "revelada" ? d.bonoRacha || 0 : 0 };
+  if (R(p) && R(p).tipo === "apuesta" && p.rs) yo.apuesta = p.rs.apuestas.get(j.id) || 0;
+  if (ronda && R(p) && R(p).tipo === "votafoto" && p.fase !== "previa") {
+    ronda = Object.assign({}, ronda, { fotos: fotosPara(p, j).map(id => { const x = p.jugadores.get(id); return x && fotoDe(p, x) ? { id, f: fotoDe(p, x) } : null; }).filter(Boolean) });
+  }
+  if (p.fase === "final") yo.mejor = mejorMomento(p, j);
   return Object.assign(base(p), { rol: "jugador", ronda, yo });
 }
 function difundir(p, inmediato) {
@@ -181,10 +233,13 @@ function abrirRonda(p, i) {
   clearTimeout(p.timer); clearTimeout(p.timerYa);
   p.i = i; p.pausada = false;
   const r = R(p);
-  p.rs = { inicio: Date.now(), resp: new Map(), total: 0, meta: 0, mezcla: null, goAt: 0 };
-  if (r.tipo === "ordena") { do { p.rs.mezcla = [0, 1, 2, 3].sort(() => Math.random() - .5); } while (p.rs.mezcla.every((v, k) => v === k)); }
-  if (r.tipo === "grupo") p.rs.meta = Math.max(20, r.meta * Math.max(1, conectados(p).length));
-  const lectura = G(p).lectura || 0;
+  // Posiciones antes de la ronda, para las flechas de subida y bajada al revelar
+  p.posPrev = new Map(ranking(p).map((x, k) => [x.j.id, k + 1]));
+  p.rs = { inicio: Date.now(), resp: new Map(), total: 0, meta: 0, mezcla: null, goAt: 0, apuestas: new Map(), fotosDe: new Map() };
+  if (r.tipo === "ordena") { do { p.rs.mezcla = revolver([0, 1, 2, 3]); } while (p.rs.mezcla.every((v, k) => v === k)); }
+  if (r.tipo === "puzzle") { const n = r.tam * r.tam; do { p.rs.mezcla = revolver([...Array(n).keys()]); } while (p.rs.mezcla.some((v, k) => v === k)); }
+  if (r.tipo === "grupo") p.rs.meta = Math.max(30, r.meta * Math.max(1, conectados(p).length));
+  const lectura = r.tipo === "apuesta" ? r.apostar : (G(p).lectura || 0);
   if (lectura > 0) {
     // Cuenta 3-2-1: la pregunta se ve, pero todavía no se puede responder
     p.fase = "previa"; p.previaFin = Date.now() + lectura * 1000;
@@ -208,33 +263,55 @@ function programarCierre(p) {
   p.timer = setTimeout(() => { if (p.fase === "pregunta" && !p.pausada) { cerrar(p); difundir(p, true); } }, Math.max(0, p.fin - Date.now()) + 50);
 }
 function cerrar(p) { clearTimeout(p.timer); clearTimeout(p.timerYa); p.pausada = false; p.fase = "cerrada"; calcularGrupo(p); }
+function nivelArbol(p) { const f = p.rs.total / (p.rs.meta || 1); return f >= 0.999 ? 3 : f >= 2 / 3 ? 2 : f >= 1 / 3 ? 1 : 0; }
+// Puntos que se calculan cuando se cierra la ronda (dependen de lo que hicieron todos)
 function calcularGrupo(p) {
-  const r = R(p); if (!r || r.tipo !== "grupo") return;
-  const ok = p.rs.total >= p.rs.meta;
-  for (const d of p.rs.resp.values()) { d.pts = ok && d.taps > 0 ? r.pts : 0; d.acierto = ok && d.taps > 0; }
+  const r = R(p); if (!r) return;
+  if (r.tipo === "grupo") {
+    const nivel = nivelArbol(p), frac = [0, 0.3, 0.6, 1][nivel];
+    for (const d of p.rs.resp.values()) { d.pts = d.taps > 0 ? Math.round(r.pts * frac) : 0; d.acierto = nivel === 3 && d.taps > 0; d.nivel = nivel; }
+  }
+  if (r.tipo === "mayoria") {
+    const conteo = r.o.map(() => 0); for (const d of p.rs.resp.values()) if (d.o != null) conteo[d.o]++;
+    const max = Math.max(...conteo); p.rs.ganadoras = max > 0 ? conteo.map((c, k) => c === max ? k : -1).filter(k => k >= 0) : [];
+    for (const d of p.rs.resp.values()) { d.acierto = p.rs.ganadoras.includes(d.o); d.pts = d.acierto ? G(p).base * mult(r) : 0; }
+  }
+  if (r.tipo === "votafoto") {
+    const votos = new Map(); for (const d of p.rs.resp.values()) if (d.voto) votos.set(d.voto, (votos.get(d.voto) || 0) + 1);
+    for (const [id, v] of votos) { const j = p.jugadores.get(id); if (!j) continue; const d = nuevoDato(p, j); d.votos = v; }
+    for (const d of p.rs.resp.values()) { d.pts = (d.voto ? r.pts : 0) + (d.votos || 0) * r.porVoto; d.acierto = (d.votos || 0) > 0; }
+  }
+  if (r.tipo === "apuesta") {
+    // Quien apostó y no contestó, pierde lo apostado
+    for (const [id, v] of p.rs.apuestas) { if (!v) continue; const j = p.jugadores.get(id); if (!j) continue; const d = nuevoDato(p, j); d.apuesta = v; if (d.o == null) { d.pts = -v; d.t = d.t || Date.now(); } }
+  }
 }
 function revelar(p) {
   if (!enRonda(p)) return;
   if (p.fase === "pregunta") cerrar(p);
   // Rachas: en preguntas con respuesta correcta, desde la tercera seguida se gana un bono
   const r = R(p);
-  if (["q", "img", "zoom"].includes(r.tipo)) {
+  if (["q", "img", "zoom", "apuesta"].includes(r.tipo)) {
     for (const j of p.jugadores.values()) {
       const d = p.rs.resp.get(j.id);
       if (d && d.acierto) { j.racha = (j.racha || 0) + 1; if (G(p).racha && j.racha >= 3) { d.pts += Rondas.BONO_RACHA; d.bonoRacha = Rondas.BONO_RACHA; } }
       else j.racha = 0;
     }
   }
-  // Confirmar puntos de la ronda
-  for (const [id, d] of p.rs.resp) {
+  // Confirmar puntos de la ronda, en el orden en que contestaron (así queda el historial para la repetición)
+  const orden = [...p.rs.resp.entries()].sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+  for (const [id, d] of orden) {
     const j = p.jugadores.get(id); if (!j) continue;
+    const antes = j.puntos;
     j.puntos = Math.max(0, j.puntos + d.pts);
     if (d.acierto) j.aciertos++;
+    if (j.puntos !== antes) p.hist.push([p.i, id, j.puntos]);
   }
+  p.mejores = null;
   p.fase = "revelada";
 }
 const ACCIONES = {
-  iniciar(p) { if (p.fase !== "sala") return; for (const j of p.jugadores.values()) { j.puntos = 0; j.aciertos = 0; j.racha = 0; } abrirRonda(p, 0); },
+  iniciar(p) { if (p.fase !== "sala") return; for (const j of p.jugadores.values()) { j.puntos = 0; j.aciertos = 0; j.racha = 0; } p.hist = []; p.etapa = 0; abrirRonda(p, 0); },
   pausar(p) { if (p.fase !== "pregunta" || p.pausada) return; p.restante = segundosRestantes(p); p.pausada = true; p.rs.faltaYa = Math.max(0, p.rs.goAt - Date.now()); clearTimeout(p.timer); clearTimeout(p.timerYa); },
   reanudar(p) {
     if (p.fase !== "pregunta" || !p.pausada) return;
@@ -247,21 +324,67 @@ const ACCIONES = {
   siguiente(p) {
     if (enRonda(p)) return revelar(p);
     if (p.fase !== "revelada") return;
-    if (p.i + 1 >= p.cfg.rondas.length) { p.fase = "final"; return; }
+    if (p.i + 1 >= p.cfg.rondas.length) { p.fase = "final"; p.etapa = 0; return; }
     abrirRonda(p, p.i + 1);
   },
-  terminar(p) { if (p.fase === "previa") p.fase = "cerrada"; if (enRonda(p)) revelar(p); clearTimeout(p.timer); clearTimeout(p.timerYa); p.pausada = false; p.fase = "final"; },
-  reiniciar(p) { clearTimeout(p.timer); clearTimeout(p.timerYa); p.fase = "sala"; p.i = -1; p.pausada = false; p.rs = null; for (const j of p.jugadores.values()) { j.puntos = 0; j.aciertos = 0; j.racha = 0; } }
+  terminar(p) { if (p.fase === "previa") p.fase = "cerrada"; if (enRonda(p)) revelar(p); clearTimeout(p.timer); clearTimeout(p.timerYa); p.pausada = false; p.fase = "final"; p.etapa = 0; },
+  etapa(p, m) { if (p.fase === "final") p.etapa = Math.max(0, Math.min(3, Math.round(Number(m && m.v) || 0))); },
+  reiniciar(p) { clearTimeout(p.timer); clearTimeout(p.timerYa); p.fase = "sala"; p.i = -1; p.pausada = false; p.rs = null; p.hist = []; p.etapa = 0; p.posPrev = new Map(); for (const j of p.jugadores.values()) { j.puntos = 0; j.aciertos = 0; j.racha = 0; } }
 };
 
+/* ---------- repetición de la carrera ---------- */
+function datosRepeticion(p) {
+  return { jug: [...p.jugadores.values()].map(j => ({ id: j.id, n: j.nick, av: j.av, foto: fotoDe(p, j) })),
+    ev: p.hist, rondas: p.cfg.rondas.map(r => Rondas.TIPOS[r.tipo].nombre) };
+}
+// Mejor lugar que llegó a tener cada jugador al cierre de alguna ronda
+function mejorMomento(p, j) {
+  if (!p.mejores) {
+    const tot = new Map([...p.jugadores.keys()].map(id => [id, 0])), mej = new Map(), ids = [...p.jugadores.values()];
+    const cerrarRonda = k => {
+      const orden = ids.slice().sort((a, b) => tot.get(b.id) - tot.get(a.id) || a.alta - b.alta);
+      orden.forEach((x, n) => { const m = mej.get(x.id); if (tot.get(x.id) > 0 && (!m || n + 1 < m.pos)) mej.set(x.id, { pos: n + 1, ronda: k + 1 }); });
+    };
+    let k = -1;
+    for (const [ronda, id, total] of p.hist) { if (ronda !== k) { if (k >= 0) cerrarRonda(k); k = ronda; } tot.set(id, total); }
+    if (k >= 0) cerrarRonda(k);
+    p.mejores = mej;
+  }
+  return p.mejores.get(j.id) || null;
+}
+
 /* ---------- respuestas de los jugadores ---------- */
-function nuevoDato(p, j) { let d = p.rs.resp.get(j.id); if (!d) { d = { pts: 0, taps: 0, listo: false, acierto: false, ult: 0 }; p.rs.resp.set(j.id, d); } return d; }
+function nuevoDato(p, j) { let d = p.rs.resp.get(j.id); if (!d) { d = { pts: 0, taps: 0, listo: false, acierto: false, ult: 0, t: 0 }; p.rs.resp.set(j.id, d); } return d; }
 function rapidez(p) { const dur = Rondas.tiempoDe(R(p), G(p)) * 1000; return Math.max(0, 1 - (Date.now() - p.rs.inicio) / dur); }
 function responder(p, j, m) {
   const r = R(p);
   if (!r || p.fase !== "pregunta" || p.pausada) return "La ronda no está abierta.";
   if (Date.now() > p.fin + 300) return "Se acabó el tiempo.";
-  const g = G(p);
+  const g = G(p), x = mult(r);
+  // Rompecabezas: el celular manda la lista de cambios; el servidor la repite sobre el revuelto original
+  if (r.tipo === "puzzle") {
+    if (m.t !== "puzzle") return null;
+    const d = nuevoDato(p, j); if (d.listo) return null;
+    const n = r.tam * r.tam, sw = Array.isArray(m.swaps) ? m.swaps.slice(0, 300) : [];
+    const pos = p.rs.mezcla.slice();
+    for (const s of sw) { const a = Number(s && s[0]), b = Number(s && s[1]); if (!(a >= 0 && a < n && b >= 0 && b < n) || a === b) return "Movimiento no válido."; [pos[a], pos[b]] = [pos[b], pos[a]]; }
+    const ahora = Date.now();
+    if (ahora - p.rs.inicio < 1200 + sw.length * 120) return "Muy rápido.";  // nadie arma tantas piezas tan rápido
+    d.swaps = sw.length; d.k = pos.filter((v, k) => v === k).length; d.t = ahora;
+    if (d.k === n) { d.listo = true; d.acierto = true; d.seg = Math.round((ahora - p.rs.inicio) / 100) / 10; d.pts = (g.base + Math.round(g.bono * rapidez(p))) * x; }
+    else d.pts = Math.round(g.base * 0.5 * d.k / n);
+    return null;
+  }
+  if (r.tipo === "selfie") {
+    if (m.t !== "selfie") return null;
+    const mm = /^data:(image\/(?:jpeg|webp|png));base64,([A-Za-z0-9+/=]+)$/.exec(String(m.data || ""));
+    if (!mm || mm[2].length > MAX_SELFIE) return "La foto no se pudo usar. Intenta otra vez.";
+    const buf = Buffer.from(mm[2], "base64");
+    p.selfies.set(j.id, { buf, tipo: mm[1], h: crypto.createHash("sha256").update(buf).digest("hex").slice(0, 12), oculta: false });
+    guardarSelfie(p, j.id);
+    const d = nuevoDato(p, j); if (!d.listo) { d.pts = r.pts; d.acierto = true; } d.listo = true; d.t = Date.now();
+    return null;
+  }
   // Rondas de toques: se acumulan (con límite de velocidad)
   if (r.tipo === "tap" || r.tipo === "grupo") {
     if (m.t !== "taps") return null;
@@ -269,36 +392,52 @@ function responder(p, j, m) {
     const desde = d.ult ? ahora - d.ult : ahora - p.rs.inicio;
     const permitido = Math.ceil(desde / 1000 * TAPS_POR_SEG) + 2;
     const n = Math.max(0, Math.min(Math.floor(Number(m.n) || 0), permitido, 60));
-    d.ult = ahora; d.taps += n; d.listo = d.taps > 0;
+    d.ult = ahora; d.t = ahora; d.taps += n; d.listo = d.taps > 0;
     if (r.tipo === "tap") { d.pts = Math.round(r.tope * Math.min(1, d.taps / r.meta)); d.acierto = d.taps >= r.meta; }
-    else p.rs.total += n;
+    else p.rs.total = Math.min(p.rs.meta, p.rs.total + n);
     return null;
   }
   const ya = p.rs.resp.get(j.id);
   if (ya && ya.listo) return "Ya respondiste esta ronda.";
   const d = nuevoDato(p, j);
-  if (["q", "poll", "img", "zoom"].includes(r.tipo)) {
+  if (r.tipo === "votafoto") {
+    const id = String(m.voto || ""); if (!fotosPara(p, j).includes(id)) return "Esa foto no está en tus opciones.";
+    d.voto = id; d.pts = r.pts;
+  } else if (Rondas.CON_OPCIONES.includes(r.tipo)) {
     const o = Number(m.o); if (!Number.isInteger(o) || o < 0 || o >= r.o.length) return "Opción no válida.";
     d.o = o;
-    if (r.tipo !== "poll" && o === r.c) { d.pts = g.base + Math.round(g.bono * rapidez(p)); d.acierto = true; }
+    if (r.tipo === "apuesta") {
+      const v = p.rs.apuestas.get(j.id) || 0; d.apuesta = v;
+      if (o === r.c) { d.pts = g.base + Math.round(g.bono * rapidez(p)) + v; d.acierto = true; } else d.pts = -v;
+    } else if (!["poll", "mayoria"].includes(r.tipo) && o === r.c) { d.pts = (g.base + Math.round(g.bono * rapidez(p))) * x; d.acierto = true; }
   } else if (r.tipo === "reflejos") {
     if (m.early || Date.now() < p.rs.goAt) { d.early = true; d.pts = -r.castigo; }
     else {
       const ms = Math.min(5000, Math.max(100, Math.round(Number(m.ms) || 5000)));
-      d.ms = ms; d.pts = Math.round(g.base * Math.min(1, Math.max(0.15, (1500 - ms) / 1200))); d.acierto = ms < 700;
+      d.ms = ms; d.pts = Math.round(g.base * Math.min(1, Math.max(0.15, (1500 - ms) / 1200))) * x; d.acierto = ms < 700;
     }
   } else if (r.tipo === "ordena") {
     const ord = Array.isArray(m.orden) ? m.orden.map(Number) : [];
     if (ord.length !== 4 || new Set(ord).size !== 4 || ord.some(x => !(x >= 0 && x < 4))) return "Orden no válido.";
     const real = ord.map(x => p.rs.mezcla[x]);
     d.orden = ord; d.k = real.filter((v, k) => v === k).length;
-    d.pts = Math.round(g.base * d.k / 4) + (d.k === 4 ? Math.round(g.bono * rapidez(p)) : 0); d.acierto = d.k === 4;
+    d.pts = (Math.round(g.base * d.k / 4) + (d.k === 4 ? Math.round(g.bono * rapidez(p)) : 0)) * x; d.acierto = d.k === 4;
   } else if (r.tipo === "cerca") {
     const v = Number(m.valor); if (!Number.isFinite(v)) return "Escribe un número.";
     d.valor = v; const dist = Math.abs(v - r.valor);
-    d.pts = Math.round(g.base * Math.max(0, 1 - dist / r.rango)); d.acierto = dist <= r.rango * 0.1;
+    d.pts = Math.round(g.base * Math.max(0, 1 - dist / r.rango)) * x; d.acierto = dist <= r.rango * 0.1;
   }
-  d.listo = true;
+  d.listo = true; d.t = Date.now();
+  return null;
+}
+
+function apostar(p, j, m) {
+  const r = R(p);
+  if (!r || r.tipo !== "apuesta" || p.fase !== "previa") return "Ya no se puede apostar.";
+  const v = Number(m.v);
+  if (!Rondas.APUESTAS.includes(v)) return "Apuesta no válida.";
+  if (v > Math.max(0, j.puntos)) return "No puedes apostar más puntos de los que tienes.";
+  p.rs.apuestas.set(j.id, v);
   return null;
 }
 
@@ -307,7 +446,8 @@ const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 12 * 1024 * 1
 let conexiones = 0;
 function manejar(ws, raw) {
     // Los mensajes grandes solo se aceptan del anfitrión (configuración con imágenes)
-    if (raw.length > 4096 && ws.rol !== "anfitrion" && !/"t":"crear"/.test(raw.subarray(0, 40).toString())) return;
+    const cab = raw.subarray(0, 40).toString();
+    if (raw.length > 4096 && ws.rol !== "anfitrion" && !/"t":"crear"/.test(cab) && !(/"t":"selfie"/.test(cab) && raw.length < MAX_SELFIE + 2048)) return;
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m !== "object") return;
     if (m.t === "latido") return;
@@ -329,7 +469,12 @@ function manejar(ws, raw) {
       if (err) return enviar(ws, { t: "config_error", errores: err });
       p.avisoConfig = null; enviar(ws, { t: "config_ok" }); return difundir(p, true);
     }
-    if (m.t === "accion" && ws.rol === "anfitrion" && ACCIONES[m.a]) { const p = ws.partida; ACCIONES[m.a](p); return difundir(p, true); }
+    if (m.t === "accion" && ws.rol === "anfitrion" && Object.prototype.hasOwnProperty.call(ACCIONES, m.a)) { const p = ws.partida; ACCIONES[m.a](p, m); return difundir(p, true); }
+    if (m.t === "ocultarFoto" && ws.rol === "anfitrion") {
+      const p = ws.partida, f = p.selfies.get(String(m.id || ""));
+      if (f) { f.oculta = !f.oculta; guardarSelfie(p, String(m.id)); }
+      return difundir(p, true);
+    }
 
     if (m.t === "unirse") {
       const p = partidas.get(String(m.codigo || "").trim().toUpperCase());
@@ -359,12 +504,19 @@ function manejar(ws, raw) {
       for (const h of p.anfitriones) enviar(h, txt);
       return;
     }
-    if ((m.t === "responder" || m.t === "taps") && ws.rol === "jugador") {
+    if (m.t === "apostar" && ws.rol === "jugador") {
+      const p = ws.partida, j = ws.jugador;
+      if (Number(m.i) !== p.i) return enviar(ws, { t: "aviso", msg: "Esa ronda ya cambió." });
+      const err = apostar(p, j, m);
+      if (err) return enviar(ws, { t: "aviso", msg: err });
+      return enviar(ws, estadoJugador(p, j, ranking(p), rondaPublica(p, false)));
+    }
+    if (["responder", "taps", "puzzle", "selfie"].includes(m.t) && ws.rol === "jugador") {
       const p = ws.partida, j = ws.jugador;
       if (Number(m.i) !== p.i) return enviar(ws, { t: "aviso", msg: "Esa ronda ya cambió." });
       const err = responder(p, j, m);
       if (err) return enviar(ws, { t: "aviso", msg: err });
-      if (m.t === "responder") enviar(ws, estadoJugador(p, j, ranking(p), rondaPublica(p, false)));
+      if (m.t !== "taps") enviar(ws, estadoJugador(p, j, ranking(p), rondaPublica(p, false)));
       return difundir(p);
     }
 }
@@ -428,7 +580,12 @@ setInterval(() => {
   for (const [c, p] of partidas) if (Date.now() - p.tocado > 6 * 3600e3) { clearTimeout(p.timer); clearTimeout(p.timerYa); partidas.delete(c); }
 }, 25000);
 // Cuenta regresiva para todos cada segundo mientras hay ronda abierta
-setInterval(() => { for (const p of partidas.values()) if ((p.fase === "pregunta" && !p.pausada) || p.fase === "previa") difundir(p, true); }, 1000);
+setInterval(() => {
+  for (const p of partidas.values()) {
+    if (p.fase === "pregunta" && !p.pausada && R(p).tipo === "grupo") p.rs.total = Math.max(0, p.rs.total - p.rs.meta * FUGA_ARBOL);
+    if ((p.fase === "pregunta" && !p.pausada) || p.fase === "previa") difundir(p, true);
+  }
+}, 1000);
 
 /* ---------- Guardado de partidas (sobreviven a un reinicio del servidor) ---------- */
 // Si existe REDIS_URL (Render Key Value), el estado se guarda cada 3 segundos y se recupera al arrancar.
@@ -438,7 +595,9 @@ function volcar() {
   return [...partidas.values()].filter(p => p.fase !== "final" || Date.now() - p.tocado < 3600e3).map(p => ({
     codigo: p.codigo, token: p.token, fase: p.fase, i: p.i, cfg: p.cfg, maxPuntos: p.maxPuntos, avisoConfig: p.avisoConfig || null,
     restante: p.fase === "previa" ? Rondas.tiempoDe(R(p), G(p)) : segundosRestantes(p), tocado: p.tocado,
-    rs: p.rs ? { total: p.rs.total, meta: p.rs.meta, mezcla: p.rs.mezcla, goPasado: p.rs.goAt && Date.now() >= p.rs.goAt, resp: [...p.rs.resp.entries()] } : null,
+    rs: p.rs ? { total: p.rs.total, meta: p.rs.meta, mezcla: p.rs.mezcla, goPasado: p.rs.goAt && Date.now() >= p.rs.goAt, resp: [...p.rs.resp.entries()],
+      apuestas: [...p.rs.apuestas.entries()], fotosDe: [...p.rs.fotosDe.entries()], ganadoras: p.rs.ganadoras } : null,
+    hist: p.hist, etapa: p.etapa, posPrev: [...p.posPrev.entries()],
     jugadores: [...p.jugadores.values()].map(j => ({ id: j.id, clave: j.clave, nick: j.nick, puntos: j.puntos, aciertos: j.aciertos, racha: j.racha || 0, alta: j.alta, av: j.av })),
     imgs: [...p.imgs.entries()].map(([h, v]) => [h, v.tipo, v.buf.toString("base64")])
   }));
@@ -448,12 +607,33 @@ function restaurar(lista) {
     const p = { codigo: x.codigo, token: x.token, fase: x.fase, i: x.i, cfg: x.cfg, maxPuntos: x.maxPuntos, avisoConfig: x.avisoConfig,
       pausada: false, restante: x.restante, fin: 0, anfitriones: new Set(), tocado: x.tocado || Date.now(), timer: null, timerYa: null, envio: null,
       jugadores: new Map(x.jugadores.map(j => [j.id, Object.assign(j, { ws: null })])),
-      imgs: new Map((x.imgs || []).map(([h, tipo, b]) => [h, { tipo, buf: Buffer.from(b, "base64") }])), rs: null };
-    if (x.rs) p.rs = { inicio: Date.now(), total: x.rs.total, meta: x.rs.meta, mezcla: x.rs.mezcla, goAt: 0, faltaYa: x.rs.goPasado ? 0 : 2000, resp: new Map(x.rs.resp) };
+      imgs: new Map((x.imgs || []).map(([h, tipo, b]) => [h, { tipo, buf: Buffer.from(b, "base64") }])), rs: null,
+      selfies: new Map(), hist: x.hist || [], etapa: x.etapa || 0, posPrev: new Map(x.posPrev || []) };
+    if (x.rs) p.rs = { inicio: Date.now(), total: x.rs.total, meta: x.rs.meta, mezcla: x.rs.mezcla, goAt: 0, faltaYa: x.rs.goPasado ? 0 : 2000, resp: new Map(x.rs.resp),
+      apuestas: new Map(x.rs.apuestas || []), fotosDe: new Map(x.rs.fotosDe || []), ganadoras: x.rs.ganadoras };
     // Una ronda que estaba abierta queda en pausa: el anfitrión decide cuándo continuar
     if (p.fase === "previa" || p.fase === "pregunta") { p.fase = "pregunta"; p.pausada = true; p.restante = Math.max(3, x.restante || 10); }
     partidas.set(p.codigo, p);
   }
+}
+// Las selfies se guardan aparte (solo cuando cambian), para no reenviarlas cada 3 segundos
+const CLAVE_SELFIE = "carrera-posada:selfie:";
+function guardarSelfie(p, id) {
+  if (!redis) return;
+  const f = p.selfies.get(id); if (!f) return;
+  redis.set(CLAVE_SELFIE + p.codigo + ":" + id, JSON.stringify({ tipo: f.tipo, h: f.h, oculta: f.oculta, b: f.buf.toString("base64") }), { EX: 12 * 3600 }).catch(e => console.error("No se pudo guardar la selfie:", e.message));
+}
+async function restaurarSelfies() {
+  let n = 0;
+  for await (const lote of redis.scanIterator({ MATCH: CLAVE_SELFIE + "*", COUNT: 100 })) {
+    for (const k of [].concat(lote)) {
+      const [codigo, id] = k.slice(CLAVE_SELFIE.length).split(":"), p = partidas.get(codigo);
+      if (!p) continue;
+      const v = JSON.parse(await redis.get(k) || "null"); if (!v) continue;
+      p.selfies.set(id, { tipo: v.tipo, h: v.h, oculta: !!v.oculta, buf: Buffer.from(v.b, "base64") }); n++;
+    }
+  }
+  return n;
 }
 async function guardarAhora() {
   if (!redis || !sucio) return; sucio = false;
@@ -467,7 +647,7 @@ async function arrancar() {
       redis.on("error", e => console.error("Redis:", e.message));
       await redis.connect();
       const txt = await redis.get(CLAVE);
-      if (txt) { restaurar(JSON.parse(txt)); console.log(`Partidas recuperadas: ${partidas.size}`); }
+      if (txt) { restaurar(JSON.parse(txt)); console.log(`Partidas recuperadas: ${partidas.size}, selfies: ${await restaurarSelfies()}`); }
       setInterval(guardarAhora, 3000);
     } catch (e) { console.error("Sin guardado de partidas:", e.message); redis = null; }
   }
