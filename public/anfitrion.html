@@ -298,7 +298,8 @@ function controles() {
   if (f !== "sala" && f !== "final") b.push(`<button class="fantasma" data-a="terminar" data-c="1">${confirmar === "terminar" ? "¿Seguro? Toca otra vez" : "Terminar"}</button>`);
   if (f !== "sala") b.push(`<button class="fantasma" data-a="reiniciar" data-c="1">${confirmar === "reiniciar" ? "¿Seguro? Toca otra vez" : "Reiniciar"}</button>`);
   b.push(`<button class="fantasma" id="nueva">${confirmar === "nueva" ? "¿Seguro? Toca otra vez" : "Partida nueva"}</button>`);
-  $("ctrl").innerHTML = b.join("");
+  const html = b.join("");
+  if (html !== controles.ultimo) { controles.ultimo = html; $("ctrl").innerHTML = html; }   // no se redibuja si nada cambió (evita perder clics)
 }
 
 /* ================= Configurar ================= */
