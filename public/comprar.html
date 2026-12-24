@@ -195,7 +195,7 @@ footer nav{display:flex;gap:20px}
       </div>
       <div class="der">
         <div class="comprar" id="comprar">
-          <a class="boton js-ig" href="https://ig.me/m/braandon_espinoza" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Escríbeme por Instagram</a>
+          <a class="boton js-ig" href="https://www.instagram.com/braandon_espinoza/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Escríbeme por Instagram</a>
         </div>
         <p class="nota">Pagas por transferencia o Mercado Pago, me mandas tu comprobante por mensaje y te paso tu código ese mismo día. </p>
         <div class="demo" id="demo">
@@ -225,14 +225,14 @@ footer nav{display:flex;gap:20px}
 <section>
   <div class="env final">
     <h2>Que esta posada se cuente en la familia por años.</h2>
-    <a class="boton js-ig" href="https://ig.me/m/braandon_espinoza" target="_blank" rel="noopener">Pedir mi acceso</a>
+    <a class="boton js-ig" href="https://www.instagram.com/braandon_espinoza/" target="_blank" rel="noopener">Pedir mi acceso</a>
   </div>
   <div class="env"><footer><span>La Carrera de la Posada</span><nav><a href="/guia">Guía para anfitriones</a><a href="/privacidad">Privacidad</a><a href="/anfitrion">Ya tengo código</a></nav></footer></div>
 </section>
 
 <script>
 fetch("/api/venta").then(r => r.json()).then(v => {
-  const ig = "https://ig.me/m/" + encodeURIComponent(v.instagram);
+  const ig = "https://www.instagram.com/" + encodeURIComponent(v.instagram) + "/";
   document.querySelectorAll(".js-ig").forEach(a => { if (a.getAttribute("href") !== "#precio") { a.href = ig; } });
   document.getElementById("monto").textContent = v.precio;
   if (v.antes) { document.getElementById("antes").textContent = v.antes; document.querySelector(".antes[hidden]").hidden = false; document.getElementById("sello").textContent = "Descuento de lanzamiento"; }

@@ -348,7 +348,7 @@ function ofrecerCompra(et, titulo, texto) {
   $("cmpTx").textContent = texto || "La versión completa trae las 20 rondas y deja jugar hasta 25 personas, durante 30 días.";
   $("cmpPrecio").textContent = v.precio; $("cmpAntes").textContent = v.antes || ""; $("cmpAntes").hidden = !v.antes;
   const msg = encodeURIComponent("Hola, probé la demo de La Carrera de la Posada y la quiero para mi posada.");
-  $("cmpBtns").innerHTML = `<a href="https://ig.me/m/${encodeURIComponent(v.instagram)}" target="_blank" rel="noopener">Comprar por Instagram</a>`
+  $("cmpBtns").innerHTML = `<a href="https://www.instagram.com/${encodeURIComponent(v.instagram)}/" target="_blank" rel="noopener">Comprar por Instagram</a>`
     + (v.whatsapp ? `<a class="wa" href="https://wa.me/${v.whatsapp}?text=${msg}" target="_blank" rel="noopener">Comprar por WhatsApp</a>` : "")
     + (v.pago ? `<a class="mp" href="${esc(v.pago)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a>` : "");
   $("compra").hidden = false;
