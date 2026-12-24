@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css">
 <style>
+.demoCel{text-align:center;font-weight:800;color:var(--soft);margin:16px 0}.demoCel a{color:var(--oro)}
 body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:manipulation}
 .top{background:var(--top);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:2px solid var(--line)}
 .top h1{font-size:18px}.top h1 b{color:var(--oro);font-weight:600}
@@ -225,7 +226,7 @@ function pintar() {
     const premios = (y.premios || []).length ? `<div class="misPremios">${y.premios.map(t => `<span>Premio especial: ${esc(t)}</span>`).join("")}</div>` : "";
     const lugar = `<div class="resultado ${y.pos <= 3 ? "bien" : "neutro"}"><div class="pts">${y.pos}.º lugar</div><p style="margin:4px 0 0;font-weight:800">de ${y.de} · ${y.p} puntos · ${y.a} aciertos</p></div>`;
     const mj = y.mejor && y.mejor.pos !== y.pos ? `<p style="font-weight:800;color:var(--rosa)">Tu mejor momento: llegaste a ir ${y.mejor.pos}.º en la ronda ${y.mejor.ronda}.</p>` : "";
-    if (S.etapa === 4) { const ps = String(S.mensaje || "").split(/\n\s*\n/).filter(Boolean); m.innerHTML = `<div class="caja gracias entra">${cara}<h2 style="margin-top:12px">${esc(ps[0] || "Gracias")}</h2>${ps.slice(1).map(p => `<p>${esc(p)}</p>`).join("")}</div>${S.collage ? `<a class="descargar" href="${esc(S.collage)}" download="collage-posada-${new Date().getFullYear()}.jpg">Descargar el árbol de la posada</a>` : ""}${reacciones()}`; return; }
+    if (S.etapa === 4) { const ps = String(S.mensaje || "").split(/\n\s*\n/).filter(Boolean); m.innerHTML = `<div class="caja gracias entra">${cara}<h2 style="margin-top:12px">${esc(ps[0] || "Gracias")}</h2>${ps.slice(1).map(p => `<p>${esc(p)}</p>`).join("")}</div>${S.collage ? `<a class="descargar" href="${esc(S.collage)}" download="collage-posada-${new Date().getFullYear()}.jpg">Descargar el árbol de la posada</a>` : ""}${S.demo ? `<p class="demoCel">¿Lo quieres para la posada de tu empresa? <a href="/comprar" target="_blank" rel="noopener">Consíguelo aquí</a></p>` : ""}${reacciones()}`; return; }
     if (S.etapa === 0) { m.innerHTML = `<div class="caja centro entra">${cara}<h2 class="titulo">¡Llegaste a la meta!</h2><p style="font-weight:800;font-size:19px">Mira la repetición en la pantalla grande. ¿Ves en qué momento rebasaste a alguien?</p></div>${reacciones()}`; return; }
     if (S.etapa === 1) { m.innerHTML = `<div class="caja centro entra"><div class="tambor" aria-hidden="true"></div><h2 class="titulo">Redoble de tambores…</h2><p style="font-weight:800;font-size:19px">El podio y las bonificaciones se revelan en la pantalla grande. ¡No te lo pierdas!</p></div>${reacciones()}`; return; }
     if (S.etapa === 3) {

@@ -15,6 +15,9 @@
 .accL{font-weight:900;margin-top:6px}.accErr{color:var(--rojo2);font-weight:800;min-height:1.5em}
 #accCod{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
 .accPie{font-weight:700;color:var(--soft)}.accPie a{color:var(--cielo)}
+.cmpPrecio{font:600 64px/1 Fredoka,sans-serif;color:var(--oro);margin:6px 0 4px!important}.cmpPrecio small{font-size:22px;color:var(--ink)}.cmpPrecio s{font:800 20px Nunito,sans-serif;color:var(--soft);margin-left:8px}
+.cmpBtns{display:grid;gap:10px}.cmpBtns a{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;font-weight:900;text-decoration:none;color:#fff;background:var(--rojo);box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
+.cmpBtns a.wa{background:#1F8A4C}.cmpBtns a.mp{background:#2563EB}
 body{display:flex;flex-direction:column;min-height:100vh}
 /* Encabezado */
 .top{background:var(--top);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px clamp(14px,2vw,30px);border-bottom:2px solid var(--line)}
@@ -288,6 +291,16 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
 <canvas id="confeti" aria-hidden="true"></canvas>
 <div class="ov" id="ov" hidden><div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mdT"></div></div>
 <div class="toast" id="toast" hidden></div>
+<section class="acceso" id="compra" hidden aria-labelledby="cmpT">
+  <div class="accCaja cmpCaja">
+    <p class="accEt" id="cmpEt">Te gustó la demo</p>
+    <h2 id="cmpT">Llévala a tu posada</h2>
+    <p class="muted" id="cmpTx">La versión completa trae las 20 rondas y deja jugar hasta 150 personas, durante 30 días.</p>
+    <p class="cmpPrecio"><span id="cmpPrecio">$990</span> <small>MXN</small> <s id="cmpAntes">$1,980</s></p>
+    <div class="cmpBtns" id="cmpBtns"></div>
+    <p class="accPie"><a href="/comprar" target="_blank" rel="noopener">Ver todos los detalles</a> · <a href="#" id="cmpCodigo">Ya tengo mi código</a> · <a href="#" id="cmpCerrar">Seguir con la demo</a></p>
+  </div>
+</section>
 <section class="acceso" id="acceso" hidden aria-labelledby="accT">
   <form class="accCaja" id="accForm">
     <p class="accEt">Pantalla del anfitrión</p>
@@ -325,6 +338,21 @@ function pedirAcceso(msg) {
   setTimeout(() => $("accCod").focus(), 50);
 }
 $("accCancel").addEventListener("click", () => { $("acceso").hidden = true; });
+// Invitación a comprar (solo en la demo)
+let VENTA = null; fetch("/api/venta").then(r => r.json()).then(v => { VENTA = v; }).catch(() => {});
+function ofrecerCompra(et, titulo, texto) {
+  const v = VENTA || { instagram: "braandon_espinoza", precio: "$990", antes: "$1,980" };
+  $("cmpEt").textContent = et || "Te gustó la demo"; $("cmpT").textContent = titulo || "Llévala a tu posada";
+  $("cmpTx").textContent = texto || "La versión completa trae las 20 rondas y deja jugar hasta 150 personas, durante 30 días.";
+  $("cmpPrecio").textContent = v.precio; $("cmpAntes").textContent = v.antes || ""; $("cmpAntes").hidden = !v.antes;
+  const msg = encodeURIComponent("Hola, probé la demo de La Carrera de la Posada y la quiero para mi empresa.");
+  $("cmpBtns").innerHTML = `<a href="https://ig.me/m/${encodeURIComponent(v.instagram)}" target="_blank" rel="noopener">Comprar por Instagram</a>`
+    + (v.whatsapp ? `<a class="wa" href="https://wa.me/${v.whatsapp}?text=${msg}" target="_blank" rel="noopener">Comprar por WhatsApp</a>` : "")
+    + (v.pago ? `<a class="mp" href="${esc(v.pago)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a>` : "");
+  $("compra").hidden = false;
+}
+$("cmpCerrar").addEventListener("click", e => { e.preventDefault(); $("compra").hidden = true; });
+$("cmpCodigo").addEventListener("click", e => { e.preventDefault(); $("compra").hidden = true; $("accCod").value = ""; pedirAcceso(""); });
 $("accForm").addEventListener("submit", e => {
   e.preventDefault(); const v = $("accCod").value.trim(); if (!v) return;
   guardar("carrera-licencia", v); sesion = null; guardar("carrera-anfitrion", null); $("accErr").textContent = ""; $("accBtn").disabled = true; $("accBtn").textContent = "Revisando…"; crear();
@@ -359,6 +387,7 @@ const cx = Conexion(
       else if (m.lic && m.lic.demo) toast("Modo demo: pueden entrar hasta 5 personas");
       else if (m.lic && m.lic.vence) toast("Acceso activo hasta el " + new Date(m.lic.vence - 864e5).toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "UTC" }));
     }
+    if (m.t === "demo_llena" && $("compra").hidden) ofrecerCompra("La demo está llena", "¿Juegan más de 5?", "La demo es para 5 personas. Con la versión completa entran hasta 150, con las 20 rondas, durante 30 días.");
     if (m.t === "error" && m.motivo === "licencia") pedirAcceso(leer("carrera-licencia") ? m.msg : "");
     if (m.t === "error" && m.motivo === "sin_partida") { sesion = null; guardar("carrera-anfitrion", null); crear(); }
     if (m.t === "config_ok") { cerrarCfg(); toast("Configuración guardada"); }
@@ -375,6 +404,10 @@ const accion = (a, v) => cx.enviar({ t: "accion", a, v });
 let antes = null;
 function recibir(m) {
   const a = antes; antes = S = m;
+  if (m.demo && m.fase === "final" && m.etapa === 4 && !(a && a.fase === "final" && a.etapa === 4)) {
+    clearTimeout(recibir.oferta);
+    recibir.oferta = setTimeout(() => { if (S && S.demo && S.etapa === 4) ofrecerCompra("Así termina la posada", "¿La quieres para tu equipo?", "La versión completa trae las 20 rondas y deja jugar hasta 150 personas, durante 30 días. Tú la conduces, sin instalar nada."); }, 7000);
+  }
   if (a) {
     if (m.fase === "sala" && m.jugadores.length > a.jugadores.length) Sonido.entrada();
     if (m.fase === "previa" && (a.previa !== m.previa || a.fase !== "previa")) Sonido.cuenta(m.previa);
@@ -937,7 +970,7 @@ function controles() {
   b.push('<span class="sep"></span>');
   if (f !== "sala" && f !== "final") b.push(`<button class="fantasma" data-a="terminar" data-c="1">${confirmar === "terminar" ? "¿Seguro? Toca otra vez" : "Terminar"}</button>`);
   if (f !== "sala") b.push(`<button class="fantasma" data-a="reiniciar" data-c="1">${confirmar === "reiniciar" ? "¿Seguro? Toca otra vez" : "Reiniciar"}</button>`);
-  if (S.demo) b.push(`<button class="oro" id="miCodigo">Ya tengo mi código</button>`);
+  if (S.demo) b.push(`<button class="oro" id="comprarDemo">Comprar el juego completo</button><button class="fantasma" id="miCodigo">Ya tengo mi código</button>`);
   b.push(`<button class="fantasma" id="nueva">${confirmar === "nueva" ? "¿Seguro? Toca otra vez" : "Partida nueva"}</button>`);
   const html = b.join("");
   if (html !== controles.ultimo) { controles.ultimo = html; $("ctrl").innerHTML = html; }
@@ -1098,6 +1131,7 @@ document.addEventListener("click", e => {
     if (x.id === "exportar") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(preparar(B), null, 2)], { type: "application/json" })); a.download = "carrera-posada-configuracion.json"; document.body.appendChild(a); a.click(); a.remove(); return; }
     if (x.id === "restaurar") { if (confirmar !== "restaurar") { confirmar = "restaurar"; pintarCfg(); setTimeout(() => { if (confirmar === "restaurar") { confirmar = null; B && pintarCfg(); } }, 4000); return; } confirmar = null; B = Rondas.porDefecto(); abierta = -1; errores = []; return pintarCfg(); }
   }
+  if (x.id === "comprarDemo") { ofrecerCompra(); return; }
   if (x.id === "miCodigo") { $("accCod").value = ""; pedirAcceso(""); return; }
   if (x.id === "nueva") { if (confirmar === "nueva") { guardar("carrera-anfitrion", null); location.reload(); } else { confirmar = "nueva"; controles(); setTimeout(() => { if (confirmar === "nueva") { confirmar = null; S && controles(); } }, 4000); } return; }
   const a = d.a; if (!a) return;

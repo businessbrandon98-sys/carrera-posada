@@ -25,9 +25,10 @@ const MAX_SELFIE = 260 * 1024;          // selfie ya reducida en el celular (bas
 // Sin LICENCIA_SECRETO (por ejemplo, en tu computadora) cualquiera puede crear partidas.
 const SECRETO = process.env.LICENCIA_SECRETO || "";
 const MAX_DEMO = 5;     // la demo gratis deja jugar a 5 personas
+const RONDAS_DEMO = 6;  // y juega 6 rondas
 const ADMIN = process.env.ADMIN_CLAVE || "";
 const VENTA = {
-  instagram: (process.env.VENTA_INSTAGRAM || "braan_espinoza").replace(/^@/, ""),
+  instagram: (process.env.VENTA_INSTAGRAM || "braandon_espinoza").replace(/^@/, ""),
   whatsapp: (process.env.VENTA_WHATSAPP || "").replace(/\D/g, ""),
   pago: /^https:\/\//.test(process.env.VENTA_PAGO_LINK || "") ? process.env.VENTA_PAGO_LINK : "",
   precio: process.env.VENTA_PRECIO || "$990",
@@ -122,12 +123,14 @@ function aplicarConfig(p, entrada) {
   const v = Rondas.validar(entrada || Rondas.porDefecto());
   if (!v.ok) return v.errores;
   try { guardarImagenes(p, v.cfg); } catch (e) { return [e.message]; }
+  // La demo gratis juega solo las primeras rondas y luego invita a comprar
+  if (p.lic && p.lic.demo && v.cfg.rondas.length > RONDAS_DEMO) v.cfg.rondas = v.cfg.rondas.slice(0, RONDAS_DEMO);
   p.cfg = v.cfg; p.maxPuntos = Rondas.maxPuntos(v.cfg);
   return null;
 }
-function crearPartida(cfg) {
+function crearPartida(cfg, lic) {
   const p = { codigo: nuevoCodigo(), token: hex(16), fase: "sala", i: -1, jugadores: new Map(), rs: null,
-    pausada: false, restante: 0, fin: 0, anfitriones: new Set(), tocado: Date.now(), timer: null, timerYa: null, envio: null, imgs: new Map(), cfg: null, maxPuntos: 0, selfies: new Map(), hist: [], posPrev: new Map(), etapa: 0, collage: null, collagePos: {} };
+    pausada: false, restante: 0, fin: 0, anfitriones: new Set(), tocado: Date.now(), timer: null, timerYa: null, envio: null, imgs: new Map(), cfg: null, maxPuntos: 0, selfies: new Map(), hist: [], posPrev: new Map(), etapa: 0, collage: null, collagePos: {}, lic };
   const err = aplicarConfig(p, cfg);
   if (err) { aplicarConfig(p, null); p.avisoConfig = err; }
   partidas.set(p.codigo, p);
@@ -228,7 +231,7 @@ function base(p) {
     previa: p.fase === "previa" ? Math.max(1, Math.ceil((p.previaFin - Date.now()) / 1000)) : 0,
     etapa: p.fase === "final" ? p.etapa : 0, mensaje: p.fase === "final" && p.etapa >= 4 ? G(p).mensaje : undefined,
     collage: p.fase === "final" && p.collage ? `/collage/${p.codigo}/${p.collage.h}` : undefined,
-    bonos: [G(p).premio1, G(p).premio2, G(p).premio3] };
+    bonos: [G(p).premio1, G(p).premio2, G(p).premio3], demo: !!(p.lic && p.lic.demo) };
 }
 function estadoAnfitrion(p) {
   const r = ranking(p);
@@ -540,8 +543,8 @@ function manejar(ws, raw) {
     if (m.t === "crear") {
       const acc = revisarAcceso(String(m.licencia || ""));
       if (!acc.ok) return enviar(ws, { t: "error", motivo: "licencia", msg: m.licencia ? acc.motivo : "Necesitas un código de acceso para crear la partida." });
-      const p = crearPartida(m.cfg); ws.rol = "anfitrion"; ws.partida = p; p.anfitriones.add(ws);
-      p.lic = { vence: acc.vence || null, dueno: !!acc.dueno, id: acc.id || null, demo: !!acc.demo, max: acc.max || MAX_JUGADORES };
+      const p = crearPartida(m.cfg, { vence: acc.vence || null, dueno: !!acc.dueno, id: acc.id || null, demo: !!acc.demo, max: acc.max || MAX_JUGADORES });
+      ws.rol = "anfitrion"; ws.partida = p; p.anfitriones.add(ws);
       if (acc.id) console.log(`Partida ${p.codigo} creada con el código ${acc.id}…`);
       enviar(ws, { t: "creada", codigo: p.codigo, token: p.token, errores: p.avisoConfig || null, lic: { vence: p.lic.vence, dueno: p.lic.dueno, demo: p.lic.demo, max: p.lic.max } });
       return difundir(p, true);
@@ -587,7 +590,10 @@ function manejar(ws, raw) {
         let nick = String(m.nick || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 18);
         if (!nick) return enviar(ws, { t: "error", motivo: "nick", msg: "Escribe un apodo." });
         const tope = (p.lic && p.lic.max) || MAX_JUGADORES;
-        if (p.jugadores.size >= tope) return enviar(ws, { t: "error", motivo: "lleno", msg: p.lic && p.lic.demo ? "Esta es una demo para 5 personas y ya está llena." : "La partida está llena." });
+        if (p.jugadores.size >= tope) {
+          if (p.lic && p.lic.demo) for (const a of p.anfitriones) enviar(a, { t: "demo_llena" });
+          return enviar(ws, { t: "error", motivo: "lleno", msg: p.lic && p.lic.demo ? "Esta es una demo para 5 personas y ya está llena." : "La partida está llena." });
+        }
         const usados = new Set([...p.jugadores.values()].map(x => x.nick.toLowerCase()));
         let b = nick, k = 2; while (usados.has(nick.toLowerCase())) nick = b.slice(0, 15) + " " + k++;
         j = { id: hex(8), clave: hex(12), nick, puntos: 0, aciertos: 0, racha: 0, alta: Date.now(), ws: null, av: AVATARES[Math.floor(Math.random() * AVATARES.length)] };
