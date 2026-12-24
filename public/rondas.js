@@ -26,7 +26,7 @@
   const CANCIONES = { jinglebells: "Jingle Bells (Navidad, Navidad)", nochedepaz: "Noche de paz" };
   const APUESTAS = [0, 50, 100, 200];
 
-  const MENSAJE = "Gracias por estar aquí.\n\nEste año corrimos mucho: entregas, juntas, pendientes. Hoy corrimos por gusto, y eso también cuenta.\n\nQue en estas fiestas sobren los momentos sencillos: una mesa compartida, una llamada que se alarga, un ponche caliente, una risa sin prisa.\n\nGracias por su tiempo, por su trabajo y por hacer equipo aunque nos separen las pantallas.\n\n¡Felices fiestas y nos vemos en " + (new Date().getFullYear() + 1) + "!";
+  const MENSAJE = "Gracias por estar aquí.\n\nEste año corrimos mucho. Hoy corrimos por gusto, juntos, y eso es lo que más cuenta.\n\nQue en estas fiestas sobren los momentos sencillos: una mesa compartida, una llamada que se alarga, un ponche caliente, una risa sin prisa.\n\nGracias por venir, por jugar y por hacer de esta posada algo para recordar.\n\n¡Felices fiestas y nos vemos en " + (new Date().getFullYear() + 1) + "!";
   const GENERAL = { tiempo: 10, base: 100, bono: 20, movimiento: "vivo", lectura: 5, racha: true, mensaje: MENSAJE, premio1: "", premio2: "", premio3: "" };
 
   const RONDAS = [

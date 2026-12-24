@@ -25,14 +25,14 @@ const MAX_SELFIE = 260 * 1024;          // selfie ya reducida en el celular (bas
 // Sin LICENCIA_SECRETO (por ejemplo, en tu computadora) cualquiera puede crear partidas.
 const SECRETO = process.env.LICENCIA_SECRETO || "";
 const MAX_DEMO = 5;     // la demo gratis deja jugar a 5 personas
-const RONDAS_DEMO = 6;  // y juega 6 rondas
+const RONDAS_DEMO = 3;  // y juega solo 3 rondas, sin carrera ni cierre (repetición, podio, premios, árbol)
 const ADMIN = process.env.ADMIN_CLAVE || "";
 const VENTA = {
   instagram: (process.env.VENTA_INSTAGRAM || "braandon_espinoza").replace(/^@/, ""),
   whatsapp: (process.env.VENTA_WHATSAPP || "").replace(/\D/g, ""),
   pago: /^https:\/\//.test(process.env.VENTA_PAGO_LINK || "") ? process.env.VENTA_PAGO_LINK : "",
-  precio: process.env.VENTA_PRECIO || "$990",
-  antes: process.env.VENTA_PRECIO_ANTES || "$1,980",
+  precio: process.env.VENTA_PRECIO || "$250",
+  antes: (process.env.VENTA_PRECIO_ANTES || "").trim(),   // precio regular tachado (vacío = sin descuento)
   promoHasta: process.env.VENTA_PROMO_HASTA || "",
   dias: Licencias.DIAS_VIGENCIA, jugadores: Licencias.MAX_JUGADORES
 };
@@ -243,8 +243,8 @@ function estadoAnfitrion(p) {
     jugadores: r.map(({ j, v }, k) => { const d = datos(p, j), antes = p.posPrev.get(j.id);
       return { id: j.id, n: j.nick, av: j.av, foto: fotoDe(p, j), fotoHost: fotoDe(p, j, true), p: v, a: j.aciertos, racha: j.racha || 0, on: !!(j.ws && j.ws.readyState === 1), pos: k + 1,
         ult: d && p.fase === "revelada" ? d.pts : 0, sube: p.fase === "revelada" && antes ? antes - (k + 1) : 0 }; }),
-    replay: p.fase === "final" ? datosRepeticion(p) : undefined,
-    premios: p.fase === "final" ? premiosDe(p) : undefined
+    replay: p.fase === "final" && !(p.lic && p.lic.demo) ? datosRepeticion(p) : undefined,
+    premios: p.fase === "final" && !(p.lic && p.lic.demo) ? premiosDe(p) : undefined
   });
 }
 function estadoJugador(p, j, r, ronda) {
@@ -252,7 +252,8 @@ function estadoJugador(p, j, r, ronda) {
   const mio = visibles(p, j);
   const yo = { n: j.nick, av: j.av, foto: fotoDe(p, j), p: mio, a: j.aciertos, racha: j.racha || 0, pos, de: r.length, listo: !!(d && d.listo), d: null };
   // Rival: a quién tienes justo arriba (o a quién le llevas ventaja si vas primero)
-  if (pos > 1) yo.rival = { n: r[pos - 2].j.nick, dif: r[pos - 2].v - mio };
+  if (p.lic && p.lic.demo) { /* la demo no muestra posiciones de la carrera */ }
+  else if (pos > 1) yo.rival = { n: r[pos - 2].j.nick, dif: r[pos - 2].v - mio };
   else if (r.length > 1) yo.rival = { n: r[1].j.nick, dif: mio - r[1].v, lider: true };
   if (d) yo.d = { o: d.o, taps: d.taps, early: d.early, ms: d.ms, orden: d.orden, valor: d.valor, k: d.k, apuesta: d.apuesta, voto: d.voto, votos: p.fase === "revelada" ? d.votos || 0 : undefined, seg: d.seg, swaps: d.swaps, nivel: d.nivel,
     pts: (p.fase === "revelada" || (G(p).movimiento === "vivo" && !["grupo", "mayoria", "votafoto"].includes(R(p).tipo))) ? d.pts : null, acierto: p.fase === "revelada" ? !!d.acierto : null, bonoRacha: p.fase === "revelada" ? d.bonoRacha || 0 : 0 };
@@ -386,7 +387,7 @@ const ACCIONES = {
     abrirRonda(p, p.i + 1);
   },
   terminar(p) { if (p.fase === "previa") p.fase = "cerrada"; if (enRonda(p)) revelar(p); clearTimeout(p.timer); clearTimeout(p.timerYa); p.pausada = false; p.fase = "final"; p.etapa = 0; },
-  etapa(p, m) { if (p.fase === "final") p.etapa = Math.max(0, Math.min(4, Math.round(Number(m && m.v) || 0))); },
+  etapa(p, m) { if (p.fase === "final" && !(p.lic && p.lic.demo)) p.etapa = Math.max(0, Math.min(4, Math.round(Number(m && m.v) || 0))); },
   reiniciar(p) { clearTimeout(p.timer); clearTimeout(p.timerYa); p.fase = "sala"; p.i = -1; p.pausada = false; p.rs = null; p.hist = []; p.etapa = 0; p.posPrev = new Map(); p.premios = null; p.mejores = null; p.collage = null; p.collagePos = {}; for (const j of p.jugadores.values()) { j.puntos = 0; j.aciertos = 0; j.racha = 0; j.st = {}; } }
 };
 

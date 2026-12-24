@@ -8,7 +8,7 @@ const ALFA = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";   // Crockford: sin I, L, O, U
 const EPOCA = Date.UTC(2026, 0, 1);
 const DIA = 86400e3;
 const DIAS_VIGENCIA = 30;
-const MAX_JUGADORES = 150;
+const MAX_JUGADORES = 25;    // posada familiar: pensado para 10 a 20 personas, con margen
 
 function b32(buf) {
   let bits = 0, val = 0, out = "";
@@ -41,6 +41,6 @@ function revisar(secreto, codigo, ahora = Date.now()) {
   if (!crypto.timingSafeEqual(f, firma(secreto, datos))) return { ok: false, motivo: "Ese código no es válido. Revisa que esté bien copiado." };
   const vence = EPOCA + (datos.readUInt16BE(0) + DIAS_VIGENCIA + 1) * DIA;
   if (ahora >= vence) return { ok: false, vencido: true, vence, motivo: "Este código ya venció. Escríbenos para renovarlo." };
-  return { ok: true, vence, id: c.slice(0, 8) };
+  return { ok: true, vence, id: c.slice(0, 8), max: MAX_JUGADORES };
 }
 module.exports = { crear, revisar, limpiar, DIAS_VIGENCIA, MAX_JUGADORES };

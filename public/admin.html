@@ -41,9 +41,9 @@ p.muted{margin:0;font-weight:700}
   <div id="panel" hidden style="display:grid;gap:18px">
     <form class="caja" id="fNuevo">
       <h2>Nuevo código de acceso</h2>
-      <p class="muted">Créalo cuando ya te hayan pagado. Dura 30 días y sirve para partidas de hasta 150 personas.</p>
+      <p class="muted">Créalo cuando ya te hayan pagado. Dura 30 días y sirve para partidas de hasta 25 personas.</p>
       <label for="cliente">Cliente (para que tú lo identifiques)</label>
-      <input id="cliente" maxlength="60" placeholder="Ej. Ana López · Empresa XYZ">
+      <input id="cliente" maxlength="60" placeholder="Ej. Ana López · posada familiar">
       <p class="err" id="eNuevo" role="alert"></p>
       <button class="pri" id="bNuevo">Crear código</button>
     </form>
@@ -91,7 +91,7 @@ ${link}
 2. Si te pide código, pega este:
 ${x.codigo}
 
-Es válido hasta el ${fecha(x.vence)}: puedes ensayar y jugar las veces que quieras, con hasta 150 personas por partida.
+Es válido hasta el ${fecha(x.vence)}: puedes ensayar y jugar las veces que quieras, con hasta 25 personas por partida.
 
 Guía paso a paso: ${location.origin}/guia
 

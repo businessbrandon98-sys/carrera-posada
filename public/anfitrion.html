@@ -16,6 +16,8 @@
 #accCod{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
 .accPie{font-weight:700;color:var(--soft)}.accPie a{color:var(--cielo)}
 .cmpPrecio{font:600 64px/1 Fredoka,sans-serif;color:var(--oro);margin:6px 0 4px!important}.cmpPrecio small{font-size:22px;color:var(--ink)}.cmpPrecio s{font:800 20px Nunito,sans-serif;color:var(--soft);margin-left:8px}
+.candado{display:grid;gap:14px;align-content:start}.candado ul{margin:0;padding-left:22px;font-weight:800;color:var(--soft);display:grid;gap:8px;font-size:19px}.candado h2{font-size:32px}
+.finDemo{display:grid;gap:16px;justify-items:start;max-width:760px;margin:40px auto;padding:clamp(26px,4vw,48px)}.finDemo h2{font-size:clamp(40px,5vw,64px)}.finDemo p{font-size:21px;margin:0}
 .cmpBtns{display:grid;gap:10px}.cmpBtns a{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;font-weight:900;text-decoration:none;color:#fff;background:var(--rojo);box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
 .cmpBtns a.wa{background:#1F8A4C}.cmpBtns a.mp{background:#2563EB}
 body{display:flex;flex-direction:column;min-height:100vh}
@@ -295,8 +297,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
   <div class="accCaja cmpCaja">
     <p class="accEt" id="cmpEt">Te gustó la demo</p>
     <h2 id="cmpT">Llévala a tu posada</h2>
-    <p class="muted" id="cmpTx">La versión completa trae las 20 rondas y deja jugar hasta 150 personas, durante 30 días.</p>
-    <p class="cmpPrecio"><span id="cmpPrecio">$990</span> <small>MXN</small> <s id="cmpAntes">$1,980</s></p>
+    <p class="muted" id="cmpTx">La versión completa trae las 20 rondas y deja jugar hasta 25 personas, durante 30 días.</p>
+    <p class="cmpPrecio"><span id="cmpPrecio">$250</span> <small>MXN</small> <s id="cmpAntes"></s></p>
     <div class="cmpBtns" id="cmpBtns"></div>
     <p class="accPie"><a href="/comprar" target="_blank" rel="noopener">Ver todos los detalles</a> · <a href="#" id="cmpCodigo">Ya tengo mi código</a> · <a href="#" id="cmpCerrar">Seguir con la demo</a></p>
   </div>
@@ -305,7 +307,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
   <form class="accCaja" id="accForm">
     <p class="accEt">Pantalla del anfitrión</p>
     <h2 id="accT">Activa tu acceso</h2>
-    <p class="muted">Pega el código que te mandamos al comprar. Sirve para todas las partidas que hagas durante 30 días, con hasta 150 personas cada una.</p>
+    <p class="muted">Pega el código que te mandamos al comprar. Sirve para todas las partidas que hagas durante 30 días, con hasta 25 personas cada una.</p>
     <label for="accCod" class="accL">Código de acceso</label>
     <input id="accCod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CP-XXXXX-XXXXX-XXXXX-XXXXX" required>
     <p class="accErr" id="accErr" role="alert"></p>
@@ -341,11 +343,11 @@ $("accCancel").addEventListener("click", () => { $("acceso").hidden = true; });
 // Invitación a comprar (solo en la demo)
 let VENTA = null; fetch("/api/venta").then(r => r.json()).then(v => { VENTA = v; }).catch(() => {});
 function ofrecerCompra(et, titulo, texto) {
-  const v = VENTA || { instagram: "braandon_espinoza", precio: "$990", antes: "$1,980" };
+  const v = VENTA || { instagram: "braandon_espinoza", precio: "$250", antes: "" };
   $("cmpEt").textContent = et || "Te gustó la demo"; $("cmpT").textContent = titulo || "Llévala a tu posada";
-  $("cmpTx").textContent = texto || "La versión completa trae las 20 rondas y deja jugar hasta 150 personas, durante 30 días.";
+  $("cmpTx").textContent = texto || "La versión completa trae las 20 rondas y deja jugar hasta 25 personas, durante 30 días.";
   $("cmpPrecio").textContent = v.precio; $("cmpAntes").textContent = v.antes || ""; $("cmpAntes").hidden = !v.antes;
-  const msg = encodeURIComponent("Hola, probé la demo de La Carrera de la Posada y la quiero para mi empresa.");
+  const msg = encodeURIComponent("Hola, probé la demo de La Carrera de la Posada y la quiero para mi posada.");
   $("cmpBtns").innerHTML = `<a href="https://ig.me/m/${encodeURIComponent(v.instagram)}" target="_blank" rel="noopener">Comprar por Instagram</a>`
     + (v.whatsapp ? `<a class="wa" href="https://wa.me/${v.whatsapp}?text=${msg}" target="_blank" rel="noopener">Comprar por WhatsApp</a>` : "")
     + (v.pago ? `<a class="mp" href="${esc(v.pago)}" target="_blank" rel="noopener">Pagar con Mercado Pago</a>` : "");
@@ -387,7 +389,7 @@ const cx = Conexion(
       else if (m.lic && m.lic.demo) toast("Modo demo: pueden entrar hasta 5 personas");
       else if (m.lic && m.lic.vence) toast("Acceso activo hasta el " + new Date(m.lic.vence - 864e5).toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "UTC" }));
     }
-    if (m.t === "demo_llena" && $("compra").hidden) ofrecerCompra("La demo está llena", "¿Juegan más de 5?", "La demo es para 5 personas. Con la versión completa entran hasta 150, con las 20 rondas, durante 30 días.");
+    if (m.t === "demo_llena" && $("compra").hidden) ofrecerCompra("La demo está llena", "¿Juegan más de 5?", "La demo es para 5 personas. Con la versión completa entran hasta 25, con las 20 rondas, durante 30 días.");
     if (m.t === "error" && m.motivo === "licencia") pedirAcceso(leer("carrera-licencia") ? m.msg : "");
     if (m.t === "error" && m.motivo === "sin_partida") { sesion = null; guardar("carrera-anfitrion", null); crear(); }
     if (m.t === "config_ok") { cerrarCfg(); toast("Configuración guardada"); }
@@ -406,7 +408,7 @@ function recibir(m) {
   const a = antes; antes = S = m;
   if (m.demo && m.fase === "final" && m.etapa === 4 && !(a && a.fase === "final" && a.etapa === 4)) {
     clearTimeout(recibir.oferta);
-    recibir.oferta = setTimeout(() => { if (S && S.demo && S.etapa === 4) ofrecerCompra("Así termina la posada", "¿La quieres para tu equipo?", "La versión completa trae las 20 rondas y deja jugar hasta 150 personas, durante 30 días. Tú la conduces, sin instalar nada."); }, 7000);
+    recibir.oferta = setTimeout(() => { if (S && S.demo && S.etapa === 4) ofrecerCompra("Así termina la posada", "¿La quieres para tu posada?", "La versión completa trae las 20 rondas y deja jugar hasta 25 personas, durante 30 días. Tú la conduces, sin instalar nada."); }, 7000);
   }
   if (a) {
     if (m.fase === "sala" && m.jugadores.length > a.jugadores.length) Sonido.entrada();
@@ -427,6 +429,17 @@ function recibir(m) {
 }
 
 /* ---------- Carrera (corredores persistentes que se deslizan) ---------- */
+// En la demo, el lugar de la carrera muestra lo que trae la versión completa
+function candadoDemo() {
+  return `<section class="card carrera candado"><p class="accEt">Solo en la versión completa</p><h2>La carrera en vivo</h2>
+    <ul><li>Los personajes avanzan con cada punto</li><li>Repetición de toda la carrera</li><li>Podio con redoble de tambores</li><li>Premios especiales</li><li>El árbol con la selfie de todos</li></ul>
+    <button class="oro" id="comprarDemo2">Conseguir el juego completo</button></section>`;
+}
+function vistaFinDemo() {
+  return `<section class="card finDemo"><p class="accEt">Fin de la demo</p><h2>Aquí empieza lo bueno.</h2>
+    <p class="muted">En la versión completa ahora vendría la repetición de la carrera, el podio con tambores, los premios especiales y el árbol con la selfie de todos.</p>
+    <button class="oro" id="comprarDemo3">Conseguir el juego completo</button></section>`;
+}
 function carreraMarco(titulo) {
   return `<section class="card carrera" id="carrera"><h2><span id="carT">${titulo || "La carrera"}</span><small id="carM"></small></h2>
     <div class="pista" id="pista"></div><div class="peloton" id="pel" hidden><span id="pelT"></span></div></section>`;
@@ -519,7 +532,7 @@ function vistaRonda() {
   if (S.fase === "previa") {
     return `<section class="card">${cab}<div class="qt">${esc(r.t)}</div>
       ${r.tipo === "zoom" ? `<div class="zoom"><div class="z" style="transform-origin:${r.fx}% ${r.fy}%;transform:translate(${50 - r.fx}%,${50 - r.fy}%) rotate(${r.r}deg) scale(${r.z})">${Imagenes.html(r.img)}</div></div>` : ""}
-      ${r.tipo === "musica" ? `<p class="aviso" style="font-size:20px">${Sonido.activo ? "Recuerda: en Zoom, comparte pantalla con “Compartir sonido” activado." : "Activa el sonido arriba a la derecha y comparte el audio en Zoom."}</p>` : ""}
+      ${r.tipo === "musica" ? `<p class="aviso" style="font-size:20px">${Sonido.activo ? "Sube el volumen de la tele. Si juegan por Zoom, comparte con “Compartir sonido”." : "Activa el sonido arriba a la derecha y comparte el audio en Zoom."}</p>` : ""}
       ${r.tipo === "ordena" && r.o ? `<div class="orden">${r.o.map((t, k) => `<div class="op-${k}">${figura(k, "currentColor")}<span>${esc(t)}</span></div>`).join("")}</div>` : ""}
       <div class="previa"><span class="num pop" id="hPrev">${S.previa}</span><p class="instr">${INSTRUCCION[r.tipo]}</p></div></section>`;
   }
@@ -904,7 +917,7 @@ function pintar() {
   $("cod").textContent = S.codigo; $("gente").textContent = `${S.conectados} conectados` + (S.demo ? " · demo, máx. 5" : "");
   const m = $("main"), nuevoModo = S.fase === "sala" ? "sala" : S.fase === "final" ? "final" : "juego";
   if (nuevoModo !== modo) { modo = nuevoModo; claveIzq = ""; if (modo !== "final") { podioMostrado = false; cancelarRepeticion(); }
-    m.innerHTML = modo === "juego" ? `<div id="izq"></div>${carreraMarco()}` : `<div id="izq" style="grid-column:1/-1"></div>`; }
+    m.innerHTML = modo === "juego" ? `<div id="izq"></div>${S.demo ? candadoDemo() : carreraMarco()}` : `<div id="izq" style="grid-column:1/-1"></div>`; }
   const izq = $("izq");
   if (modo === "sala") {
     const rc = S.resumenConfig;
@@ -914,6 +927,8 @@ function pintar() {
       <section class="card llegaron"><h2><b>${S.jugadores.length}</b> ${S.jugadores.length === 1 ? "persona en la sala" : "personas en la sala"}</h2>
       <div class="gente">${S.jugadores.map(j => `<div class="persona ${j.on ? "" : "off"}">${caraHtml(j, 56)}<span>${esc(j.n)}</span></div>`).join("") || '<p class="vacio">Esperando a que entren los primeros corredores…</p>'}</div></section></div>`;
     try { const qr = qrcode(0, "M"); qr.addData(linkJugar(S.codigo)); qr.make(); $("qr").innerHTML = qr.createSvgTag({ cellSize: 8, margin: 1, scalable: true }); } catch (e) { $("qr").textContent = "Usa el link"; }
+  } else if (modo === "final" && S.demo) {
+    if (claveIzq !== "demoFin") { claveIzq = "demoFin"; izq.innerHTML = vistaFinDemo(); Sonido.musica("sala"); setTimeout(() => { if (S && S.demo && S.fase === "final" && $("compra").hidden) ofrecerCompra("Fin de la demo", "¿Les gustó? Esto apenas empieza", "La versión completa trae 20 rondas, la carrera en vivo, la repetición, el podio con tambores, premios especiales y el árbol con la selfie de todos."); }, 1800); }
   } else if (modo === "final") {
     const clave = "final" + S.etapa;
     if (claveIzq !== clave) {
@@ -950,7 +965,7 @@ function pintar() {
       const ap = $("hApost"); if (ap && S.res) ap.textContent = `${S.res.apostaron || 0} ya apostaron`;
     }
   }
-  if (modo === "juego") actualizarCarrera("La carrera");
+  if (modo === "juego" && !S.demo) actualizarCarrera("La carrera");
   controles();
 }
 function controles() {
@@ -959,8 +974,8 @@ function controles() {
   if (f === "previa") b.push(`<span class="ayuda">Preparando la ronda…</span>`);
   if (f === "pregunta") b.push(S.pausada ? `<button class="pri" data-a="reanudar">Reanudar</button>` : `<button class="fantasma" data-a="pausar">Pausar</button>`, `<button class="pri" data-a="revelar">Revelar respuesta</button>`);
   if (f === "cerrada") b.push(`<button class="pri" data-a="revelar">Revelar respuesta</button>`);
-  if (f === "revelada") b.push(`<button class="pri" data-a="siguiente">${S.i + 1 >= S.total ? "Ver la repetición" : "Siguiente ronda"}</button>`);
-  if (f === "final") {
+  if (f === "revelada") b.push(`<button class="pri" data-a="siguiente">${S.i + 1 >= S.total ? (S.demo ? "Terminar la demo" : "Ver la repetición") : "Siguiente ronda"}</button>`);
+  if (f === "final" && !S.demo) {
     const sig = [["Ver el podio", 1], ["Premios especiales", 2], ["Ver el árbol de la posada", 3], ["Mensaje final", 4], null][S.etapa];
     if (sig) b.push(`<button class="pri" data-etapa="${sig[1]}">${sig[0]}</button>`);
     if (S.etapa > 0) b.push(`<button class="fantasma" data-etapa="0">Ver la repetición otra vez</button>`);
@@ -1131,7 +1146,7 @@ document.addEventListener("click", e => {
     if (x.id === "exportar") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(preparar(B), null, 2)], { type: "application/json" })); a.download = "carrera-posada-configuracion.json"; document.body.appendChild(a); a.click(); a.remove(); return; }
     if (x.id === "restaurar") { if (confirmar !== "restaurar") { confirmar = "restaurar"; pintarCfg(); setTimeout(() => { if (confirmar === "restaurar") { confirmar = null; B && pintarCfg(); } }, 4000); return; } confirmar = null; B = Rondas.porDefecto(); abierta = -1; errores = []; return pintarCfg(); }
   }
-  if (x.id === "comprarDemo") { ofrecerCompra(); return; }
+  if (x.id === "comprarDemo" || x.id === "comprarDemo2" || x.id === "comprarDemo3") { ofrecerCompra(); return; }
   if (x.id === "miCodigo") { $("accCod").value = ""; pedirAcceso(""); return; }
   if (x.id === "nueva") { if (confirmar === "nueva") { guardar("carrera-anfitrion", null); location.reload(); } else { confirmar = "nueva"; controles(); setTimeout(() => { if (confirmar === "nueva") { confirmar = null; S && controles(); } }, 4000); } return; }
   const a = d.a; if (!a) return;

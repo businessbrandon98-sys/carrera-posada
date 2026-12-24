@@ -140,7 +140,7 @@ const llama = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><
 const vibrar = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 const INSTRUCCION = { q: "Lee la pregunta; las opciones se abren en un momento.", poll: "Vota lo que prefieras.", img: "Vas a elegir una imagen.", zoom: "Mira la imagen en la pantalla grande.",
   tap: "Pon el dedo listo: vas a tocar sin parar.", reflejos: "No toques hasta que diga ¡YA!.", ordena: "Lee los elementos; en un momento los ordenas del primero al último.", cerca: "Vas a escribir un número.", grupo: "Todos juntos: toquen sin parar. Si dejan de tocar, el árbol se apaga.",
-  musica: "Sube el volumen de Zoom: en un momento suena la melodía.", puzzle: "Vas a armar un rompecabezas: toca dos piezas para cambiarlas de lugar.", selfie: "Prepara tu cámara frontal y algo navideño.", votafoto: "Vas a votar por la mejor selfie.", mayoria: "Elige lo que crees que va a elegir la mayoría.", apuesta: "" };
+  musica: "Pon atención: en un momento suena la melodía.", puzzle: "Vas a armar un rompecabezas: toca dos piezas para cambiarlas de lugar.", selfie: "Prepara tu cámara frontal y algo navideño.", votafoto: "Vas a votar por la mejor selfie.", mayoria: "Elige lo que crees que va a elegir la mayoría.", apuesta: "" };
 
 const cx = Conexion(
   () => { if (yo) cx.enviar({ t: "unirse", codigo: yo.codigo, id: yo.id, clave: yo.clave, av: avatar }); },
@@ -185,7 +185,7 @@ function pie() {
   $("pie").hidden = false;
   const oculto = S.fase === "final" && S.etapa <= 1;   // durante la repetición no se adelanta el resultado
   const rv = y.rival && S.fase !== "sala" && S.fase !== "final" ? `<div class="rival">${y.rival.lider ? `Vas 1.º: le llevas ${y.rival.dif} pts a ${esc(y.rival.n)}` : y.rival.dif > 0 ? `Estás a ${y.rival.dif} pts de rebasar a ${esc(y.rival.n)}` : `Empatado con ${esc(y.rival.n)}: ¡a rebasar!`}</div>` : "";
-  $("pie").innerHTML = `<div class="f">${caraHtml(y, 36)}<span class="n">${esc(y.n)}${y.racha >= 2 ? ` <span style="color:#FF9F43;font-size:14px">${y.racha} seguidas</span>` : ""}</span><span>${oculto ? "¿Quién ganó?" : `${y.p} pts · ${y.pos}.º de ${y.de}`}</span></div>${rv}<div class="mini" aria-hidden="true"><i style="left:calc(9px + (100% - 18px) * ${Math.max(0, Math.min(1, y.p / S.maxPuntos))})"></i></div>`;
+  $("pie").innerHTML = `<div class="f">${caraHtml(y, 36)}<span class="n">${esc(y.n)}${y.racha >= 2 ? ` <span style="color:#FF9F43;font-size:14px">${y.racha} seguidas</span>` : ""}</span><span>${oculto ? "¿Quién ganó?" : S.demo ? `${y.p} pts · demo` : `${y.p} pts · ${y.pos}.º de ${y.de}`}</span></div>${rv}<div class="mini" ${S.demo ? "hidden" : ""} aria-hidden="true"><i style="left:calc(9px + (100% - 18px) * ${Math.max(0, Math.min(1, y.p / S.maxPuntos))})"></i></div>`;
 }
 const reacciones = () => `<div class="reaccionar" id="reac" aria-label="Reacciones">${REACCIONES.map((r, k) => `<button data-reac="${k}" aria-label="Reaccionar ${r}">${r}</button>`).join("")}</div>`;
 const encabezado = r => `<div class="meta"><span class="izq"><span class="tipo">${Rondas.TIPOS[r.tipo].nombre}</span>${r.doble ? '<span class="doblechip">×2</span>' : ""}</span><span id="seg">${S.fase === "pregunta" ? S.restante + " s" : `Ronda ${S.i + 1} de ${S.total}`}</span></div>
@@ -220,13 +220,14 @@ function pintar() {
   $("pausa").hidden = !(S.pausada && S.fase === "pregunta");
   pie();
   if (S.fase === "sala") { m.innerHTML = `<div class="caja centro entra">${caraHtml(y, 110).replace('class="av"', 'class="av pop" style="width:110px;height:110px;margin:0 auto"')}<h2 class="titulo" style="margin-top:10px">¡Ya estás dentro, ${esc(y.n)}!</h2><p class="muted" style="font-weight:800;margin:0">Mira la pantalla del anfitrión. La carrera empieza en un momento. Mientras, manda una reacción:</p></div>${reacciones()}`; return; }
+  if (S.fase === "final" && S.demo) { m.innerHTML = `<div class="caja centro entra"><h2 class="titulo">¡Fin de la demo!</h2><p style="font-weight:800;font-size:19px">Hiciste ${y.p} puntos. En la versión completa ahora vendría la carrera, el podio y el árbol con la selfie de todos.</p><p class="demoCel"><a href="/comprar" target="_blank" rel="noopener">Consíguelo para tu posada</a></p></div>`; return; }
   if (S.fase === "final") {
     const cara = caraHtml(y, 96).replace('class="av"', 'class="av" style="width:96px;height:96px;margin:0 auto"');
     const bono = y.pos <= 3 && S.bonos && S.bonos[y.pos - 1] ? `<div class="bonoCel">Tu premio: ${esc(S.bonos[y.pos - 1])}</div>` : "";
     const premios = (y.premios || []).length ? `<div class="misPremios">${y.premios.map(t => `<span>Premio especial: ${esc(t)}</span>`).join("")}</div>` : "";
     const lugar = `<div class="resultado ${y.pos <= 3 ? "bien" : "neutro"}"><div class="pts">${y.pos}.º lugar</div><p style="margin:4px 0 0;font-weight:800">de ${y.de} · ${y.p} puntos · ${y.a} aciertos</p></div>`;
     const mj = y.mejor && y.mejor.pos !== y.pos ? `<p style="font-weight:800;color:var(--rosa)">Tu mejor momento: llegaste a ir ${y.mejor.pos}.º en la ronda ${y.mejor.ronda}.</p>` : "";
-    if (S.etapa === 4) { const ps = String(S.mensaje || "").split(/\n\s*\n/).filter(Boolean); m.innerHTML = `<div class="caja gracias entra">${cara}<h2 style="margin-top:12px">${esc(ps[0] || "Gracias")}</h2>${ps.slice(1).map(p => `<p>${esc(p)}</p>`).join("")}</div>${S.collage ? `<a class="descargar" href="${esc(S.collage)}" download="collage-posada-${new Date().getFullYear()}.jpg">Descargar el árbol de la posada</a>` : ""}${S.demo ? `<p class="demoCel">¿Lo quieres para la posada de tu empresa? <a href="/comprar" target="_blank" rel="noopener">Consíguelo aquí</a></p>` : ""}${reacciones()}`; return; }
+    if (S.etapa === 4) { const ps = String(S.mensaje || "").split(/\n\s*\n/).filter(Boolean); m.innerHTML = `<div class="caja gracias entra">${cara}<h2 style="margin-top:12px">${esc(ps[0] || "Gracias")}</h2>${ps.slice(1).map(p => `<p>${esc(p)}</p>`).join("")}</div>${S.collage ? `<a class="descargar" href="${esc(S.collage)}" download="collage-posada-${new Date().getFullYear()}.jpg">Descargar el árbol de la posada</a>` : ""}${S.demo ? `<p class="demoCel">¿Lo quieres para tu posada? <a href="/comprar" target="_blank" rel="noopener">Consíguelo aquí</a></p>` : ""}${reacciones()}`; return; }
     if (S.etapa === 0) { m.innerHTML = `<div class="caja centro entra">${cara}<h2 class="titulo">¡Llegaste a la meta!</h2><p style="font-weight:800;font-size:19px">Mira la repetición en la pantalla grande. ¿Ves en qué momento rebasaste a alguien?</p></div>${reacciones()}`; return; }
     if (S.etapa === 1) { m.innerHTML = `<div class="caja centro entra"><div class="tambor" aria-hidden="true"></div><h2 class="titulo">Redoble de tambores…</h2><p style="font-weight:800;font-size:19px">El podio y las bonificaciones se revelan en la pantalla grande. ¡No te lo pierdas!</p></div>${reacciones()}`; return; }
     if (S.etapa === 3) {
@@ -250,7 +251,7 @@ function pintar() {
   let h = encabezado(r) + `<div class="qt">${esc(r.t)}</div>`;
 
   if (r.tipo === "apuesta" && !rev) h += `<p style="font-weight:900;color:var(--rosa);margin:-6px 0 10px">Apostaste ${y.apuesta || 0} pts</p>`;
-  if (r.tipo === "musica" && !rev) h += `<div class="pantalla">Escucha la melodía en Zoom. ¡Entre antes contestes, más puntos!</div>`;
+  if (r.tipo === "musica" && !rev) h += `<div class="pantalla">Escucha la melodía. ¡Entre antes contestes, más puntos!</div>`;
   if (["q", "poll", "zoom", "img", "mayoria", "apuesta", "musica"].includes(r.tipo)) {
     if (r.tipo === "zoom" && !rev) h += `<div class="pantalla">Mira la imagen en la pantalla grande.</div>`;
     h += `<div class="ops ${r.tipo === "img" ? "imgs" : ""}">${r.o.map((t, k) => {

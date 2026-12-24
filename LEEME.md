@@ -11,8 +11,8 @@ Juego navideño multijugador en vivo. Cada persona juega desde su celular y su c
 
 - **Página para Instagram:** `/comprar`. Precio, botones de Instagram, WhatsApp y Mercado Pago, demo gratis y preguntas frecuentes.
 - **Panel de ventas:** `/admin`. Entras con `ADMIN_CLAVE`, escribes el nombre del cliente y das clic en "Crear código". Te da un mensaje listo para pegar en el chat.
-- **Cada código** dura 30 días, sirve para todas las partidas que el cliente quiera y deja entrar hasta 150 personas por partida. Va firmado con `LICENCIA_SECRETO`, así que no se puede inventar ni editar. No necesita base de datos.
-- **Demo gratis:** el código `DEMO` crea partidas de hasta 5 personas y 6 rondas. Al terminar (y si se llena) la pantalla ofrece comprar el juego completo.
+- **Cada código** dura 30 días, sirve para todas las partidas que el cliente quiera y deja entrar hasta 25 personas por partida (pensado para posadas familiares de 10 a 20). Va firmado con `LICENCIA_SECRETO`, así que no se puede inventar ni editar. No necesita base de datos.
+- **Demo gratis:** el código `DEMO` crea partidas de hasta 5 personas y 3 rondas, sin la carrera ni el cierre (repetición, podio, premios y árbol). Al terminar, o si se llena, la pantalla ofrece comprar el juego completo.
 - **Tu propio uso:** pega `ADMIN_CLAVE` como código de acceso y no tienes límite de fecha.
 - **Guía para el cliente:** `/guia`. **Aviso de privacidad:** `/privacidad`.
 
@@ -25,7 +25,7 @@ Variables en Render (Environment):
 | `VENTA_INSTAGRAM` | Usuario de Instagram para los botones (sin @). Por defecto `braandon_espinoza`. |
 | `VENTA_WHATSAPP` | Número con lada de país, por ejemplo `5215512345678`. Si está vacío, no sale el botón. |
 | `VENTA_PAGO_LINK` | Link de pago de Mercado Pago (empieza con https://). Si está vacío, no sale el botón. |
-| `VENTA_PRECIO` / `VENTA_PRECIO_ANTES` | Precio actual y precio regular tachado. Deja `VENTA_PRECIO_ANTES` vacío para quitar el descuento. |
+| `VENTA_PRECIO` / `VENTA_PRECIO_ANTES` | Precio actual (por defecto $250) y precio regular tachado (por defecto vacío, sin descuento). |
 | `VENTA_PROMO_HASTA` | Texto de fecha límite de la promoción, por ejemplo `31 de enero`. |
 
 Sin `LICENCIA_SECRETO` (por ejemplo, en tu computadora), cualquiera puede crear partidas.
