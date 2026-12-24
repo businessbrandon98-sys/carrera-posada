@@ -7,6 +7,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { WebSocketServer } = require("ws");
 const Rondas = require("./public/rondas.js");
+const Licencias = require("./licencias.js");
 const AVATARES = require("./public/imagenes.js").Imagenes.lista.map(x => x.id);
 const REACCIONES = 6;
 
@@ -19,9 +20,42 @@ const MAX_IMG = 700 * 1024;           // tamaño máximo por imagen subida (en b
 const MAX_IMGS_TOTAL = 10 * 1024 * 1024;
 const MAX_SELFIE = 260 * 1024;          // selfie ya reducida en el celular (base64)
 
+/* ---------- Venta: códigos de acceso ---------- */
+// Si LICENCIA_SECRETO existe, crear una partida pide un código de acceso válido (o la clave de administrador).
+// Sin LICENCIA_SECRETO (por ejemplo, en tu computadora) cualquiera puede crear partidas.
+const SECRETO = process.env.LICENCIA_SECRETO || "";
+const MAX_DEMO = 5;     // la demo gratis deja jugar a 5 personas
+const ADMIN = process.env.ADMIN_CLAVE || "";
+const VENTA = {
+  instagram: (process.env.VENTA_INSTAGRAM || "braan_espinoza").replace(/^@/, ""),
+  whatsapp: (process.env.VENTA_WHATSAPP || "").replace(/\D/g, ""),
+  pago: /^https:\/\//.test(process.env.VENTA_PAGO_LINK || "") ? process.env.VENTA_PAGO_LINK : "",
+  precio: process.env.VENTA_PRECIO || "$990",
+  antes: process.env.VENTA_PRECIO_ANTES || "$1,980",
+  promoHasta: process.env.VENTA_PROMO_HASTA || "",
+  dias: Licencias.DIAS_VIGENCIA, jugadores: Licencias.MAX_JUGADORES
+};
+const igual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+const esAdmin = c => !!ADMIN && ADMIN.length >= 12 && igual(c, ADMIN);
+function revisarAcceso(codigo) {
+  if (!SECRETO) return { ok: true, libre: true };
+  if (/^\s*demo\s*$/i.test(codigo)) return { ok: true, demo: true, max: MAX_DEMO };
+  if (esAdmin(codigo)) return { ok: true, dueno: true };
+  return Licencias.revisar(SECRETO, codigo);
+}
+// Freno a quien prueba claves o códigos al azar
+const intentos = new Map();
+function frenado(ip, max) {
+  const a = Date.now(), x = intentos.get(ip);
+  if (!x || a - x.t > 15 * 60e3) { intentos.set(ip, { n: 1, t: a }); return false; }
+  return ++x.n > max;
+}
+setInterval(() => { const a = Date.now(); for (const [k, x] of intentos) if (a - x.t > 15 * 60e3) intentos.delete(k); }, 60e3);
+const ipDe = req => String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+
 /* ---------- HTTP: archivos e imágenes ---------- */
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
-const RUTAS = { "/": "index.html", "/anfitrion": "anfitrion.html", "/jugar": "jugar.html" };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon" };
+const RUTAS = { "/": "index.html", "/anfitrion": "anfitrion.html", "/jugar": "jugar.html", "/comprar": "comprar.html", "/guia": "guia.html", "/privacidad": "privacidad.html", "/admin": "admin.html" };
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
   if (u.pathname.startsWith("/api/")) return api(req, res, u);
@@ -37,7 +71,7 @@ const server = http.createServer((req, res) => {
   if (mc) {
     const p = partidas.get(mc[1]), f = p && p.collage;
     if (!f || f.h !== mc[2]) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": f.tipo, "cache-control": "private, max-age=86400", "content-disposition": 'inline; filename="collage-posada-2026.jpg"', "x-content-type-options": "nosniff" });
+    res.writeHead(200, { "content-type": f.tipo, "cache-control": "private, max-age=86400", "content-disposition": `inline; filename="collage-posada-${new Date().getFullYear()}.jpg"`, "x-content-type-options": "nosniff" });
     return res.end(f.buf);
   }
   const mi = u.pathname.match(/^\/img\/([A-Z0-9]{4})\/([a-f0-9]{16})$/);
@@ -199,7 +233,7 @@ function base(p) {
 function estadoAnfitrion(p) {
   const r = ranking(p);
   return Object.assign(base(p), {
-    rol: "anfitrion", ronda: rondaPublica(p, true), res: resumenAnfitrion(p),
+    rol: "anfitrion", ronda: rondaPublica(p, true), res: resumenAnfitrion(p), demo: !!(p.lic && p.lic.demo),
     respondieron: p.rs ? [...p.rs.resp.values()].filter(d => d.listo).length : 0, conectados: conectados(p).length,
     resumenConfig: { rondas: p.cfg.rondas.length, tiempo: G(p).tiempo, movimiento: G(p).movimiento, tipos: p.cfg.rondas.map(x => x.tipo) },
     avisoConfig: p.avisoConfig,
@@ -504,8 +538,12 @@ function manejar(ws, raw) {
     if (m.t === "latido") return;
 
     if (m.t === "crear") {
+      const acc = revisarAcceso(String(m.licencia || ""));
+      if (!acc.ok) return enviar(ws, { t: "error", motivo: "licencia", msg: m.licencia ? acc.motivo : "Necesitas un código de acceso para crear la partida." });
       const p = crearPartida(m.cfg); ws.rol = "anfitrion"; ws.partida = p; p.anfitriones.add(ws);
-      enviar(ws, { t: "creada", codigo: p.codigo, token: p.token, errores: p.avisoConfig || null });
+      p.lic = { vence: acc.vence || null, dueno: !!acc.dueno, id: acc.id || null, demo: !!acc.demo, max: acc.max || MAX_JUGADORES };
+      if (acc.id) console.log(`Partida ${p.codigo} creada con el código ${acc.id}…`);
+      enviar(ws, { t: "creada", codigo: p.codigo, token: p.token, errores: p.avisoConfig || null, lic: { vence: p.lic.vence, dueno: p.lic.dueno, demo: p.lic.demo, max: p.lic.max } });
       return difundir(p, true);
     }
     if (m.t === "anfitrion") {
@@ -548,7 +586,8 @@ function manejar(ws, raw) {
       if (!j) {
         let nick = String(m.nick || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 18);
         if (!nick) return enviar(ws, { t: "error", motivo: "nick", msg: "Escribe un apodo." });
-        if (p.jugadores.size >= MAX_JUGADORES) return enviar(ws, { t: "error", motivo: "lleno", msg: "La partida está llena." });
+        const tope = (p.lic && p.lic.max) || MAX_JUGADORES;
+        if (p.jugadores.size >= tope) return enviar(ws, { t: "error", motivo: "lleno", msg: p.lic && p.lic.demo ? "Esta es una demo para 5 personas y ya está llena." : "La partida está llena." });
         const usados = new Set([...p.jugadores.values()].map(x => x.nick.toLowerCase()));
         let b = nick, k = 2; while (usados.has(nick.toLowerCase())) nick = b.slice(0, 15) + " " + k++;
         j = { id: hex(8), clave: hex(12), nick, puntos: 0, aciertos: 0, racha: 0, alta: Date.now(), ws: null, av: AVATARES[Math.floor(Math.random() * AVATARES.length)] };
@@ -616,8 +655,36 @@ class SocketHttp {
   ping() {}
 }
 function responder200(res, cuerpo) { try { res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); res.end(cuerpo); } catch (e) {} }
+function json(res, cod, obj) { res.writeHead(cod, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); res.end(JSON.stringify(obj)); }
+function leerJson(req, fn) {
+  const partes = []; let n = 0;
+  req.on("data", d => { n += d.length; if (n > 8192) { req.destroy(); return; } partes.push(d); });
+  req.on("end", () => { let o = null; try { o = JSON.parse(Buffer.concat(partes).toString()); } catch (e) {} fn(o && typeof o === "object" ? o : {}); });
+}
 function api(req, res, u) {
   const ruta = u.pathname.slice(5), sid = u.searchParams.get("sid") || "";
+  if (ruta === "venta" && req.method === "GET") return json(res, 200, VENTA);
+  if (ruta === "licencia" && req.method === "POST") return leerJson(req, o => {
+    if (frenado("l" + ipDe(req), 40)) return json(res, 429, { ok: false, motivo: "Demasiados intentos. Espera unos minutos." });
+    const r = revisarAcceso(String(o.codigo || ""));
+    json(res, 200, { ok: !!r.ok, vence: r.vence || null, dueno: !!r.dueno, libre: !!r.libre, demo: !!r.demo, motivo: r.ok ? null : r.motivo });
+  });
+  if (ruta.startsWith("admin/") && req.method === "POST") return leerJson(req, o => {
+    const ip = ipDe(req);
+    if (!ADMIN || !SECRETO) return json(res, 503, { ok: false, motivo: "Falta configurar ADMIN_CLAVE y LICENCIA_SECRETO en el servidor." });
+    if (frenado("a" + ip, 8)) return json(res, 429, { ok: false, motivo: "Demasiados intentos. Espera 15 minutos." });
+    if (!esAdmin(o.clave)) return json(res, 401, { ok: false, motivo: "Clave incorrecta." });
+    intentos.delete("a" + ip);
+    if (ruta === "admin/entrar") return json(res, 200, { ok: true, venta: VENTA });
+    if (ruta === "admin/licencia") {
+      const cliente = String(o.cliente || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 60);
+      const codigo = Licencias.crear(SECRETO), r = Licencias.revisar(SECRETO, codigo);
+      console.log(`Código de acceso creado: ${r.id}… para "${cliente || "sin nombre"}", vence ${new Date(r.vence).toISOString().slice(0, 10)}`);
+      return json(res, 200, { ok: true, codigo, vence: r.vence, cliente });
+    }
+    if (ruta === "admin/revisar") { const r = Licencias.revisar(SECRETO, String(o.codigo || "")); return json(res, 200, { ok: r.ok, vence: r.vence || null, motivo: r.motivo || null }); }
+    json(res, 404, { ok: false });
+  });
   if (ruta === "abrir" && req.method === "POST") { const s = new SocketHttp(); return responder200(res, JSON.stringify({ sid: s.sid })); }
   const s = sockets.get(sid);
   if (!s) { res.writeHead(410, { "content-type": "text/plain" }); return res.end("sesion"); }
@@ -661,7 +728,7 @@ function volcar() {
     restante: p.fase === "previa" ? Rondas.tiempoDe(R(p), G(p)) : segundosRestantes(p), tocado: p.tocado,
     rs: p.rs ? { total: p.rs.total, meta: p.rs.meta, mezcla: p.rs.mezcla, goPasado: p.rs.goAt && Date.now() >= p.rs.goAt, resp: [...p.rs.resp.entries()],
       apuestas: [...p.rs.apuestas.entries()], fotosDe: [...p.rs.fotosDe.entries()], ganadoras: p.rs.ganadoras } : null,
-    hist: p.hist, etapa: p.etapa, posPrev: [...p.posPrev.entries()], collagePos: p.collagePos,
+    hist: p.hist, etapa: p.etapa, posPrev: [...p.posPrev.entries()], collagePos: p.collagePos, lic: p.lic || null,
     jugadores: [...p.jugadores.values()].map(j => ({ id: j.id, clave: j.clave, nick: j.nick, puntos: j.puntos, aciertos: j.aciertos, racha: j.racha || 0, alta: j.alta, av: j.av, st: j.st || {} })),
     imgs: [...p.imgs.entries()].map(([h, v]) => [h, v.tipo, v.buf.toString("base64")])
   }));
@@ -672,7 +739,7 @@ function restaurar(lista) {
       pausada: false, restante: x.restante, fin: 0, anfitriones: new Set(), tocado: x.tocado || Date.now(), timer: null, timerYa: null, envio: null,
       jugadores: new Map(x.jugadores.map(j => [j.id, Object.assign(j, { ws: null })])),
       imgs: new Map((x.imgs || []).map(([h, tipo, b]) => [h, { tipo, buf: Buffer.from(b, "base64") }])), rs: null,
-      selfies: new Map(), hist: x.hist || [], etapa: x.etapa || 0, posPrev: new Map(x.posPrev || []), collage: null, collagePos: x.collagePos || {} };
+      selfies: new Map(), hist: x.hist || [], etapa: x.etapa || 0, posPrev: new Map(x.posPrev || []), collage: null, collagePos: x.collagePos || {}, lic: x.lic || null };
     if (x.rs) p.rs = { inicio: Date.now(), total: x.rs.total, meta: x.rs.meta, mezcla: x.rs.mezcla, goAt: 0, faltaYa: x.rs.goPasado ? 0 : 2000, resp: new Map(x.rs.resp),
       apuestas: new Map(x.rs.apuestas || []), fotosDe: new Map(x.rs.fotosDe || []), ganadoras: x.rs.ganadoras };
     // Una ronda que estaba abierta queda en pausa: el anfitrión decide cuándo continuar

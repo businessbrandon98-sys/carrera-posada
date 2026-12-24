@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0F1C">
+<meta name="robots" content="noindex">
+<title>Panel de ventas · La Carrera de la Posada</title>
+<link rel="stylesheet" href="/estilo.css">
+<style>
+[hidden]{display:none!important}
+.env{max-width:620px;margin:0 auto;padding:22px 18px 70px;display:grid;gap:18px}
+h1{font-size:32px}h1 b{color:var(--oro);font-weight:600}
+.caja{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:12px}
+.caja h2{font-size:23px}
+label{font-weight:900}
+.err{color:var(--rojo2);font-weight:800;margin:0;min-height:1.4em}
+.codigo{font:800 21px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;background:#0B1122;border-radius:12px;padding:14px;word-break:break-all;color:var(--oro)}
+textarea{min-height:190px;font-size:16px;line-height:1.45}
+.fila{display:flex;flex-wrap:wrap;gap:10px}.fila button{flex:1 1 160px}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#111A30;border-radius:12px;padding:10px 12px;font-weight:700}
+.hist small{color:var(--soft);display:block;font-family:ui-monospace,Menlo,Consolas,monospace}
+.hist button{min-height:38px;padding:0 12px;font-size:15px}
+p.muted{margin:0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="env">
+  <h1>Panel de <b>ventas</b></h1>
+
+  <form class="caja" id="fEntrar">
+    <h2>Entrar</h2>
+    <p class="muted">Usa la clave de administrador (está en Render, en la sección Environment, como ADMIN_CLAVE).</p>
+    <label for="clave">Clave de administrador</label>
+    <input id="clave" type="password" autocomplete="current-password" required>
+    <p class="err" id="eEntrar" role="alert"></p>
+    <button class="pri">Entrar</button>
+  </form>
+
+  <div id="panel" hidden style="display:grid;gap:18px">
+    <form class="caja" id="fNuevo">
+      <h2>Nuevo código de acceso</h2>
+      <p class="muted">Créalo cuando ya te hayan pagado. Dura 30 días y sirve para partidas de hasta 150 personas.</p>
+      <label for="cliente">Cliente (para que tú lo identifiques)</label>
+      <input id="cliente" maxlength="60" placeholder="Ej. Ana López · Empresa XYZ">
+      <p class="err" id="eNuevo" role="alert"></p>
+      <button class="pri" id="bNuevo">Crear código</button>
+    </form>
+
+    <div class="caja" id="resultado" hidden>
+      <h2>Listo, mándale esto</h2>
+      <div class="codigo" id="rCodigo"></div>
+      <label for="rMsg">Mensaje para copiar y pegar en el chat</label>
+      <textarea id="rMsg" readonly></textarea>
+      <div class="fila"><button class="oro" id="bCopiar">Copiar mensaje</button><button id="bCopiarCod">Copiar solo el código</button></div>
+    </div>
+
+    <div class="caja">
+      <h2>Códigos que creaste en este dispositivo</h2>
+      <ul class="hist" id="hist"></ul>
+      <p class="muted" id="sinHist">Todavía no hay ninguno.</p>
+    </div>
+
+    <form class="caja" id="fRevisar">
+      <h2>Revisar un código</h2>
+      <input id="rev" placeholder="CP-XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off">
+      <p class="muted" id="eRev" role="status"></p>
+      <button>Revisar</button>
+    </form>
+  </div>
+</div>
+<script>
+const $ = i => document.getElementById(i);
+let CLAVE = sessionStorage.getItem("carrera-admin") || "", VENTA = null;
+const fecha = ms => new Date(ms - 864e5).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const post = (r, o) => fetch("/api/admin/" + r, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ clave: CLAVE }, o)) }).then(x => x.json());
+const leerH = () => { try { return JSON.parse(localStorage.getItem("carrera-admin-hist")) || []; } catch (e) { return []; } };
+function pintarH() {
+  const h = leerH(); $("sinHist").hidden = h.length > 0;
+  $("hist").innerHTML = h.slice().reverse().map((x, k) => `<li><span>${String(x.cliente || "Sin nombre").replace(/[<>&]/g, "")}<small>${x.codigo} · vence ${fecha(x.vence)}</small></span><button data-k="${h.length - 1 - k}">Ver</button></li>`).join("");
+}
+$("hist").addEventListener("click", e => { const k = e.target.dataset.k; if (k != null) mostrar(leerH()[+k]); });
+function mensaje(x) {
+  const link = `${location.origin}/anfitrion?licencia=${x.codigo}`;
+  return `¡Gracias por tu compra! Aquí está tu acceso a La Carrera de la Posada.
+
+1. Abre este link en una computadora (Chrome o Edge):
+${link}
+
+2. Si te pide código, pega este:
+${x.codigo}
+
+Es válido hasta el ${fecha(x.vence)}: puedes ensayar y jugar las veces que quieras, con hasta 150 personas por partida.
+
+Guía paso a paso: ${location.origin}/guia
+
+Cualquier duda, escríbeme por aquí.`;
+}
+function mostrar(x) { $("resultado").hidden = false; $("rCodigo").textContent = x.codigo; $("rMsg").value = mensaje(x); $("resultado").scrollIntoView({ behavior: "smooth", block: "start" }); }
+function copiar(t, b) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { const o = b.textContent; b.textContent = "Copiado"; setTimeout(() => b.textContent = o, 1600); }, () => { $("rMsg").select(); document.execCommand("copy"); }); }
+$("bCopiar").onclick = e => copiar($("rMsg").value, e.target);
+$("bCopiarCod").onclick = e => copiar($("rCodigo").textContent, e.target);
+function entrar() {
+  return post("entrar", {}).then(r => {
+    if (!r.ok) { sessionStorage.removeItem("carrera-admin"); $("eEntrar").textContent = r.motivo || "No se pudo entrar."; return; }
+    VENTA = r.venta; sessionStorage.setItem("carrera-admin", CLAVE); $("fEntrar").hidden = true; $("panel").hidden = false; pintarH();
+  }).catch(() => $("eEntrar").textContent = "Sin conexión. Intenta otra vez.");
+}
+$("fEntrar").addEventListener("submit", e => { e.preventDefault(); CLAVE = $("clave").value.trim(); $("eEntrar").textContent = ""; entrar(); });
+$("fNuevo").addEventListener("submit", e => {
+  e.preventDefault(); $("bNuevo").disabled = true; $("eNuevo").textContent = "";
+  post("licencia", { cliente: $("cliente").value }).then(r => {
+    $("bNuevo").disabled = false;
+    if (!r.ok) { $("eNuevo").textContent = r.motivo || "No se pudo crear."; return; }
+    const h = leerH(); h.push({ codigo: r.codigo, vence: r.vence, cliente: r.cliente, creado: Date.now() }); localStorage.setItem("carrera-admin-hist", JSON.stringify(h.slice(-200)));
+    $("cliente").value = ""; pintarH(); mostrar(r);
+  }).catch(() => { $("bNuevo").disabled = false; $("eNuevo").textContent = "Sin conexión. Intenta otra vez."; });
+});
+$("fRevisar").addEventListener("submit", e => {
+  e.preventDefault(); post("revisar", { codigo: $("rev").value }).then(r => $("eRev").textContent = r.ok ? "Válido hasta el " + fecha(r.vence) + "." : r.motivo);
+});
+if (CLAVE) entrar();
+</script>
+</body>
+</html>

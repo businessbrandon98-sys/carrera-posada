@@ -8,6 +8,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css">
 <style>
+.acceso{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(10,15,28,.94)}
+.accCaja{width:min(520px,100%);background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,36px);display:grid;gap:12px;box-shadow:var(--sombra)}
+.accCaja h2{font-size:clamp(30px,4vw,40px)}.accCaja p{margin:0}
+.accEt{color:var(--oro);font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+.accL{font-weight:900;margin-top:6px}.accErr{color:var(--rojo2);font-weight:800;min-height:1.5em}
+#accCod{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.accPie{font-weight:700;color:var(--soft)}.accPie a{color:var(--cielo)}
 body{display:flex;flex-direction:column;min-height:100vh}
 /* Encabezado */
 .top{background:var(--top);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px clamp(14px,2vw,30px);border-bottom:2px solid var(--line)}
@@ -281,6 +288,18 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
 <canvas id="confeti" aria-hidden="true"></canvas>
 <div class="ov" id="ov" hidden><div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mdT"></div></div>
 <div class="toast" id="toast" hidden></div>
+<section class="acceso" id="acceso" hidden aria-labelledby="accT">
+  <form class="accCaja" id="accForm">
+    <p class="accEt">Pantalla del anfitrión</p>
+    <h2 id="accT">Activa tu acceso</h2>
+    <p class="muted">Pega el código que te mandamos al comprar. Sirve para todas las partidas que hagas durante 30 días, con hasta 150 personas cada una.</p>
+    <label for="accCod" class="accL">Código de acceso</label>
+    <input id="accCod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CP-XXXXX-XXXXX-XXXXX-XXXXX" required>
+    <p class="accErr" id="accErr" role="alert"></p>
+    <button class="pri" id="accBtn">Activar y crear la partida</button>
+    <p class="accPie"><a href="/comprar">¿Aún no tienes código? Consíguelo aquí</a> · <a href="/guia">Cómo se usa</a></p>
+  </form>
+</section>
 
 <script src="/vendor/qrcode.js"></script>
 <script src="/comun.js"></script>
@@ -293,6 +312,18 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
 const $ = i => document.getElementById(i);
 const T = Rondas.TIPOS;
 let S = null, sesion = leer("carrera-anfitrion"), confirmar = null;
+// Código de acceso: llega en el link (?licencia=…) o se escribe en la pantalla de acceso
+{ const q = new URLSearchParams(location.search), l = q.get("licencia");
+  if (l) { guardar("carrera-licencia", l.trim()); q.delete("licencia"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); } }
+function pedirAcceso(msg) {
+  $("acceso").hidden = false; $("accErr").textContent = msg || ""; $("accBtn").disabled = false; $("accBtn").textContent = "Activar y crear la partida";
+  const l = leer("carrera-licencia"); if (l && !$("accCod").value) $("accCod").value = l;
+  setTimeout(() => $("accCod").focus(), 50);
+}
+$("accForm").addEventListener("submit", e => {
+  e.preventDefault(); const v = $("accCod").value.trim(); if (!v) return;
+  guardar("carrera-licencia", v); $("accErr").textContent = ""; $("accBtn").disabled = true; $("accBtn").textContent = "Revisando…"; crear();
+});
 let CFG = cargarCfg(), B = null, abierta = -1, errores = [];
 const linkJugar = c => `${location.origin}/jugar?c=${c}`;
 // Una configuración guardada de una versión anterior del juego se reemplaza por la partida nueva de 20 rondas
@@ -317,7 +348,13 @@ function tocarVillancico() { if (S && S.ronda && S.ronda.tipo === "musica" && S.
 const cx = Conexion(
   () => sesion ? cx.enviar({ t: "anfitrion", codigo: sesion.codigo, token: sesion.token }) : crear(),
   m => {
-    if (m.t === "creada") { sesion = { codigo: m.codigo, token: m.token }; guardar("carrera-anfitrion", sesion); if (m.errores) toast("Tu configuración tenía errores; se usó la original."); }
+    if (m.t === "creada") {
+      sesion = { codigo: m.codigo, token: m.token }; guardar("carrera-anfitrion", sesion); $("acceso").hidden = true;
+      if (m.errores) toast("Tu configuración tenía errores; se usó la original.");
+      else if (m.lic && m.lic.demo) toast("Modo demo: pueden entrar hasta 5 personas");
+      else if (m.lic && m.lic.vence) toast("Acceso activo hasta el " + new Date(m.lic.vence - 864e5).toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "UTC" }));
+    }
+    if (m.t === "error" && m.motivo === "licencia") pedirAcceso(leer("carrera-licencia") ? m.msg : "");
     if (m.t === "error" && m.motivo === "sin_partida") { sesion = null; guardar("carrera-anfitrion", null); crear(); }
     if (m.t === "config_ok") { cerrarCfg(); toast("Configuración guardada"); }
     if (m.t === "config_error") { errores = m.errores; pintarCfg(); }
@@ -326,7 +363,7 @@ const cx = Conexion(
   },
   e => { $("red").textContent = e === "ok" ? "En línea" : e === "caida" ? "Reconectando…" : "Conectando…"; $("red").style.background = e === "ok" ? "" : "var(--rojo)"; }
 );
-function crear() { const v = Rondas.validar(CFG); cx.enviar({ t: "crear", cfg: v.ok ? CFG : Rondas.porDefecto() }); }
+function crear() { const v = Rondas.validar(CFG); cx.enviar({ t: "crear", cfg: v.ok ? CFG : Rondas.porDefecto(), licencia: leer("carrera-licencia") || "" }); }
 const accion = (a, v) => cx.enviar({ t: "accion", a, v });
 
 /* ---------- Efectos al cambiar de estado ---------- */
@@ -552,7 +589,7 @@ function terminarRepeticion() {
   Sonido.musica(""); RP = null;
 }
 function vistaFinal() {
-  const r = S.jugadores, bonos = S.bonos || [], e = k => r[k] ? `<div class="escalon e${k + 1}" id="esc${k + 1}">${caraHtml(r[k], 120)}<span class="nom">${esc(r[k].n)}</span><div class="bloque"><div style="text-align:center"><strong>${k + 1}.º</strong><br><small>${r[k].p} pts</small>${bonos[k] ? `<span class="bono">Bonificación<br><b>${esc(bonos[k])}</b></span>` : ""}</div></div></div>` : `<div></div>`;
+  const r = S.jugadores, bonos = S.bonos || [], e = k => r[k] ? `<div class="escalon e${k + 1}" id="esc${k + 1}">${caraHtml(r[k], 120)}<span class="nom">${esc(r[k].n)}</span><div class="bloque"><div style="text-align:center"><strong>${k + 1}.º</strong><br><small>${r[k].p} pts</small>${bonos[k] ? `<span class="bono">Premio<br><b>${esc(bonos[k])}</b></span>` : ""}</div></div></div>` : `<div></div>`;
   return `<section class="card final"><div><h2>¡Meta! El podio de la posada</h2><p class="anuncio" id="anuncio" aria-live="polite"></p><div class="podio">${e(1)}${e(0)}${e(2)}</div></div>
     <div id="rankingFinal" style="transition:opacity .6s"><h3 style="font-size:22px">Todos los corredores</h3><div class="tabla">${r.map(j => `<div><b>${j.pos}.</b>${caraHtml(j, 32)}<span>${esc(j.n)} <span class="muted">· ${j.a} aciertos</span></span><b>${j.p}</b></div>`).join("")}</div>
     <button class="verde" id="descargar" style="margin-top:14px;width:100%">Descargar resultados (abre en Excel)</button></div></section>`;
@@ -634,7 +671,7 @@ function dibujarFondo(x) {
   for (let k = 0; k < 220; k++) { x.globalAlpha = .2 + ((k * 37) % 10) / 20; x.fillStyle = k % 9 ? "#FFFFFF" : "#FFC53D"; x.beginPath(); x.arc((k * 397) % CW, (k * 211) % 1300, 1 + (k % 3), 0, 7); x.fill(); }
   x.globalAlpha = 1;
   x.fillStyle = "#F7F1E3"; x.beginPath(); x.arc(1380, 240, 70, 0, 7); x.fill(); x.fillStyle = "#16204A"; x.beginPath(); x.arc(1410, 220, 62, 0, 7); x.fill();
-  x.textAlign = "center"; x.fillStyle = "#FFC53D"; x.font = "700 104px Fredoka, sans-serif"; x.fillText("Nuestra posada 2026", CW / 2, 150);
+  x.textAlign = "center"; x.fillStyle = "#FFC53D"; x.font = "700 104px Fredoka, sans-serif"; x.fillText("Nuestra posada " + new Date().getFullYear(), CW / 2, 150);
   x.fillStyle = "#F7F1E3"; x.font = "600 42px Fredoka, sans-serif"; x.fillText("La Carrera de la Posada", CW / 2, 212);
 }
 function dibujarSuelo(x, n) {
@@ -790,7 +827,7 @@ function terminarCollage(C) {
   const e = $("estadoCollage"); if (e) e.textContent = "¡Listo! Cada quien ya puede descargarlo en su celular.";
   const b = $("bajarCollage"); if (b) b.hidden = false;
 }
-function bajarCollage() { const k = CL && CL.final; if (!k) return; k.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "collage-posada-2026.jpg"; document.body.appendChild(a); a.click(); a.remove(); }, "image/jpeg", 0.92); }
+function bajarCollage() { const k = CL && CL.final; if (!k) return; k.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "collage-posada-" + new Date().getFullYear() + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); }, "image/jpeg", 0.92); }
 function vistaGracias() {
   const ps = String(S.mensaje || Rondas.MENSAJE).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
   const nieve = Array.from({ length: 40 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-duration:${6 + (k % 7)}s;animation-delay:-${k % 9}s;opacity:${.25 + (k % 5) / 10}"></i>`).join("");
@@ -826,7 +863,7 @@ function burbuja(m) {
 /* ---------- Pintar ---------- */
 let modo = "", claveIzq = "";
 function pintar() {
-  $("cod").textContent = S.codigo; $("gente").textContent = `${S.conectados} conectados`;
+  $("cod").textContent = S.codigo; $("gente").textContent = `${S.conectados} conectados` + (S.demo ? " · demo, máx. 5" : "");
   const m = $("main"), nuevoModo = S.fase === "sala" ? "sala" : S.fase === "final" ? "final" : "juego";
   if (nuevoModo !== modo) { modo = nuevoModo; claveIzq = ""; if (modo !== "final") { podioMostrado = false; cancelarRepeticion(); }
     m.innerHTML = modo === "juego" ? `<div id="izq"></div>${carreraMarco()}` : `<div id="izq" style="grid-column:1/-1"></div>`; }
@@ -971,7 +1008,7 @@ function pintarCfg() {
      <label><input type="radio" name="mov" data-g="movimiento" value="revelar" ${g.movimiento === "revelar" ? "checked" : ""}> Avanzan todos al revelar</label>
      <label><input type="checkbox" data-g="racha" ${g.racha !== false ? "checked" : ""}> Bono de +${Rondas.BONO_RACHA} desde la 3.ª respuesta correcta seguida</label>
    </div>
-   <div class="gen" style="margin-top:12px"><label>Bonificación 1.er lugar<input data-g="premio1" maxlength="30" value="${esc(g.premio1 ?? "$1,500")}"></label><label>Bonificación 2.º lugar<input data-g="premio2" maxlength="30" value="${esc(g.premio2 ?? "$1,000")}"></label><label>Bonificación 3.er lugar<input data-g="premio3" maxlength="30" value="${esc(g.premio3 ?? "$500")}"></label></div>
+   <div class="gen" style="margin-top:12px"><label>Premio 1.er lugar<input data-g="premio1" maxlength="30" value="${esc(g.premio1 ?? "")}" placeholder="Opcional"></label><label>Premio 2.º lugar<input data-g="premio2" maxlength="30" value="${esc(g.premio2 ?? "")}" placeholder="Opcional"></label><label>Premio 3.er lugar<input data-g="premio3" maxlength="30" value="${esc(g.premio3 ?? "")}" placeholder="Opcional"></label></div>
    <label style="margin-top:12px">Mensaje final de agradecimiento<textarea data-g="mensaje" maxlength="900" style="min-height:150px">${esc(g.mensaje ?? Rondas.MENSAJE)}</textarea></label>
    <h3>Rondas</h3>
    ${B.rondas.map((r, i) => `<div class="ronda ${abierta === i ? "abierta" : ""}"><div class="cab"><span class="num">${i + 1}</span><span class="tipo2">${T[r.tipo].nombre}${r.tiempo ? ` · ${r.tiempo} s` : ""}</span><span class="txt">${esc(resumenTxt(r))}</span>

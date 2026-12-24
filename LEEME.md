@@ -7,6 +7,29 @@ Juego navideño multijugador en vivo. Cada persona juega desde su celular y su c
 - **Pantalla del anfitrión (la que proyectas):** https://carrera-posada.onrender.com/anfitrion
 - **Enlace para participantes:** https://carrera-posada.onrender.com/jugar — la pantalla del anfitrión lo muestra junto con un QR que ya incluye el código.
 
+## Venta (códigos de acceso)
+
+- **Página para Instagram:** `/comprar`. Precio, botones de Instagram, WhatsApp y Mercado Pago, demo gratis y preguntas frecuentes.
+- **Panel de ventas:** `/admin`. Entras con `ADMIN_CLAVE`, escribes el nombre del cliente y das clic en "Crear código". Te da un mensaje listo para pegar en el chat.
+- **Cada código** dura 30 días, sirve para todas las partidas que el cliente quiera y deja entrar hasta 150 personas por partida. Va firmado con `LICENCIA_SECRETO`, así que no se puede inventar ni editar. No necesita base de datos.
+- **Demo gratis:** el código `DEMO` crea partidas de hasta 5 personas.
+- **Tu propio uso:** pega `ADMIN_CLAVE` como código de acceso y no tienes límite de fecha.
+- **Guía para el cliente:** `/guia`. **Aviso de privacidad:** `/privacidad`.
+
+Variables en Render (Environment):
+
+| Variable | Para qué |
+|---|---|
+| `LICENCIA_SECRETO` | Firma los códigos. Si la cambias, todos los códigos anteriores dejan de servir. |
+| `ADMIN_CLAVE` | Clave del panel `/admin` (mínimo 12 caracteres). |
+| `VENTA_INSTAGRAM` | Usuario de Instagram para los botones (sin @). Por defecto `braan_espinoza`. |
+| `VENTA_WHATSAPP` | Número con lada de país, por ejemplo `5215512345678`. Si está vacío, no sale el botón. |
+| `VENTA_PAGO_LINK` | Link de pago de Mercado Pago (empieza con https://). Si está vacío, no sale el botón. |
+| `VENTA_PRECIO` / `VENTA_PRECIO_ANTES` | Precio actual y precio regular tachado. Deja `VENTA_PRECIO_ANTES` vacío para quitar el descuento. |
+| `VENTA_PROMO_HASTA` | Texto de fecha límite de la promoción, por ejemplo `31 de enero`. |
+
+Sin `LICENCIA_SECRETO` (por ejemplo, en tu computadora), cualquiera puede crear partidas.
+
 ## Conexión
 
 El juego usa WebSocket para ir en vivo. Si la red de alguien lo bloquea (algunas VPN, proxies o redes corporativas), cambia solo a consultas HTTP normales y sigue funcionando.
