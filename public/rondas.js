@@ -73,6 +73,28 @@
   const clone = x => JSON.parse(JSON.stringify(x));
   const porDefecto = () => ({ version: 3, general: clone(GENERAL), rondas: clone(RONDAS) });
 
+  // Edición Rosca de Reyes: misma dinámica, con preguntas de Reyes y la Candelaria
+  const CAMBIOS_REYES = {
+    0: { tipo: "poll", t: "Para calentar: ¿qué parte de la rosca es tu favorita?", o: ["La costra de azúcar", "El ate y las frutas", "El pan esponjadito", "¡La que no trae muñeco!"] },
+    1: { tipo: "selfie", t: "Tómate una selfie con algo de Reyes: una corona, tu rebanada de rosca, tu taza de chocolate…", tiempo: 45, pts: 50 },
+    2: { tipo: "q", t: "¿Qué regalos le llevaron los Reyes Magos al Niño Jesús?", o: ["Oro, incienso y mirra", "Oro, plata y bronce", "Mirra, canela y anís", "Incienso, piñones y dátiles"], c: 0,
+         e: "Según el Evangelio de Mateo, le ofrecieron oro, incienso y mirra. La tradición dice que simbolizan la realeza, la divinidad y el sacrificio." },
+    4: { tipo: "q", t: "¿Cuál de estos NO es uno de los Reyes Magos?", o: ["Melchor", "Gaspar", "Baltasar", "Fernando"], c: 3,
+         e: "Los Reyes Magos son Melchor, Gaspar y Baltasar. Esos nombres se les dieron en la Edad Media." },
+    5: { tipo: "q", t: "¿Qué representa el muñeco escondido en la rosca?", o: ["Al Niño Jesús, escondido de Herodes", "A un Rey Mago perdido", "La buena suerte del panadero", "Al primer invitado de la fiesta"], c: 0,
+         e: "El muñeco simboliza al Niño Jesús, que José y María escondieron para protegerlo del rey Herodes." },
+    6: { tipo: "q", t: "Según la tradición, ¿qué representan las frutas cristalizadas de la rosca?", o: ["Las joyas de las coronas de los Reyes", "Los regalos de los niños", "Las estrellas del camino", "Los dulces de la piñata"], c: 0,
+         e: "Las frutas cristalizadas simbolizan las joyas de las coronas de los Reyes Magos, y la forma de la rosca, el amor infinito de Dios." },
+    9: { tipo: "ordena", t: "Ordena estas fiestas, de la primera a la última:", o: ["Nochebuena", "Año Nuevo", "Día de Reyes", "Día de la Candelaria"],
+         e: "Nochebuena es el 24 de diciembre, Año Nuevo el 1 de enero, Día de Reyes el 6 de enero y la Candelaria el 2 de febrero." },
+    12: { tipo: "q", t: "Si te sale el muñeco en la rosca, ¿qué te toca?", o: ["Invitar los tamales el 2 de febrero", "Lavar los trastes de la fiesta", "Comprar la rosca del próximo año", "Cantar un villancico"], c: 0,
+         e: "Quien saca el muñeco se vuelve su padrino o madrina y pone los tamales el Día de la Candelaria, el 2 de febrero." },
+    13: { tipo: "mayoria", t: "¿Qué es lo mejor del Día de Reyes? Gana quien piense como la mayoría.", o: ["La rosca", "Los regalos", "El chocolate caliente", "Ver a quién le sale el muñeco"] },
+    14: { tipo: "q", t: "¿Dónde dejan los niños su carta a los Reyes Magos la noche del 5 de enero?", o: ["Junto a su zapato", "En el refrigerador", "Bajo la almohada", "En la chimenea"], c: 0,
+         e: "La costumbre es dejar la carta dentro o junto a un zapato, y al amanecer del 6 de enero buscar ahí los regalos." }
+  };
+  const reyes = () => { const c = porDefecto(); c.rondas = c.rondas.map((r, i) => CAMBIOS_REYES[i] ? clone(CAMBIOS_REYES[i]) : r); c.general.mensaje = c.general.mensaje.replace("¡Felices fiestas", "¡Felices Reyes"); return c; };
+
   // Puntos máximos que puede dar una ronda (para la meta de la carrera)
   function maxRonda(r, g) {
     const x = r.doble ? 2 : 1;
@@ -154,6 +176,6 @@
   }
   const tiempoDe = (r, g) => r.tiempo || g.tiempo;
 
-  const api = { CANCIONES, BONO_RACHA, APUESTAS, CON_OPCIONES, MENSAJE, TIPOS, ORDEN_TIPOS, porDefecto, validar, maxPuntos, maxRonda, tiempoDe, esImg };
+  const api = { CANCIONES, BONO_RACHA, APUESTAS, CON_OPCIONES, MENSAJE, TIPOS, ORDEN_TIPOS, porDefecto, reyes, validar, maxPuntos, maxRonda, tiempoDe, esImg };
   if (typeof module === "object" && module.exports) module.exports = api; else raiz.Rondas = api;
 })(this);

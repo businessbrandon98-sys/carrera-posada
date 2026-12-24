@@ -4,102 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0A0F1C">
-<title>Guía para el anfitrión · La Carrera de la Posada</title>
+<title>Guía rápida · La Carrera de la Posada</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css">
 <style>
 body{font-size:18px}
-.env{max-width:900px;margin:0 auto;padding:0 clamp(18px,4vw,32px) 80px}
-.barra{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0 8px}
-.marca{font-family:Fredoka,sans-serif;font-weight:600;font-size:21px;text-decoration:none;color:var(--ink)}.marca b{color:var(--oro);font-weight:600}
-.barra a.ir{font-weight:900;color:var(--cielo)}
-h1{font-size:clamp(38px,5vw,58px);margin:36px 0 12px}
-.lead{color:var(--soft);font-weight:700;font-size:20px;max-width:38em;margin:0}
-.indice{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 10px;padding:0;list-style:none}
-.indice a{display:inline-block;text-decoration:none;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--ink)}
-h2{font-size:clamp(28px,3.4vw,36px);margin:56px 0 6px;scroll-margin-top:20px}
-h2 small{display:block;font:900 14px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--oro);margin-bottom:8px}
-ol.pasos{margin:18px 0 0;padding:0;list-style:none;counter-reset:p;display:grid;gap:14px}
-ol.pasos>li{counter-increment:p;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;background:var(--card);border-radius:18px;padding:16px 18px}
-ol.pasos>li::before{content:counter(p);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--card2);font:600 21px Fredoka,sans-serif;color:var(--oro)}
-ol.pasos b{color:var(--ink)}
-ol.pasos p{margin:2px 0 0;color:var(--soft);font-weight:700}
-.btnx{display:inline-block;background:var(--card2);border-radius:8px;padding:0 8px;font-weight:900;color:var(--ink);white-space:nowrap}
-.aviso{margin-top:18px;border-left:6px solid var(--oro);background:#211C12;border-radius:14px;padding:14px 18px;font-weight:700}
-ul.lista{margin:14px 0 0;padding-left:22px;color:var(--soft);font-weight:700}ul.lista li{margin:8px 0}ul.lista b{color:var(--ink)}
-.guion{background:var(--card);border-radius:20px;padding:6px 22px 18px;margin-top:18px}
-.guion h3{font-size:21px;margin:18px 0 4px;color:var(--oro)}
-.guion ul{margin:6px 0 0;padding-left:22px;font-weight:700}.guion li{margin:5px 0}
-dl.prob{margin:16px 0 0}
-dl.prob dt{font-weight:900;font-size:19px;margin-top:18px}
-dl.prob dd{margin:4px 0 0;color:var(--soft);font-weight:700}
+.env{max-width:640px;margin:0 auto;padding:22px 18px 60px}
+.marca{font-family:Fredoka,sans-serif;font-weight:600;font-size:20px;text-decoration:none;color:var(--ink)}.marca b{color:var(--oro);font-weight:600}
+h1{font-size:clamp(40px,8vw,56px);margin:26px 0 6px}
+.lead{color:var(--soft);font-weight:800;margin:0 0 24px}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:p}
+ol li{counter-increment:p;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border-radius:18px;padding:16px}
+ol li::before{content:counter(p);display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--oro);color:#2B1D00;font:600 26px Fredoka,sans-serif}
+ol b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:23px;margin-bottom:2px}
+ol p{margin:0;color:var(--soft);font-weight:700}
+.b{display:inline-block;background:var(--card2);border-radius:8px;padding:0 8px;font-weight:900;color:var(--ink);white-space:nowrap}
+.caja{margin-top:18px;border-radius:18px;padding:16px 18px;font-weight:700}
+.caja h2{font-size:22px;margin-bottom:6px}
+.caja p,.caja li{color:var(--soft);margin:4px 0}
+.caja ul{margin:0;padding-left:20px}
+.verde{background:#123A2E}.verde h2{color:var(--menta)}
+.azul{background:var(--card)}
+.ayuda{margin-top:22px;text-align:center;font-weight:800;color:var(--soft)}.ayuda a{color:var(--oro)}
+.abrir{display:block;text-align:center;margin-top:22px;background:var(--rojo);color:#fff;text-decoration:none;font-weight:900;border-radius:16px;padding:16px;font-size:20px}
 </style>
 </head>
 <body>
 <div class="env">
-  <header class="barra"><a class="marca" href="/comprar">La Carrera <b>de la Posada</b></a><a class="ir" href="/anfitrion">Abrir la pantalla del anfitrión</a></header>
-
-  <h1>Guía para el anfitrión</h1>
-  <p class="lead">Todo lo que necesitas para conducir la posada tú solo. Léela una vez; te toma 5 minutos.</p>
-  <ul class="indice"><li><a href="#antes">Antes</a></li><li><a href="#dia">El día</a></li><li><a href="#juego">Durante el juego</a></li><li><a href="#final">El cierre</a></li><li><a href="#guion">Qué decirle a la familia</a></li><li><a href="#problemas">Si algo falla</a></li></ul>
-
-  <h2 id="antes"><small>Un día antes</small>Prepara y ensaya</h2>
-  <ol class="pasos">
-    <li><div><b>Abre la pantalla del anfitrión en una computadora.</b><p>Usa Chrome o Edge, no el celular. Entra al link que te mandamos con tu código, o abre <span class="btnx">/anfitrion</span> y pega el código.</p></div></li>
-    <li><div><b>Revisa las preguntas.</b><p>Da clic en <span class="btnx">Configurar</span>. Puedes cambiar textos, quitar rondas, agregar preguntas de tu familia o importar un Excel de Kahoot. Al terminar, <span class="btnx">Guardar y usar</span>.</p></div></li>
-    <li><div><b>Escribe tus premios y tu mensaje final.</b><p>En Configurar, en la parte general: el premio de 1.º, 2.º y 3.º lugar (son opcionales) y el mensaje de agradecimiento del cierre.</p></div></li>
-    <li><div><b>Haz un ensayo con 2 o 3 personas.</b><p>Así revisas que el sonido se oiga en la tele y que tu internet aguante. Tu código sirve para todas las partidas que quieras durante 30 días.</p></div></li>
+  <a class="marca" href="/comprar">La Carrera <b>de la Posada</b></a>
+  <h1>Guía rápida</h1>
+  <p class="lead">Lista en 2 minutos.</p>
+  <ol>
+    <li><div><b>Abre tu link en la compu</b><p>En Chrome o Edge. Ahí aparece la pantalla de la tele.</p></div></li>
+    <li><div><b>Conéctala a la tele</b><p>Con cable HDMI o duplicando la pantalla. Da clic en <span class="b">Activar sonido</span>.</p></div></li>
+    <li><div><b>Que todos escaneen el QR</b><p>Con su celular, sin apps. Luego <span class="b">Iniciar partida</span> y tú solo das <span class="b">Siguiente</span>.</p></div></li>
   </ol>
-  <div class="aviso">Los cambios se guardan en esa computadora y ese navegador. El día del evento usa la misma computadora.</div>
-
-  <h2 id="dia"><small>15 minutos antes</small>Abre la sala</h2>
-  <ol class="pasos">
-    <li><div><b>Abre la pantalla del anfitrión.</b><p>Si tarda un poco en cargar la primera vez, espera un minuto: el servidor se está encendiendo.</p></div></li>
-    <li><div><b>Ponla en la tele.</b><p>Conecta la laptop a la tele con HDMI (o duplica la pantalla) y pon el navegador en pantalla completa. Si hay familia lejos, compártela por Zoom marcando <span class="btnx">Compartir sonido</span>.</p></div></li>
-    <li><div><b>Da clic en <span class="btnx">Activar sonido</span>.</b><p>Arriba a la derecha. Sin esto no se escucha la música ni el villancico.</p></div></li>
-    <li><div><b>Pide que escaneen el QR.</b><p>También pueden entrar con el link y el código de 4 letras que aparece arriba. Cada quien elige un personaje y un apodo.</p></div></li>
-  </ol>
-
-  <h2 id="juego"><small>Unos 40 minutos</small>Durante el juego</h2>
-  <ul class="lista">
-    <li>Cuando estén todos, da clic en <span class="btnx">Iniciar partida</span>.</li>
-    <li>En cada ronda: espera a que contesten, luego <span class="btnx">Revelar respuesta</span> y después <span class="btnx">Siguiente ronda</span>.</li>
-    <li>¿Necesitas explicar algo? Usa <span class="btnx">Pausar</span> y luego <span class="btnx">Reanudar</span>.</li>
-    <li>Si alguien se sale, solo vuelve a abrir el link en el mismo celular: <b>no pierde sus puntos</b>.</li>
-    <li>En la ronda de selfies, quien no quiera foto sigue jugando con su personaje. Si aparece una foto que no conviene, puedes ocultarla desde tu pantalla.</li>
-  </ul>
-
-  <h2 id="final"><small>5 minutos</small>El cierre</h2>
-  <ol class="pasos">
-    <li><div><b>Repetición.</b><p>Al terminar la última ronda se reproduce la carrera completa (unos 30 segundos).</p></div></li>
-    <li><div><b><span class="btnx">Ver el podio</span></b><p>Redoble de tambores y los tres primeros lugares.</p></div></li>
-    <li><div><b><span class="btnx">Premios especiales</span></b><p>El más rápido, la mejor racha, la mejor selfie y más.</p></div></li>
-    <li><div><b><span class="btnx">Ver el árbol de la posada</span></b><p>Las selfies aparecen una por una en el árbol. Todos lo pueden descargar en su celular.</p></div></li>
-    <li><div><b><span class="btnx">Mensaje final</span></b><p>Tu mensaje de agradecimiento. Buen momento para despedirse.</p></div></li>
-  </ol>
-  <div class="aviso">Si quieres guardar los resultados, en la pantalla final está <span class="btnx">Descargar resultados (abre en Excel)</span> y <span class="btnx">Descargar collage (imagen)</span>.</div>
-
-  <h2 id="guion"><small>Para leerlo al empezar</small>Qué decirle a la familia</h2>
-  <div class="guion">
-    <h3>Cómo entrar</h3>
-    <ul><li>Escaneen el QR de la pantalla o entren al link.</li><li>Escriban el código de 4 letras.</li><li>Elijan personaje y apodo. No hay que descargar nada.</li></ul>
-    <h3>Cómo se juega</h3>
-    <ul><li>Son 20 rondas cortas; contestan en su celular.</li><li>Más puntos si aciertan y si contestan rápido.</li><li>Tres aciertos seguidos dan puntos extra.</li><li>Su personaje avanza en la carrera con cada punto.</li></ul>
-    <h3>Rondas especiales</h3>
-    <ul><li>Selfie: su foto corre en la carrera.</li><li>Piñata y árbol: toquen la pantalla sin parar.</li><li>Reflejos: toquen solo cuando diga ¡YA!</li><li>Villancico: escuchen y adivinen.</li><li>Apuesta: apuestan puntos sin ver la pregunta.</li><li>La última pregunta vale doble.</li></ul>
-    <h3>Tips</h3>
-    <ul><li>Pongan atención al sonido de la tele.</li><li>Celular cargado y con buena señal.</li><li>Si se les cierra la página, vuelvan a entrar: no pierden puntos.</li></ul>
-  </div>
-
-  <h2 id="problemas"><small>Soluciones rápidas</small>Si algo falla</h2>
-  <dl class="prob">
-    <dt>No se escucha nada.</dt><dd>Revisa que hayas dado clic en Activar sonido, que la tele tenga volumen y, si es por Zoom, que marcaste Compartir sonido.</dd>
-    <dt>Alguien no puede entrar.</dt><dd>Que abra el link en el navegador del celular (Chrome o Safari), no dentro de WhatsApp o Instagram. Que revise el código de 4 letras.</dd>
-    <dt>Se cerró mi pantalla de anfitrión.</dt><dd>Vuelve a abrir el link en la misma computadora: la partida sigue donde iba, con todos sus puntos.</dd>
-    <dt>Dice “Este código ya venció”.</dt><dd>Tu acceso dura 30 días desde la compra. Escríbenos para renovarlo.</dd>
-    <dt>Algo más.</dt><dd>Escríbenos por Instagram y te ayudamos.</dd>
-  </dl>
+  <div class="caja verde"><h2>¿Quieres tus propias preguntas?</h2><p>Da clic en <span class="b">Configurar</span>: cambia, quita o agrega rondas, elige la edición (Posada o Rosca de Reyes) y pon premios. Al terminar, <span class="b">Guardar y usar</span>.</p></div>
+  <div class="caja azul"><h2>Tips</h2><ul><li>Pon la pantalla completa (tecla F11).</li><li>Si alguien se sale, vuelve a entrar sin perder sus puntos.</li><li>Ensaya y juega en la misma compu.</li></ul></div>
+  <a class="abrir" href="/anfitrion">Abrir el juego</a>
+  <p class="ayuda">¿Algo falla? <a href="https://www.instagram.com/braandon_espinoza/">Escríbeme por Instagram</a></p>
 </div>
 </body>
 </html>

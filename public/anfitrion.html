@@ -298,7 +298,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
     <p class="accEt" id="cmpEt">Te gustó la demo</p>
     <h2 id="cmpT">Llévala a tu posada</h2>
     <p class="muted" id="cmpTx">La versión completa trae las 20 rondas y deja jugar hasta 25 personas, durante 30 días.</p>
-    <p class="cmpPrecio"><span id="cmpPrecio">$250</span> <small>MXN</small> <s id="cmpAntes"></s></p>
+    <p class="cmpPrecio" id="cmpPrecioBox"><span id="cmpPrecio"></span> <small>MXN</small> <s id="cmpAntes"></s></p><p class="muted" id="cmpSinPrecio" style="font-weight:900;color:var(--oro)">Precio de lanzamiento: pregúntame por mensaje.</p>
     <div class="cmpBtns" id="cmpBtns"></div>
     <p class="accPie"><a href="/comprar" target="_blank" rel="noopener">Ver todos los detalles</a> · <a href="#" id="cmpCodigo">Ya tengo mi código</a> · <a href="#" id="cmpCerrar">Seguir con la demo</a></p>
   </div>
@@ -343,10 +343,10 @@ $("accCancel").addEventListener("click", () => { $("acceso").hidden = true; });
 // Invitación a comprar (solo en la demo)
 let VENTA = null; fetch("/api/venta").then(r => r.json()).then(v => { VENTA = v; }).catch(() => {});
 function ofrecerCompra(et, titulo, texto) {
-  const v = VENTA || { instagram: "braandon_espinoza", precio: "$250", antes: "" };
+  const v = VENTA || { instagram: "braandon_espinoza", precio: "", antes: "" };
   $("cmpEt").textContent = et || "Te gustó la demo"; $("cmpT").textContent = titulo || "Llévala a tu posada";
   $("cmpTx").textContent = texto || "La versión completa trae las 20 rondas y deja jugar hasta 25 personas, durante 30 días.";
-  $("cmpPrecio").textContent = v.precio; $("cmpAntes").textContent = v.antes || ""; $("cmpAntes").hidden = !v.antes;
+  $("cmpPrecioBox").hidden = !v.precio; $("cmpSinPrecio").hidden = !!v.precio; $("cmpPrecio").textContent = v.precio; $("cmpAntes").textContent = v.antes || ""; $("cmpAntes").hidden = !v.antes;
   const msg = encodeURIComponent("Hola, probé la demo de La Carrera de la Posada y la quiero para mi posada.");
   $("cmpBtns").innerHTML = `<a href="https://www.instagram.com/${encodeURIComponent(v.instagram)}/" target="_blank" rel="noopener">Comprar por Instagram</a>`
     + (v.whatsapp ? `<a class="wa" href="https://wa.me/${v.whatsapp}?text=${msg}" target="_blank" rel="noopener">Comprar por WhatsApp</a>` : "")
@@ -1073,7 +1073,8 @@ function pintarCfg() {
    ${errores.length ? `<div class="errs" role="alert"><b>Revisa esto antes de guardar:</b><ul>${errores.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>` : ""}
    <div class="pieMd"><button class="pri" id="guardarCfg">Guardar y usar</button><button class="fantasma" id="cancelarCfg">Cancelar</button><span class="sep"></span>
      <button class="fantasma" id="exportar">Exportar</button><label class="sube" style="padding:0 14px">Importar respaldo<input type="file" accept="application/json,.json" id="importar"></label>
-     <button class="fantasma" id="restaurar">${confirmar === "restaurar" ? "¿Seguro? Toca otra vez" : "Restaurar originales"}</button></div>`;
+     <button class="fantasma" id="restaurar">${confirmar === "restaurar" ? "¿Seguro? Toca otra vez" : "Edición Posada (original)"}</button>
+     <button class="fantasma" id="edReyes">${confirmar === "reyes" ? "¿Seguro? Toca otra vez" : "Edición Rosca de Reyes"}</button></div>`;
 }
 function preparar(cfg) {
   const c = clone(cfg);
@@ -1144,6 +1145,7 @@ document.addEventListener("click", e => {
     if (x.id === "guardarCfg") return guardarCfg();
     if (x.id === "cancelarCfg") return cerrarCfg();
     if (x.id === "exportar") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(preparar(B), null, 2)], { type: "application/json" })); a.download = "carrera-posada-configuracion.json"; document.body.appendChild(a); a.click(); a.remove(); return; }
+    if (x.id === "edReyes") { if (confirmar !== "reyes") { confirmar = "reyes"; pintarCfg(); setTimeout(() => { if (confirmar === "reyes") { confirmar = null; B && pintarCfg(); } }, 4000); return; } confirmar = null; B = Rondas.reyes(); abierta = -1; errores = []; return pintarCfg(); }
     if (x.id === "restaurar") { if (confirmar !== "restaurar") { confirmar = "restaurar"; pintarCfg(); setTimeout(() => { if (confirmar === "restaurar") { confirmar = null; B && pintarCfg(); } }, 4000); return; } confirmar = null; B = Rondas.porDefecto(); abierta = -1; errores = []; return pintarCfg(); }
   }
   if (x.id === "comprarDemo" || x.id === "comprarDemo2" || x.id === "comprarDemo3") { ofrecerCompra(); return; }

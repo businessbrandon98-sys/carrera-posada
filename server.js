@@ -31,7 +31,7 @@ const VENTA = {
   instagram: (process.env.VENTA_INSTAGRAM || "braandon_espinoza").replace(/^@/, ""),
   whatsapp: (process.env.VENTA_WHATSAPP || "").replace(/\D/g, ""),
   pago: /^https:\/\//.test(process.env.VENTA_PAGO_LINK || "") ? process.env.VENTA_PAGO_LINK : "",
-  precio: process.env.VENTA_PRECIO || "$250",
+  precio: (process.env.VENTA_PRECIO || "").trim(),   // vacío = no se muestra; se pregunta por mensaje
   antes: (process.env.VENTA_PRECIO_ANTES || "").trim(),   // precio regular tachado (vacío = sin descuento)
   promoHasta: process.env.VENTA_PROMO_HASTA || "",
   dias: Licencias.DIAS_VIGENCIA, jugadores: Licencias.MAX_JUGADORES

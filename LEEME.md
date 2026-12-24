@@ -14,6 +14,8 @@ Juego navideño multijugador en vivo. Cada persona juega desde su celular y su c
 - **Cada código** dura 30 días, sirve para todas las partidas que el cliente quiera y deja entrar hasta 25 personas por partida (pensado para posadas familiares de 10 a 20). Va firmado con `LICENCIA_SECRETO`, así que no se puede inventar ni editar. No necesita base de datos.
 - **Demo gratis:** el código `DEMO` crea partidas de hasta 5 personas y 3 rondas, sin la carrera ni el cierre (repetición, podio, premios y árbol). Al terminar, o si se llena, la pantalla ofrece comprar el juego completo.
 - **Tu propio uso:** pega `ADMIN_CLAVE` como código de acceso y no tienes límite de fecha.
+- **Ediciones:** en Configurar se elige "Edición Posada (original)" o "Edición Rosca de Reyes".
+- **Tarjeta de regalo:** en el panel, "Descargar tarjeta de regalo" crea una imagen con el QR del acceso.
 - **Guía para el cliente:** `/guia`. **Aviso de privacidad:** `/privacidad`.
 
 Variables en Render (Environment):

@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#0A0F1C">
 <meta name="robots" content="noindex">
 <title>Panel de ventas · La Carrera de la Posada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css">
 <style>
 [hidden]{display:none!important}
@@ -54,6 +56,7 @@ p.muted{margin:0;font-weight:700}
       <label for="rMsg">Mensaje para copiar y pegar en el chat</label>
       <textarea id="rMsg" readonly></textarea>
       <div class="fila"><button class="oro" id="bCopiar">Copiar mensaje</button><button id="bCopiarCod">Copiar solo el código</button></div>
+      <button id="bRegalo">Descargar tarjeta de regalo</button>
     </div>
 
     <div class="caja">
@@ -70,6 +73,7 @@ p.muted{margin:0;font-weight:700}
     </form>
   </div>
 </div>
+<script src="/vendor/qrcode.js"></script>
 <script>
 const $ = i => document.getElementById(i);
 let CLAVE = sessionStorage.getItem("carrera-admin") || "", VENTA = null;
@@ -83,23 +87,45 @@ function pintarH() {
 $("hist").addEventListener("click", e => { const k = e.target.dataset.k; if (k != null) mostrar(leerH()[+k]); });
 function mensaje(x) {
   const link = `${location.origin}/anfitrion?licencia=${x.codigo}`;
-  return `¡Gracias por tu compra! Aquí está tu acceso a La Carrera de la Posada.
+  return `🎄 ¡Listo! Ya tienes tu Carrera de la Posada
 
-1. Abre este link en una computadora (Chrome o Edge):
+👉 Ábrelo en tu compu:
 ${link}
 
-2. Si te pide código, pega este:
-${x.codigo}
+📺 Conéctala a la tele y que todos escaneen el QR con su celular
 
-Es válido hasta el ${fecha(x.vence)}: puedes ensayar y jugar las veces que quieras, con hasta 25 personas por partida.
+✨ Tu acceso dura hasta el ${fecha(x.vence)}, para hasta 25 personas
+📖 Guía rápida: ${location.origin}/guia
 
-Guía paso a paso: ${location.origin}/guia
+¿Dudas? Aquí estoy. ¡Que gane el mejor! 🏆
 
-Cualquier duda, escríbeme por aquí.`;
+(Por si te lo pide, tu código es: ${x.codigo})`;
 }
-function mostrar(x) { $("resultado").hidden = false; $("rCodigo").textContent = x.codigo; $("rMsg").value = mensaje(x); $("resultado").scrollIntoView({ behavior: "smooth", block: "start" }); }
+let ACTUAL = null;
+// Tarjeta de regalo: imagen con el QR del link de acceso, para mandarla o imprimirla
+async function tarjeta(x) {
+  await document.fonts.ready;
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const fondo = g.createLinearGradient(0, 0, 0, H); fondo.addColorStop(0, "#0A0F1C"); fondo.addColorStop(1, "#1A2440"); g.fillStyle = fondo; g.fillRect(0, 0, W, H);
+  const col = ["#E11D48", "#FFC53D", "#2563EB", "#2EE59D", "#FF4FB8", "#F97316"];
+  for (let i = 0; i < 11; i++) { const px = 20 + i * 100, py = 30; g.fillStyle = col[i % 6]; g.beginPath(); g.moveTo(px, py); g.lineTo(px + 80, py); g.lineTo(px + 80, py + 66); g.lineTo(px + 60, py + 78); g.lineTo(px + 40, py + 66); g.lineTo(px + 20, py + 78); g.lineTo(px, py + 66); g.closePath(); g.fill(); }
+  g.textAlign = "center"; g.fillStyle = "#FFC53D"; g.font = "900 34px Nunito, sans-serif"; g.fillText("TIENES UN REGALO", W / 2, 210);
+  g.fillStyle = "#F7F1E3"; g.font = "600 96px Fredoka, Nunito, sans-serif"; g.fillText("La Carrera", W / 2, 320); g.fillStyle = "#FFC53D"; g.fillText("de la Posada", W / 2, 420);
+  if (x.cliente) { g.fillStyle = "#A9B4D0"; g.font = "800 40px Nunito, sans-serif"; g.fillText("Para: " + x.cliente, W / 2, 490); }
+  const link = `${location.origin}/anfitrion?licencia=${x.codigo}`;
+  const q = qrcode(0, "M"); q.addData(link); q.make(); const n = q.getModuleCount(), s = 440, cel = s / n, qx = (W - s) / 2, qy = 540;
+  g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(qx - 30, qy - 30, s + 60, s + 60, 28); g.fill();
+  g.fillStyle = "#0E1424"; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(qx + k * cel, qy + r * cel, Math.ceil(cel), Math.ceil(cel));
+  g.fillStyle = "#F7F1E3"; g.font = "800 36px Nunito, sans-serif"; g.fillText("Escanéalo y ábrelo en tu compu", W / 2, 1090);
+  g.fillStyle = "#A9B4D0"; g.font = "800 30px Nunito, sans-serif"; g.fillText("Conéctala a la tele y que todos jueguen con su celular", W / 2, 1140);
+  g.fillStyle = "#FFC53D"; g.font = "900 30px ui-monospace, Menlo, monospace"; g.fillText(x.codigo, W / 2, 1210);
+  g.fillStyle = "#A9B4D0"; g.font = "800 26px Nunito, sans-serif"; g.fillText("Válido hasta el " + fecha(x.vence) + " · hasta 25 personas", W / 2, 1260);
+  c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "regalo-carrera-posada.png"; document.body.appendChild(a); a.click(); a.remove(); }, "image/png");
+}
+function mostrar(x) { ACTUAL = x; $("resultado").hidden = false; $("rCodigo").textContent = x.codigo; $("rMsg").value = mensaje(x); $("resultado").scrollIntoView({ behavior: "smooth", block: "start" }); }
 function copiar(t, b) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { const o = b.textContent; b.textContent = "Copiado"; setTimeout(() => b.textContent = o, 1600); }, () => { $("rMsg").select(); document.execCommand("copy"); }); }
 $("bCopiar").onclick = e => copiar($("rMsg").value, e.target);
+$("bRegalo").onclick = () => ACTUAL && tarjeta(ACTUAL);
 $("bCopiarCod").onclick = e => copiar($("rCodigo").textContent, e.target);
 function entrar() {
   return post("entrar", {}).then(r => {
