@@ -297,6 +297,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
     <input id="accCod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CP-XXXXX-XXXXX-XXXXX-XXXXX" required>
     <p class="accErr" id="accErr" role="alert"></p>
     <button class="pri" id="accBtn">Activar y crear la partida</button>
+    <button type="button" class="fantasma" id="accCancel" hidden>Seguir con la demo</button>
     <p class="accPie"><a href="/comprar">¿Aún no tienes código? Consíguelo aquí</a> · <a href="/guia">Cómo se usa</a></p>
   </form>
 </section>
@@ -314,15 +315,19 @@ const T = Rondas.TIPOS;
 let S = null, sesion = leer("carrera-anfitrion"), confirmar = null;
 // Código de acceso: llega en el link (?licencia=…) o se escribe en la pantalla de acceso
 { const q = new URLSearchParams(location.search), l = q.get("licencia");
-  if (l) { guardar("carrera-licencia", l.trim()); q.delete("licencia"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); } }
+  // Un código nuevo en el link empieza una partida nueva (por ejemplo, al pasar de la demo al código pagado)
+  if (l) { if (String(leer("carrera-licencia") || "").trim().toUpperCase() !== l.trim().toUpperCase()) { sesion = null; guardar("carrera-anfitrion", null); }
+    guardar("carrera-licencia", l.trim()); q.delete("licencia"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); } }
 function pedirAcceso(msg) {
   $("acceso").hidden = false; $("accErr").textContent = msg || ""; $("accBtn").disabled = false; $("accBtn").textContent = "Activar y crear la partida";
-  const l = leer("carrera-licencia"); if (l && !$("accCod").value) $("accCod").value = l;
+  const l = leer("carrera-licencia"); if (l && !$("accCod").value && !/^demo$/i.test(l)) $("accCod").value = l;
+  $("accCancel").hidden = !sesion;
   setTimeout(() => $("accCod").focus(), 50);
 }
+$("accCancel").addEventListener("click", () => { $("acceso").hidden = true; });
 $("accForm").addEventListener("submit", e => {
   e.preventDefault(); const v = $("accCod").value.trim(); if (!v) return;
-  guardar("carrera-licencia", v); $("accErr").textContent = ""; $("accBtn").disabled = true; $("accBtn").textContent = "Revisando…"; crear();
+  guardar("carrera-licencia", v); sesion = null; guardar("carrera-anfitrion", null); $("accErr").textContent = ""; $("accBtn").disabled = true; $("accBtn").textContent = "Revisando…"; crear();
 });
 let CFG = cargarCfg(), B = null, abierta = -1, errores = [];
 const linkJugar = c => `${location.origin}/jugar?c=${c}`;
@@ -932,6 +937,7 @@ function controles() {
   b.push('<span class="sep"></span>');
   if (f !== "sala" && f !== "final") b.push(`<button class="fantasma" data-a="terminar" data-c="1">${confirmar === "terminar" ? "¿Seguro? Toca otra vez" : "Terminar"}</button>`);
   if (f !== "sala") b.push(`<button class="fantasma" data-a="reiniciar" data-c="1">${confirmar === "reiniciar" ? "¿Seguro? Toca otra vez" : "Reiniciar"}</button>`);
+  if (S.demo) b.push(`<button class="oro" id="miCodigo">Ya tengo mi código</button>`);
   b.push(`<button class="fantasma" id="nueva">${confirmar === "nueva" ? "¿Seguro? Toca otra vez" : "Partida nueva"}</button>`);
   const html = b.join("");
   if (html !== controles.ultimo) { controles.ultimo = html; $("ctrl").innerHTML = html; }
@@ -1092,6 +1098,7 @@ document.addEventListener("click", e => {
     if (x.id === "exportar") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(preparar(B), null, 2)], { type: "application/json" })); a.download = "carrera-posada-configuracion.json"; document.body.appendChild(a); a.click(); a.remove(); return; }
     if (x.id === "restaurar") { if (confirmar !== "restaurar") { confirmar = "restaurar"; pintarCfg(); setTimeout(() => { if (confirmar === "restaurar") { confirmar = null; B && pintarCfg(); } }, 4000); return; } confirmar = null; B = Rondas.porDefecto(); abierta = -1; errores = []; return pintarCfg(); }
   }
+  if (x.id === "miCodigo") { $("accCod").value = ""; pedirAcceso(""); return; }
   if (x.id === "nueva") { if (confirmar === "nueva") { guardar("carrera-anfitrion", null); location.reload(); } else { confirmar = "nueva"; controles(); setTimeout(() => { if (confirmar === "nueva") { confirmar = null; S && controles(); } }, 4000); } return; }
   const a = d.a; if (!a) return;
   if (d.c && confirmar !== a) { confirmar = a; controles(); setTimeout(() => { if (confirmar === a) { confirmar = null; controles(); } }, 4000); return; }
